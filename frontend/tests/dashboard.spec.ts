@@ -11,12 +11,12 @@ async function navigate(page: Page, label: string) {
   await page.getByRole('navigation').getByRole('link', { name: label, exact: true }).click()
 }
 
-test('all eight pages fit the viewport and unavailable controls stay disabled', async ({ page }) => {
+test('all nine pages fit the viewport and unavailable controls stay disabled', async ({ page }) => {
   await page.goto('/')
   for (const [label, heading] of [
     ['Overview', 'Home Dashboard'], ['Applications', 'Application Launcher'], ['System monitor', 'System Monitor'],
     ['System control', 'System Control'], ['Coding workspace', 'Coding Workspace'],
-    ['Media controller', 'Media Controller'], ['Settings', 'Settings'], ['Connection', 'Connection Settings'],
+    ['Media controller', 'Media Controller'], ['Settings', 'Settings'], ['Connection', 'Connection Settings'], ['Macros', 'Macros'],
   ]) {
     await navigate(page, label)
     await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
@@ -142,4 +142,51 @@ test('authenticates, polls, launches by ID and clears session data', async ({ pa
   await navigate(page, 'Overview')
   await expect(page.getByRole('heading', { name: 'Local workstation' })).toBeVisible()
   await expect(page.getByText('23%', { exact: true })).toHaveCount(0)
+})
+
+
+test('recovers an accepted macro by execution ID after the response is lost', async ({ page }) => {
+  let executionId = ''
+  let submissions = 0
+  let online = true
+  let state = 'RUNNING'
+  const macro = { id: 'sample', name: 'Sample workflow', timeoutMs: 5000, steps: [
+    { id: 'wait', type: 'DELAY', parameters: { milliseconds: 200 }, timeoutMs: 1000, continueOnError: false },
+  ] }
+  const run = () => ({ id: executionId, targetId: 'sample', currentStep: 1, totalSteps: 1, state,
+    progress: state === 'COMPLETED' ? 100 : 0, results: [], message: 'Execution status' })
+  await page.route('**/api/v1/**', async route => {
+    const req = route.request()
+    const path = new URL(req.url()).pathname
+    const reply = (data: unknown) => route.fulfill({ json: { success: true, data } })
+    if (path === '/api/v1/health') return online ? reply({ status: 'UP' }) : route.fulfill({ status: 503 })
+    if (path === '/api/v1/apps') return reply([])
+    if (path === '/api/v1/macros') return reply([macro])
+    if (path === '/api/v1/macros/sample/execute') {
+      submissions++
+      executionId = req.headers()['idempotency-key'] ?? ''
+      online = false
+      return route.abort()
+    }
+    if (!online) return route.abort()
+    if (path === '/api/v1/executions') return reply(executionId ? [run()] : [])
+    if (path === '/api/v1/executions/' + executionId) return reply(run())
+    return route.fulfill({ status: 404 })
+  })
+  await page.goto('/settings')
+  await page.getByLabel('Device token').fill(randomUUID())
+  await page.getByRole('button', { name: 'Connect device' }).click()
+  await expect(page.getByText('Device authenticated')).toBeVisible()
+  await navigate(page, 'Macros')
+  page.on('dialog', dialog => { void dialog.accept() })
+  await page.getByRole('button', { name: 'Run', exact: true }).click()
+  await expect(page.getByText('The server may have accepted', { exact: false })).toBeVisible()
+  await page.getByRole('button', { name: 'Check again' }).click()
+  await expect(page.getByRole('button', { name: 'Run', exact: true })).toBeDisabled()
+  expect(executionId).toMatch(/^[0-9a-f-]{36}$/)
+  online = true
+  state = 'COMPLETED'
+  await page.getByRole('button', { name: 'Check again' }).click()
+  await expect(page.getByRole('progressbar')).toHaveAttribute('value', '100')
+  expect(submissions).toBe(1)
 })

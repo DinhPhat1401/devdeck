@@ -1,5 +1,13 @@
 # DEVDECK progress
 
+## Phase 6 — Transport-aware macro engine and smart workspace
+
+Spring now validates 14 action types, serializes executions, persists device-scoped execution records and supports timeout, cancellation, stop-on-error and optional steps. Existing application and Agent services handle hardware effects. The shared command status API resolves macro, workspace and process execution keys. Execution progress is observed over authenticated REST, using the same execution ID across transport changes, and interrupted runs become UNKNOWN after restart. React adds a macro editor, execution history, progress, workspace selection and managed process controls. The bundled Android app uses those same views and the native transport supports macro deletion.
+
+Backend Maven clean verify packaged the JAR and passed 28 tests using preloaded Mockito in the restricted Windows session. Frontend ESLint, TypeScript and Vite production build passed, 16 Vitest tests passed, and 15 Edge Playwright cases passed at 640×360, 800×360 and 360×640. The Playwright cases include a lost macro acknowledgement followed by offline recovery without a duplicate request. The .NET Release test build passed all 14 Windows Agent tests. Capacitor sync and Gradle assembleDebug and assembleRelease succeeded. The release APK is unsigned.
+
+ADB identified one authorized USB device. There was no reverse mapping or installed DEVDECK package reported on that device. No app installation, pairing, USB/Wi-Fi failover, external hardware writes or physical managed-process shutdown was performed. Follow the checklist and replace the sample profile IDs and paths in [MACROS.md](MACROS.md) when selecting a phone and configuring local targets.
+
 ## Phase 5.5 — Android app and USB-first connectivity
 
 Completed Checkpoints A–F in code and documentation. The existing React dashboard is bundled into a Capacitor 8 Android app (`com.devdeck.app`, minimum API 24, target API 36). A Kotlin Capacitor plugin provides native OkHttp REST/SSE, Android Keystore AES-GCM credential storage, explicit TLS certificate fingerprint pinning with hostname verification, Wi-Fi-specific socket/DNS routing, offline lifecycle handling and reconnect events. The debug-only cleartext exception is limited to loopback; the release manifest sets `usesCleartextTraffic=false`.

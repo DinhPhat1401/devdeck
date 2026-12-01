@@ -117,7 +117,10 @@ class ManagedProcesses {
         command.add(executable.toString());
         if (d.arguments() != null) command.addAll(d.arguments());
         var builder = new ProcessBuilder(command).directory(directory.toFile()).redirectErrorStream(true);
-        if (d.environment() != null) builder.environment().putAll(d.environment());
+        var environment = builder.environment();
+        environment.keySet().removeIf(key -> !Set.of("systemroot", "windir", "path", "temp", "tmp",
+                "userprofile", "localappdata", "appdata", "programdata").contains(key.toLowerCase(Locale.ROOT)));
+        if (d.environment() != null) environment.putAll(d.environment());
         // Persist the intent before dispatch so a crash cannot cause an automatic duplicate launch.
         var next = new HashSet<>(previous);
         next.add(id);
@@ -190,4 +193,3 @@ class ManagedProcesses {
         } catch (IOException ignored) {}
     }
 }
-

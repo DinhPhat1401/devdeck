@@ -33,3 +33,7 @@ Wi-Fi requests use the Android Wi-Fi network's socket factory and DNS. Cellular 
 ## Hardware safety
 
 Run under a regular user account. GPU polling remains opt-in to avoid waking a discrete GPU; motherboard/EC polling remains opt-in at current privilege only. No backend elevation, EC register writes, custom fan curves, undervolting or overclocking are present. Actual sensor and actuator support is capability-detected. Review the brightness floor before writes and physically verify behavior before enabling controls for a new display or audio path.
+
+## Macro and process boundaries
+
+Macro steps accept only typed parameters and approved IDs for executable, URL and process targets. Process definitions and profile catalogs are editable on the PC. Process stop requires a verified live process started by this backend. Execution and cancellation history is scoped to the initiating credential. Keep macro state and process ownership files in the operator account's private data directory. See [MACROS.md](MACROS.md).

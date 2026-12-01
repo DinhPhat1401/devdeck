@@ -56,7 +56,7 @@ function commandOperation(path: string): CommandOutcomeUnknownError['operation']
   if (/^media\/(next|previous|play-pause)$/.test(path)) return 'media.command'
   return undefined
 }
-export async function request<T>(path: string, token: string, signal?: AbortSignal, method = 'GET', body?: object): Promise<T> {
+export async function request<T>(path: string, token: string, signal?: AbortSignal, method = 'GET', body?: object, idempotencyKey?: string): Promise<T> {
   const timeout = new AbortController()
   const abort = () => timeout.abort()
   if (signal?.aborted) abort()
@@ -71,7 +71,7 @@ export async function request<T>(path: string, token: string, signal?: AbortSign
       if (!route || !useConnection.getState().authenticated) throw new Error('No authenticated DEVDECK connection is ready.')
       try {
         const nativeRequest = nativeConnection.request({ route, path: '/api/v1/' + path, method, body,
-          ...(method === 'POST' && { idempotencyKey: commandId ?? crypto.randomUUID() }) })
+          ...(method === 'POST' && { idempotencyKey: idempotencyKey ?? commandId ?? crypto.randomUUID() }) })
         const aborted = new Promise<never>((_, reject) => timeout.signal.addEventListener('abort', () => reject(new DOMException('Request timed out.', 'AbortError')), { once: true }))
         envelope = await Promise.race([nativeRequest, aborted])
       } catch (error) {
@@ -86,7 +86,7 @@ export async function request<T>(path: string, token: string, signal?: AbortSign
       const response = await fetch('/api/v1/' + path, {
         method, signal: timeout.signal, cache: 'no-store', redirect: 'error', credentials: 'omit',
         headers: { Authorization: 'Bearer ' + token, ...(body && { 'Content-Type': 'application/json' }),
-          ...(method === 'POST' && { 'Idempotency-Key': commandId ?? crypto.randomUUID() }) },
+          ...(method === 'POST' && { 'Idempotency-Key': idempotencyKey ?? commandId ?? crypto.randomUUID() }) },
         body: body && JSON.stringify(body),
       })
       if (!response.ok) {
@@ -219,4 +219,3 @@ export const api = {
   controlCapabilities: (t: string, s: AbortSignal) => request<ControlCapabilities>('controls/capabilities', t, s),
   commandStatus: (id: string, operation: string, t: string, s: AbortSignal) => request<{ id: string; operation: string; state: 'pending' | 'completed' | 'unknown'; updatedAt: string | null }>(`commands/${encodeURIComponent(id)}?operation=${encodeURIComponent(operation)}`, t, s),
 }
-

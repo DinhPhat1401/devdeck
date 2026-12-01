@@ -1,0 +1,15 @@
+{
+  "processes": [
+    {
+      "id": "spring-dev",
+      "name": "Local Spring Boot",
+      "executable": "C:/Java/jdk-21/bin/java.exe",
+      "arguments": ["-jar", "build/local-service.jar", "--server.address=127.0.0.1", "--server.port=18080"],
+      "directory": "C:/Work/local-service",
+      "environment": {},
+      "health": "http://127.0.0.1:18080/actuator/health",
+      "shutdownLine": null,
+      "exposeOutput": false
+    }
+  ]
+}

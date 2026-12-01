@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Code2, FolderCode, Music2, Play, SkipBack, SkipForward, Gauge } from 'lucide-react'
+import { Music2, Play, SkipBack, SkipForward, Gauge } from 'lucide-react'
 import { api, CommandOutcomeUnknownError } from '../api'
 import { Hardware } from './Hardware'
-import { DisabledControl, Heading } from '../components/Panels'
+import { Heading } from '../components/Panels'
 import { useSession } from './session'
 import { useControlAccess } from './connectivity/useControlAccess'
 import { useState } from 'react'
@@ -11,12 +11,6 @@ export function SystemControls({ compact = false }: { compact?: boolean }) {
   return <section className="panel"><Heading title={compact ? 'Quick controls' : 'Hardware controls'}/>
     <Hardware compact={compact}/>
     {!compact && <PerformanceControls/>}
-  </section>
-}
-export function Workspace() {
-  return <section className="panel"><Heading title="Workspace actions"/>
-    <DisabledControl icon={FolderCode} title="Open workspace" detail="Workspace automation unavailable"/>
-    <DisabledControl icon={Code2} title="Run workflow" detail="Macro execution unavailable"/>
   </section>
 }
 export function Media() {

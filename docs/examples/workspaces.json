@@ -1,0 +1,171 @@
+{
+  "workspaces": [
+    {
+      "id": "coding",
+      "name": "Coding Workspace",
+      "timeoutMs": 90000,
+      "steps": [
+        {
+          "id": "intellij",
+          "type": "LAUNCH_APP",
+          "parameters": {
+            "targetId": "intellij"
+          },
+          "timeoutMs": 8000,
+          "continueOnError": true
+        },
+        {
+          "id": "browser",
+          "type": "LAUNCH_APP",
+          "parameters": {
+            "targetId": "browser"
+          },
+          "timeoutMs": 8000,
+          "continueOnError": true
+        },
+        {
+          "id": "postman",
+          "type": "LAUNCH_APP",
+          "parameters": {
+            "targetId": "postman"
+          },
+          "timeoutMs": 8000,
+          "continueOnError": true
+        },
+        {
+          "id": "terminal",
+          "type": "LAUNCH_APP",
+          "parameters": {
+            "targetId": "terminal"
+          },
+          "timeoutMs": 8000,
+          "continueOnError": true
+        },
+        {
+          "id": "database",
+          "type": "LAUNCH_APP",
+          "parameters": {
+            "targetId": "database-tool"
+          },
+          "timeoutMs": 8000,
+          "continueOnError": true
+        },
+        {
+          "id": "spring",
+          "type": "START_MANAGED_PROCESS",
+          "parameters": {
+            "targetId": "spring-dev"
+          },
+          "timeoutMs": 8000,
+          "continueOnError": false
+        },
+        {
+          "id": "volume",
+          "type": "SET_VOLUME",
+          "parameters": {
+            "value": 35
+          },
+          "timeoutMs": 8000,
+          "continueOnError": true
+        },
+        {
+          "id": "brightness",
+          "type": "SET_BRIGHTNESS",
+          "parameters": {
+            "targetId": "0123456789ABCDEF01234567",
+            "value": 65
+          },
+          "timeoutMs": 8000,
+          "continueOnError": true
+        },
+        {
+          "id": "profile",
+          "type": "SET_PERFORMANCE_PROFILE",
+          "parameters": {
+            "profile": "balanced"
+          },
+          "timeoutMs": 8000,
+          "continueOnError": true
+        }
+      ]
+    },
+    {
+      "id": "meeting",
+      "name": "Meeting Workspace",
+      "timeoutMs": 40000,
+      "steps": [
+        {
+          "id": "meeting-app",
+          "type": "LAUNCH_APP",
+          "parameters": {
+            "targetId": "meeting"
+          },
+          "timeoutMs": 8000,
+          "continueOnError": false
+        },
+        {
+          "id": "mic",
+          "type": "SET_MICROPHONE_MUTE",
+          "parameters": {
+            "muted": true
+          },
+          "timeoutMs": 8000,
+          "continueOnError": true
+        },
+        {
+          "id": "volume",
+          "type": "SET_VOLUME",
+          "parameters": {
+            "value": 45
+          },
+          "timeoutMs": 8000,
+          "continueOnError": true
+        },
+        {
+          "id": "brightness",
+          "type": "SET_BRIGHTNESS",
+          "parameters": {
+            "targetId": "0123456789ABCDEF01234567",
+            "value": 60
+          },
+          "timeoutMs": 8000,
+          "continueOnError": true
+        }
+      ]
+    },
+    {
+      "id": "entertainment",
+      "name": "Entertainment Workspace",
+      "timeoutMs": 35000,
+      "steps": [
+        {
+          "id": "player",
+          "type": "LAUNCH_APP",
+          "parameters": {
+            "targetId": "media-player"
+          },
+          "timeoutMs": 8000,
+          "continueOnError": false
+        },
+        {
+          "id": "volume",
+          "type": "SET_VOLUME",
+          "parameters": {
+            "value": 55
+          },
+          "timeoutMs": 8000,
+          "continueOnError": true
+        },
+        {
+          "id": "profile",
+          "type": "SET_PERFORMANCE_PROFILE",
+          "parameters": {
+            "profile": "balanced"
+          },
+          "timeoutMs": 8000,
+          "continueOnError": true
+        }
+      ]
+    }
+  ]
+}

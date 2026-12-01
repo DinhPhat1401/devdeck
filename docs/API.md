@@ -126,3 +126,38 @@ The default backend stays on `127.0.0.1:8080`. Set `DEVDECK_NETWORK_ENABLED=true
 The Android and browser clients generate UUIDs for application-launch and media POST operations. Include `Idempotency-Key` in the request. The backend scopes the key to the authenticated device and operation and binds it to the payload. Same-key/same-payload duplicates return the saved result; a different payload returns 409. An unknown or failed operation is not re-executed. The in-memory record limit is 500 with a 30-minute retention period; after backend restart or expiry, status is `unknown` and must not be treated as permission to repeat the action.
 
 The existing authenticated `system/events` SSE contract remains the source of hardware snapshots. Native Android consumes it with one OkHttp event source on the selected transport, reconnects with the latest event ID and ignores obsolete connection generations. See [connectivity lifecycle](CONNECTIVITY.md) for failover details.
+
+## Phase 6 automation
+
+All routes require the device bearer credential and use the standard envelope.
+
+| Method and path | Result |
+| --- | --- |
+| GET /api/v1/macros | Shared macro definitions |
+| POST /api/v1/macros | Create a definition (201) |
+| PUT /api/v1/macros/{id} | Replace a definition |
+| DELETE /api/v1/macros/{id} | Remove a definition |
+| POST /api/v1/macros/{id}/execute | Accept execution (202) |
+| GET /api/v1/workspaces | Locally configured workspace profiles |
+| POST /api/v1/workspaces/{id}/activate | Accept execution (202) |
+| GET /api/v1/executions | Execution history for the current credential |
+| GET /api/v1/executions/{id} | State, progress, step and result list |
+| POST /api/v1/executions/{id}/cancel | Cancel a queued execution or request cooperative cancellation |
+| GET /api/v1/processes | Approved process IDs, state, permitted output and health |
+| POST /api/v1/processes/{id}/{operation} | Accept start, stop or health action (202) |
+
+Execution, activation and process dispatch require a UUID Idempotency-Key. For an ambiguous acknowledgement, query the execution by the same UUID. The existing command status endpoint also supports macro.execute, workspace.activate, process.start_managed_process, process.stop_managed_process and process.check_service_health. A key collision with another operation, target, or device returns 409. Unavailable capabilities are reported in step results. Unknown executions return 404 to the current credential. Step identifiers are unique within a definition.
+
+| Action | Parameters |
+| --- | --- |
+| LAUNCH_APP, OPEN_URL | targetId from the app registry, matching executable or HTTPS link type |
+| SET_VOLUME | value (0–100) |
+| SET_APP_VOLUME | targetId (current audio session ID), value (0–100) |
+| SET_BRIGHTNESS | targetId (display ID), value (1–100, subject to device floor) |
+| SET_MICROPHONE_MUTE | muted (boolean) |
+| SET_PERFORMANCE_PROFILE | profile (silent, balanced, turbo) |
+| MEDIA_PLAY_PAUSE, MEDIA_NEXT, MEDIA_PREVIOUS | Empty object |
+| DELAY | milliseconds (0 through step timeout) |
+| START_MANAGED_PROCESS, STOP_MANAGED_PROCESS, CHECK_SERVICE_HEALTH | targetId from the local process catalog |
+
+Each definition includes id, name, timeoutMs and steps. Each step includes id, type, parameters, timeoutMs and continueOnError. For complete JSON examples and state rules, see [MACROS.md](MACROS.md).

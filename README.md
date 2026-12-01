@@ -74,3 +74,7 @@ The dashboard uses session-only browser credentials; Android tokens are encrypte
 - [Roadmap](docs/ROADMAP.md)
 - [Progress and verification results](docs/PROGRESS.md)
 - [Project instructions](AGENTS.md)
+
+## Phase 6 automation
+
+Use **Macros** to build and run a sequence and **Coding Workspace** to activate locally configured profiles, manage development processes and check service health. See [configuration, examples and physical validation](docs/MACROS.md).

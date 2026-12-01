@@ -81,3 +81,18 @@ button:disabled.app-tile,.primary:disabled{opacity:.55}
   .overview-top .work-copy h2 { font-size:22px; }
   .overview-top .work-copy p { font-size:12px; }
 }
+
+.automation { display: grid; gap: 1rem; min-width: 0; }
+.automation .panel { min-width: 0; overflow-wrap: anywhere; }
+.automation-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding-block: .45rem; }
+.automation button { min-height: 44px; padding: .35rem .7rem; }
+.automation-editor, .automation-editor fieldset { display: grid; gap: .6rem; min-width: 0; }
+.automation-editor fieldset { padding: .75rem; border: 1px solid #334155; border-radius: .5rem; }
+.automation-editor label { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.automation-editor input:not([type=checkbox]), .automation-editor select {
+  min-width: 0; max-width: 100%; min-height: 44px; background: #101827; border: 1px solid #334155;
+  border-radius: .4rem; padding: .35rem .6rem; color: inherit;
+}
+.automation progress { width: 100%; accent-color: #60a5fa; }
+.automation pre { white-space: pre-wrap; width: 100%; max-height: 12rem; overflow: auto; }
+.execution-id { font-family: monospace; }

@@ -7,7 +7,7 @@ import { Activity, AppWindow, AudioLines, ChevronRight, Code2, Command, House, L
 import { Home } from './features/Home'
 import { Launcher } from './features/apps/Launcher'
 import { Monitor } from './features/monitor/Monitor'
-import { Media, SystemControls, Workspace } from './features/Controls'
+import { Media, SystemControls } from './features/Controls'
 import { Settings } from './features/Settings'
 import { useSession } from './features/session'
 import { useHealth } from './features/queries'
@@ -15,6 +15,7 @@ import { App as NativeApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import { ConnectionSettings } from './features/connectivity/ConnectionSettings'
 import { connectionManager, useConnection } from './features/connectivity/transport'
+import { Automation } from './features/Automation'
 import './styles.css'
 
 const pages = [
@@ -22,9 +23,10 @@ const pages = [
   { path: '/apps', title: 'Application Launcher', label: 'Applications', icon: AppWindow, component: <Launcher/> },
   { path: '/monitor', title: 'System Monitor', label: 'System monitor', icon: Activity, component: <Monitor/> },
   { path: '/control', title: 'System Control', label: 'System control', icon: SlidersHorizontal, component: <SystemControls/> },
-  { path: '/workspace', title: 'Coding Workspace', label: 'Coding workspace', icon: Code2, component: <Workspace/> },
+  { path: '/workspace', title: 'Coding Workspace', label: 'Coding workspace', icon: Code2, component: <Automation workspace/> },
   { path: '/media', title: 'Media Controller', label: 'Media controller', icon: AudioLines, component: <Media/> },
   { path: '/settings', title: 'Settings', label: 'Settings', icon: Settings2, component: <Settings/> },
+  { path: '/macros', title: 'Macros', label: 'Macros', icon: Command, component: <Automation/> },
   { path: '/connection', title: 'Connection Settings', label: 'Connection', icon: Link2, component: <ConnectionSettings/> },
 ]
 function Shell() {
@@ -63,7 +65,7 @@ function Shell() {
         <NavLink to={path} end key={path} title={label} aria-label={label} onClick={() => setOpen(false)}>
           <Icon size={19}/><span>{label}</span><small className="nav-short" aria-hidden="true">{{
             '/': 'Home', '/apps': 'Apps', '/monitor': 'Monitor', '/control': 'Control',
-            '/workspace': 'Code', '/media': 'Media', '/settings': 'Settings', '/connection': 'Link',
+            '/workspace': 'Code', '/macros': 'Macros', '/media': 'Media', '/settings': 'Settings', '/connection': 'Link',
           }[path]}</small></NavLink>)}</nav>
     </aside>
     <div className="surface"><header><div className="crumb"><Command size={15}/><span>Console</span><ChevronRight size={14}/><b>{current?.label}</b></div>

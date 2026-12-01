@@ -108,6 +108,30 @@ class DeviceApiTests {
         registry.add("devdeck.server-id-file", () -> stateDir.resolve("server-id").toString());
         registry.add("devdeck.pairing-state-file", () -> stateDir.resolve("pairing-state").toString());
         registry.add("devdeck.pairing-code", () -> pairingCode);
+        registry.add("devdeck.macro-state-file", () -> stateDir.resolve("macro-state.json").toString());
+        registry.add("devdeck.workspaces-file", () -> stateDir.resolve("workspaces.json").toString());
+        registry.add("devdeck.processes-file", () -> stateDir.resolve("processes.json").toString());
+        registry.add("devdeck.process-ownership-file", () -> stateDir.resolve("ownership.json").toString());
+    }
+
+    @Test void macrosRequireAuthenticationAndReuseAcceptedExecutionId() throws Exception {
+        mvc.perform(get("/api/v1/macros")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/executions")).andExpect(status().isUnauthorized());
+        var body = """
+                {"id":"sample","name":"Sample","timeoutMs":5000,"steps":[
+                  {"id":"wait","type":"DELAY","parameters":{"milliseconds":20},"timeoutMs":1000,"continueOnError":false}]}
+                """;
+        mvc.perform(post("/api/v1/macros").header("Authorization", bearer).contentType("application/json")
+                .content(body)).andExpect(status().isCreated());
+        var key = UUID.randomUUID();
+        for (int i = 0; i < 2; i++)
+            mvc.perform(post("/api/v1/macros/sample/execute").header("Authorization", bearer).header("Idempotency-Key", key))
+                    .andExpect(status().isAccepted()).andExpect(jsonPath("$.data.id").value(key.toString()));
+        mvc.perform(get("/api/v1/executions/{id}", key).header("Authorization", bearer))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.id").value(key.toString()));
+        mvc.perform(get("/api/v1/executions").header("Authorization", bearer))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(1));
+        mvc.perform(delete("/api/v1/macros/sample").header("Authorization", bearer)).andExpect(status().isOk());
     }
 
     @Test void rejectsAnonymousRequestsAndWrongToken() throws Exception {
