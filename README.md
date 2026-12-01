@@ -78,3 +78,7 @@ The dashboard uses session-only browser credentials; Android tokens are encrypte
 ## Phase 6 automation
 
 Use **Macros** to build and run a sequence and **Coding Workspace** to activate locally configured profiles, manage development processes and check service health. See [configuration, examples and physical validation](docs/MACROS.md).
+
+## Custom dashboard
+
+Open **Dashboard → Edit layout** to customize the board. Use **Settings → Appearance and device** for local themes and Android display options. See the [dashboard guide](docs/DASHBOARD.md).

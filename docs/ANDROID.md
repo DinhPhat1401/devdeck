@@ -63,3 +63,13 @@ Pairing response tokens and the approved server URLs, identity, preference and f
 - For Wi-Fi, check the stored paired address, Wi-Fi availability, private profile firewall rule, backend HTTPS status and certificate SAN/fingerprint. A network can be local without Internet access.
 - `UNAUTHORIZED` requires pairing again or restoring/revoking the device credential. A certificate fingerprint or server identity mismatch must never be bypassed.
 - If Android SDK/Gradle reports a missing platform, install SDK Platform 36 and Platform Tools in Android Studio, set `ANDROID_HOME`, then rerun the build.
+
+## Phase 7 display and desk mode
+
+Open **Settings → Appearance and device** for the theme, accent, density, font scale, reduced motion and telemetry rendering interval. Android defaults to landscape and can request portrait or follow rotation. Android may override orientation requests in split screen, desktop windows or on some large screens.
+
+Desk mode keeps the Dashboard awake in the foreground and requests immersive bars. Swipe from an edge to reveal Android navigation. The app brightness override affects the DEVDECK window only. Idle dimming and Windows-offline dimming lower that window's brightness. The configured timeout releases the keep-awake flag and Android then applies its system timeout. The plugin clears window flags and brightness on pause. When the app returns to the foreground, the connection manager refreshes and the dashboard restarts its idle timing. Android controls screen wake, background execution and boot behavior.
+
+To pin DEVDECK on a personal phone, enable **App pinning** or **Screen pinning** in Android security settings, open the recent apps view, tap the DEVDECK icon and choose **Pin**. The exact labels and unpin gesture vary by Android version or manufacturer. Prefer the device's option to require unlock credentials on unpin. Managed-device kiosk deployment is a separate advanced feature.
+
+The launcher and native splash use the DEVDECK icon. Layout exports use Android's document picker without broad storage permissions. See [dashboard setup and physical checks](DASHBOARD.md).

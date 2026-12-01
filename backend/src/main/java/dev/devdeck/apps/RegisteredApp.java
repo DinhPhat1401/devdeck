@@ -23,6 +23,6 @@ record RegisteredApp(String id, String name, String icon, String executable, URI
             throw new IllegalArgumentException("Expected an absolute local executable path");
     }
 
-    record Summary(String id, String name, String icon, boolean enabled) {}
-    Summary summary() { return new Summary(id, name, icon, enabled); }
+    record Summary(String id, String name, String icon, boolean enabled, String kind) {}
+    Summary summary() { return new Summary(id, name, icon, enabled, url == null ? "application" : "website"); }
 }

@@ -161,3 +161,7 @@ Execution, activation and process dispatch require a UUID Idempotency-Key. For a
 | START_MANAGED_PROCESS, STOP_MANAGED_PROCESS, CHECK_SERVICE_HEALTH | targetId from the local process catalog |
 
 Each definition includes id, name, timeoutMs and steps. Each step includes id, type, parameters, timeoutMs and continueOnError. For complete JSON examples and state rules, see [MACROS.md](MACROS.md).
+
+## Dashboard layout and widget catalog
+
+Authenticated GET /api/v1/dashboard returns the shared layout. PUT /api/v1/dashboard replaces it with a validated definition whose revision matches the last read value. Both return the saved definition. A conflicting revision returns 409. Version 2 definitions contain version, revision, workspaces, pages and widgets. The version 1 migration supplies one-cell dimensions when width and height are absent. See [DASHBOARD.md](DASHBOARD.md) for storage and limits. Application catalog items include kind (application or website) so widgets can distinguish the two approved launch target types.

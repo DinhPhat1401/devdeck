@@ -5,6 +5,7 @@ import { useSession } from './session'
 import { history, type Sample } from './monitor/readings'
 import { backendOnline } from './connectivity/health'
 import { useConnection } from './connectivity/transport'
+import { usePreferences } from './dashboard/preferences'
 
 export function useHealth() {
   return useQuery({ queryKey: ['health'], queryFn: ({ signal }) => backendOnline(signal), refetchInterval: 5000 })
@@ -22,7 +23,7 @@ export function useCapabilities() {
   return useQuery({ queryKey: ['capabilities'], enabled: !!token, queryFn: ({ signal }) => api.capabilities(token, signal),
     refetchInterval: q => polling(q.state.error, 10_000) })
 }
-type MetricsState = { snapshot: Metrics; samples: Sample[]; stale: boolean }
+export type MetricsState = { snapshot: Metrics; samples: Sample[]; stale: boolean }
 export function useMetrics() {
   const token = useSession(s => s.token)
   const cache = useQueryClient()
@@ -40,7 +41,10 @@ export function useMetrics() {
   useEffect(() => {
     if (!token || !hasMetrics || suspended) return
     const controller = new AbortController()
+    let renderedAt = performance.now()
     void api.streamTelemetry(token, controller.signal, snapshot => {
+      if (document.hidden || controller.signal.aborted || performance.now() - renderedAt < usePreferences.getState().prefs.telemetryMs - 50) return
+      renderedAt = performance.now()
       cache.setQueryData<MetricsState>(['metrics'], previous => {
         if (previous && Date.parse(previous.snapshot.sampledAt) > Date.parse(snapshot.sampledAt)) return previous
         useConnection.getState().update({ lastTelemetryAt: snapshot.sampledAt })

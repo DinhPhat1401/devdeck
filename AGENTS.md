@@ -225,3 +225,10 @@ Do not automatically push commits or deploy the application.
 - Record Android/emulator and physical-hardware verification separately from automated builds.
 
 Respond to the user in Vietnamese while keeping source code, identifiers, comments and technical documentation in English.
+
+## Dashboard and Android display rules
+
+- Validate layout imports on the client and again on authenticated Spring saves. Keep shared definitions versioned and use atomic replacement with revision checks.
+- Scope offline layout caches to the paired server on Android. Store UI preferences locally and keep native credentials in Android Keystore.
+- Keep dashboard widgets on the existing typed authenticated APIs and share one telemetry subscription. A slower render preference must not increase hardware polling.
+- Limit native display overrides to DEVDECK's foreground window. Release keep-awake and app brightness when the Activity pauses. Screen pinning is user managed.

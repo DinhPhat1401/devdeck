@@ -36,6 +36,8 @@ type ConnectionSnapshot = {
   state: ConnectionState; activeTransport: ActiveTransport; preference: Preference; authenticated: boolean
   serverId: string | null; serverName: string | null; address: string | null; wifiAvailable: boolean
   usbTunnelAvailable: boolean; rttMs: number | null; lastSuccessAt: string | null; lastTelemetryAt: string | null
+  connectedSince: number | null; reconnectCount: number; lastSwitchReason: string | null
+  usbReady: boolean; wifiReady: boolean
   error: string | null; paired: boolean; generation: number; suspended: boolean
 }
 type RouteProbe = { ready: boolean; unauthorized: boolean; error: string | null; data?: ServerConnection; rttMs?: number }
@@ -43,7 +45,8 @@ const initial: ConnectionSnapshot = {
   state: 'DISCONNECTED', activeTransport: Capacitor.isNativePlatform() ? null : 'browser',
   preference: 'AUTO_USB_FIRST', authenticated: false, serverId: null, serverName: null, address: null,
   wifiAvailable: false, usbTunnelAvailable: false, rttMs: null, lastSuccessAt: null,
-  lastTelemetryAt: null, error: null, paired: false, generation: 0, suspended: false,
+  lastTelemetryAt: null, connectedSince: null, reconnectCount: 0, lastSwitchReason: null,
+  usbReady: false, wifiReady: false, error: null, paired: false, generation: 0, suspended: false,
 }
 
 export const useConnection = create<ConnectionSnapshot & {
@@ -131,9 +134,11 @@ class ConnectionManager {
 
   private async performProbe() {
     const before = useConnection.getState()
+    const valid = () => this.started && !useConnection.getState().suspended && !this.abort.signal.aborted
     const oldRoute = before.activeTransport === 'usb' || before.activeTransport === 'wifi' ? before.activeTransport : null
     try {
       const config = await nativeConnection.inspect()
+      if (!valid()) return
       this.update({ paired: config.paired, serverId: config.serverId, serverName: config.serverName,
         wifiAvailable: config.wifiAvailable, preference: config.preference,
         address: oldRoute === 'usb' ? config.usbBaseUrl : oldRoute === 'wifi' ? config.wifiBaseUrl : null,
@@ -142,6 +147,8 @@ class ConnectionManager {
         error: config.paired ? before.error : 'Pair this phone with the computer to connect.' })
       useConnection.getState().setPreference(config.preference)
       if (!config.paired || !config.serverId) {
+        this.update({ activeTransport: null, authenticated: false, connectedSince: null, rttMs: null,
+          usbReady: false, wifiReady: false, lastSuccessAt: null, reconnectCount: 0, lastSwitchReason: null })
         if (useSession.getState().token) useSession.getState().replace('')
         this.failures++
         return
@@ -151,13 +158,15 @@ class ConnectionManager {
         config.usbBaseUrl ? this.checkRoute('usb', config.serverId) : Promise.resolve(null),
         config.wifiAvailable && config.wifiBaseUrl ? this.checkRoute('wifi', config.serverId) : Promise.resolve(null),
       ])
+      if (!valid()) return
+      this.update({ usbReady: !!usb?.ready, wifiReady: !!wifi?.ready })
       if (usb?.ready) this.usbSuccesses++
       else this.usbSuccesses = 0
       const next = selectRoute(config.preference, oldRoute, !!usb?.ready, !!wifi?.ready, this.usbSuccesses)
       const selected = next === 'usb' ? usb : next === 'wifi' ? wifi : null
       if (!next || !selected?.ready || !selected.data) {
         this.update({ state: usb?.unauthorized || wifi?.unauthorized ? 'UNAUTHORIZED' : 'DISCONNECTED',
-          activeTransport: null, authenticated: false, usbTunnelAvailable: !!usb?.data?.usbTunnelAvailable,
+          activeTransport: null, authenticated: false, connectedSince: null, rttMs: null, usbTunnelAvailable: !!usb?.data?.usbTunnelAvailable,
           error: wifi?.error ?? usb?.error ?? 'No approved USB or Wi-Fi connection is available.', generation: before.generation + 1 })
         this.failures++
         return
@@ -168,15 +177,19 @@ class ConnectionManager {
         activeTransport: changed && oldRoute ? null : next, authenticated: changed && oldRoute ? false : true, serverId: selected.data.serverId,
         serverName: selected.data.serverName, address: next === 'usb' ? config.usbBaseUrl : config.wifiBaseUrl,
         usbTunnelAvailable: !!usb?.data?.usbTunnelAvailable, rttMs: selected.rttMs,
+        connectedSince: changed ? Date.now() : before.connectedSince,
+        reconnectCount: before.reconnectCount + (changed && before.lastSuccessAt && !oldRoute ? 1 : 0),
+        lastSwitchReason: changed ? (oldRoute ? config.preference !== "AUTO_USB_FIRST" ? "Connection preference changed" :
+          next === "wifi" ? "USB became unavailable" : "USB restored" : before.lastSuccessAt ? "Connection restored" : "Initial connection") : before.lastSwitchReason,
         lastSuccessAt: new Date().toISOString(), error: null, generation: before.generation + (changed ? 1 : 0) })
       this.failures = 0
       if (changed && oldRoute) {
         await nativeConnection.stopTelemetry().catch(() => undefined)
-        this.update({ state: connectedState, activeTransport: next, authenticated: true })
+        if (valid()) this.update({ state: connectedState, activeTransport: next, authenticated: true })
       }
     } catch (error) {
       this.failures++
-      this.update({ activeTransport: null, authenticated: false, state: 'ERROR',
+      if (valid()) this.update({ activeTransport: null, authenticated: false, connectedSince: null, rttMs: null, state: 'ERROR',
         error: error instanceof Error ? error.message : 'Connection check failed.' })
     } finally {
       if (this.started && !this.abort.signal.aborted && !useConnection.getState().suspended) {

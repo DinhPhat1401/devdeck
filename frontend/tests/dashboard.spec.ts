@@ -11,10 +11,10 @@ async function navigate(page: Page, label: string) {
   await page.getByRole('navigation').getByRole('link', { name: label, exact: true }).click()
 }
 
-test('all nine pages fit the viewport and unavailable controls stay disabled', async ({ page }) => {
+test('all ten pages fit the viewport and unavailable controls stay disabled', async ({ page }) => {
   await page.goto('/')
   for (const [label, heading] of [
-    ['Overview', 'Home Dashboard'], ['Applications', 'Application Launcher'], ['System monitor', 'System Monitor'],
+    ['Overview', 'Home Dashboard'], ['Dashboard', 'Custom dashboard'], ['Applications', 'Application Launcher'], ['System monitor', 'System Monitor'],
     ['System control', 'System Control'], ['Coding workspace', 'Coding Workspace'],
     ['Media controller', 'Media Controller'], ['Settings', 'Settings'], ['Connection', 'Connection Settings'], ['Macros', 'Macros'],
   ]) {
@@ -189,4 +189,84 @@ test('recovers an accepted macro by execution ID after the response is lost', as
   await page.getByRole('button', { name: 'Check again' }).click()
   await expect(page.getByRole('progressbar')).toHaveAttribute('value', '100')
   expect(submissions).toBe(1)
+})
+
+test('edits, resizes, persists and restores dashboard selection after reconnect and rotation', async ({ page }) => {
+  let online = true
+  let writes = 0
+  let layout = { version: 2, revision: 0, workspaces: [{ id: 'desk', name: 'Desk', pages: [
+    { id: 'first', name: 'First', widgets: [{ id: 'clock', type: 'clock', title: 'Desk clock', width: 1, height: 1 }] },
+    { id: 'second', name: 'Second', widgets: [{ id: 'gpu', type: 'gpu', title: 'GPU usage', width: 1, height: 1 },
+      { id: 'clock', type: 'clock', title: 'Second clock', width: 1, height: 1 }] },
+  ] }] }
+  await page.route('**/api/v1/**', async route => {
+    const req = route.request()
+    const path = new URL(req.url()).pathname
+    const reply = (data: unknown) => route.fulfill({ json: { success: true, data } })
+    if (path === '/api/v1/health') return online ? reply({ status: 'UP' }) : route.fulfill({ status: 503 })
+    if (!online) return route.abort()
+    if (path === '/api/v1/apps') return reply([])
+    if (path === '/api/v1/dashboard') {
+      if (req.method() === 'PUT') {
+        writes++
+        layout = { ...req.postDataJSON(), revision: layout.revision + 1 }
+      }
+      return reply(layout)
+    }
+    if (path === '/api/v1/system/metrics') return reply({
+      sampledAt: new Date().toISOString(), cpuPercent: unavailable, memory: unavailable, hardwareSensors: unavailable,
+    })
+    if (path === '/api/v1/system/events') return route.fulfill({ contentType: 'text/event-stream', body: '' })
+    return route.fulfill({ status: 404 })
+  })
+  await page.goto('/settings')
+  await page.getByLabel('Device token').fill(randomUUID())
+  await page.getByRole('button', { name: 'Connect device' }).click()
+  await expect(page.getByText('Device authenticated')).toBeVisible()
+  await navigate(page, 'Dashboard')
+  await page.getByLabel('Dashboard page').selectOption('second')
+  const gpu = page.locator('article').filter({ hasText: 'GPU usage' })
+  await expect(gpu.getByText('Unavailable', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Edit layout' }).tap()
+  await page.setViewportSize({ width: 800, height: 640 })
+  const handle = gpu.getByRole('button', { name: 'Drag GPU usage' })
+  await handle.scrollIntoViewIfNeeded()
+  const start = (await handle.boundingBox())!
+  const end = (await page.locator('article').filter({ hasText: 'Second clock' }).boundingBox())!
+  const touch = await page.context().newCDPSession(page)
+  const x = start.x + start.width / 2, y = start.y + start.height / 2
+  const dx = end.x + end.width / 2 - x, dy = end.y + 40 - y
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+  for (const fraction of [0.15, 0.4, 0.75, 1]) {
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + dx * fraction, y: y + dy * fraction }] })
+  }
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await touch.detach()
+  await expect(page.locator('article').first().getByRole('heading')).toHaveText('Second clock')
+  const settings = gpu.getByRole('button', { name: 'Widget settings' })
+  await expect(async () => {
+    if (await settings.getAttribute('aria-expanded') === 'false') await settings.tap()
+    await expect(settings).toHaveAttribute('aria-expanded', 'true', { timeout: 350 })
+  }).toPass({ timeout: 5000 })
+  await gpu.getByLabel('Width in columns').selectOption('2')
+  await gpu.getByLabel('Title').fill('Graphics')
+  await page.getByLabel('Import layout').setInputFiles({ name: 'invalid.json', mimeType: 'application/json', buffer: Buffer.from('{"version":99}') })
+  await expect(page.getByRole('alert')).toHaveText('Invalid dashboard layout.')
+  await page.getByRole('button', { name: 'Save layout' }).tap()
+  await expect(page.getByRole('heading', { name: 'Graphics' })).toBeVisible()
+  expect(layout.workspaces[0]!.pages[1]!.widgets[1]).toMatchObject({ title: 'Graphics', width: 2 })
+  online = false
+  await page.getByRole('button', { name: 'Check again' }).tap()
+  await expect(page.locator('header').getByRole('status')).toHaveText('Offline')
+  await expect(page.getByLabel('Dashboard page')).toHaveValue('second')
+  for (const viewport of [{ width: 360, height: 640 }, { width: 640, height: 360 }, { width: 360, height: 640 }]) {
+    await page.setViewportSize(viewport)
+    await expect(page.getByRole('heading', { name: 'Graphics' })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+  online = true
+  await page.getByRole('button', { name: 'Check again' }).tap()
+  await expect(page.locator('header').getByRole('status')).toHaveText('Connected')
+  await expect(page.getByLabel('Dashboard page')).toHaveValue('second')
+  expect(writes).toBe(1)
 })

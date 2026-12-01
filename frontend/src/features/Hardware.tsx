@@ -13,7 +13,7 @@ type Change =
   | { kind: 'microphone'; value: boolean }
   | { kind: 'brightness'; id: string; value: number }
 
-function Slider({ label, value, min, send, busy }: { label: string; value: number; min: number; send: (n: number) => void; busy: boolean }) {
+export function Slider({ label, value, min, send, busy }: { label: string; value: number; min: number; send: (n: number) => void; busy: boolean }) {
   const [draft, setDraft] = useState<number | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])

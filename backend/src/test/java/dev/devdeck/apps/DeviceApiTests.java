@@ -109,6 +109,7 @@ class DeviceApiTests {
         registry.add("devdeck.pairing-state-file", () -> stateDir.resolve("pairing-state").toString());
         registry.add("devdeck.pairing-code", () -> pairingCode);
         registry.add("devdeck.macro-state-file", () -> stateDir.resolve("macro-state.json").toString());
+        registry.add("devdeck.dashboard-file", () -> stateDir.resolve("dashboard.json").toString());
         registry.add("devdeck.workspaces-file", () -> stateDir.resolve("workspaces.json").toString());
         registry.add("devdeck.processes-file", () -> stateDir.resolve("processes.json").toString());
         registry.add("devdeck.process-ownership-file", () -> stateDir.resolve("ownership.json").toString());
@@ -132,6 +133,19 @@ class DeviceApiTests {
         mvc.perform(get("/api/v1/executions").header("Authorization", bearer))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(1));
         mvc.perform(delete("/api/v1/macros/sample").header("Authorization", bearer)).andExpect(status().isOk());
+    }
+
+    @Test void dashboardRequiresAuthenticationAndPersistsTheLayout() throws Exception {
+        mvc.perform(get("/api/v1/dashboard")).andExpect(status().isUnauthorized());
+        mvc.perform(put("/api/v1/dashboard").contentType("application/json").content("{}"))
+                .andExpect(status().isUnauthorized());
+        var read = mvc.perform(get("/api/v1/dashboard").header("Authorization", bearer))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.revision").value(0)).andReturn();
+        var layout = new com.fasterxml.jackson.databind.ObjectMapper().readTree(read.getResponse().getContentAsString()).get("data");
+        mvc.perform(put("/api/v1/dashboard").header("Authorization", bearer).contentType("application/json").content(layout.toString()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.revision").value(1));
+        mvc.perform(put("/api/v1/dashboard").header("Authorization", bearer).contentType("application/json").content(layout.toString()))
+                .andExpect(status().isConflict());
     }
 
     @Test void rejectsAnonymousRequestsAndWrongToken() throws Exception {

@@ -1,9 +1,10 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Check, Link2, RefreshCw, Shield, Unplug, Wifi, Usb } from 'lucide-react'
 import { Heading } from '../../components/Panels'
 import { Capacitor } from '@capacitor/core'
 import { connectionManager, nativeConnection, useConnection, type Preference } from './transport'
 import { useSession } from '../session'
+import { useHealth } from '../queries'
 
 const modes: { id: Preference; label: string }[] = [
   { id: 'AUTO_USB_FIRST', label: 'Auto (USB first)' },
@@ -13,6 +14,7 @@ const modes: { id: Preference; label: string }[] = [
 
 export function ConnectionSettings() {
   const native = Capacitor.isNativePlatform()
+  const health = useHealth()
   const status = useConnection()
   const replace = useSession(state => state.replace)
   const [pairingBaseUrl, setPairingBaseUrl] = useState('http://127.0.0.1:8080')
@@ -23,6 +25,11 @@ export function ConnectionSettings() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const timer = setInterval(() => { if (!document.hidden) setNow(Date.now()) }, 1000)
+    return () => clearInterval(timer)
+  }, [])
 
   async function pair(event: FormEvent) {
     event.preventDefault()
@@ -68,6 +75,15 @@ export function ConnectionSettings() {
       <div className="detail"><small>Authentication</small><strong>{status.authenticated ? 'Authenticated' : status.paired ? 'Not verified' : 'Not paired'}</strong></div>
       <div className="detail"><small>Last telemetry</small><strong>{status.lastTelemetryAt ? new Date(status.lastTelemetryAt).toLocaleTimeString() : 'Unavailable'}</strong></div>
     </div>
+    <details className="deck-diagnostics"><summary>Diagnostics</summary><dl>
+      <dt>Paired server ID</dt><dd>{status.serverId ?? "Unavailable"}</dd>
+      <dt>Verified USB route</dt><dd>{status.usbReady ? "Ready" : "Unavailable"}</dd>
+      <dt>Verified Wi-Fi route</dt><dd>{status.wifiReady ? "Ready" : "Unavailable"}</dd>
+      <dt>Last successful health check</dt><dd>{status.lastSuccessAt ? new Date(status.lastSuccessAt).toLocaleString() : "Never"}</dd>
+      <dt>Connection uptime</dt><dd>{status.connectedSince ? Math.max(0, Math.floor((now - status.connectedSince) / 1000)) + " s" : "Unavailable"}</dd>
+      <dt>Reconnections</dt><dd>{status.reconnectCount}</dd>
+      <dt>Last transport switch reason</dt><dd>{status.lastSwitchReason ?? "Unavailable"}</dd>
+    </dl></details>
     <div className="detail-group">
       <label htmlFor="connection-mode">Connection preference</label>
       <select id="connection-mode" value={status.preference} disabled={!native || busy}
@@ -75,7 +91,7 @@ export function ConnectionSettings() {
         {modes.map(mode => <option key={mode.id} value={mode.id}>{mode.label}</option>)}
       </select>
       <div className="connection-actions">
-        <button className="primary" disabled={busy} onClick={() => void connectionManager.reconnect()}><RefreshCw size={16}/> Reconnect</button>
+        <button className="primary" disabled={busy} onClick={() => { if (native) void connectionManager.reconnect(); else void health.refetch() }}><RefreshCw size={16}/> Reconnect</button>
         {native && status.paired && <button disabled={busy} onClick={() => void unpair()}><Unplug size={16}/> Unpair</button>}
       </div>
     </div>

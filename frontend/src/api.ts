@@ -24,7 +24,7 @@ export type SensorAvailability = { status: 'available' | 'unavailable'; reason: 
 export type HardwareSensors = {
   sampledAt: string; sensors: HardwareSensor[]; capabilities: Record<string, SensorAvailability>
 }
-export type Application = { id: string; name: string; icon: string; enabled: boolean }
+export type Application = { id: string; name: string; icon: string; enabled: boolean; kind?: "application" | "website" }
 export type Playback = { id: string; name: string }
 export type AudioState = {
   devices: Playback[]; defaultId: string | null; volume: number | null; muted: boolean | null

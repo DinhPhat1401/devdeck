@@ -10,6 +10,7 @@
 | Phase 5 — advanced Windows controls and external display brightness | Implemented with capability gates; physical verification pending |
 | Phase 5.5 — installable Android app, secure pairing, USB-first ADB Reverse, Wi-Fi TLS fallback, switching and connection UI | Implemented; APK build verified, physical phone/LAN verification pending |
 | Phase 6 — transport-aware macro engine, workspace profiles and managed development processes | Implemented; physical transport and hardware validation pending |
-| Phase 7 and later customization, kiosk and startup integration | Not started |
+| Phase 7 — Custom dashboard, device display preferences and connection diagnostics | Implemented; physical Android validation pending |
+| Phase 8 and later | Not started |
 
 Future work requires its own acceptance criteria. Phase 5.5 did not implement later phases.

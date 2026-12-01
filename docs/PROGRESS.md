@@ -1,5 +1,13 @@
 # DEVDECK progress
 
+## Phase 7 — Dashboard customization and Android desk mode
+
+Added a dedicated Dashboard route with 26 widget types, multiple pages and workspace layouts, touch and keyboard drag handles, cell resizing, settings, duplication, removal, reset and JSON import/export. Spring validates and atomically persists shared layouts with optimistic revisions. Version 1 dimensions migrate to version 2. The client preserves the selected board and can render the last validated layout offline. Existing commands still use the authenticated app, hardware, process and macro APIs.
+
+Android has landscape, portrait and sensor orientation preferences, immersive system bars, foreground keep-awake, idle/offline dimming, window brightness, haptic feedback, native splash and document export. Local appearance preferences include dark, OLED and light themes, accent, radius, spacing, font scaling, density and reduced motion. Connection diagnostics expose measured request RTT, route verification, uptime, reconnections and the last switch reason. See [DASHBOARD.md](DASHBOARD.md) and [ANDROID.md](ANDROID.md).
+
+Backend Maven clean verify packaged the executable JAR and passed 31 tests. Frontend lint, 21 Vitest cases and strict production build passed. All 18 Edge Playwright cases passed across 640×360, 800×360 and 360×640, including touch drag, resize, invalid import, unavailable sensors, repeated viewport rotation, connectivity recovery and macro status restoration. Windows Agent Release build and all 14 xUnit tests passed. Capacitor sync and Android debug and unsigned release builds succeeded. The Android debug APK installed and cold-launched on the Pixel 9 Pro emulator. The default dashboard rendered offline and remained selected after HOME and foreground launch. The emulator reported a QEMU virtio error afterward, so native repeated rotation, dimming, haptics, document picker and USB/Wi-Fi switching remain unverified there. No APK was installed on the connected physical phone.
+
 ## Phase 6 — Transport-aware macro engine and smart workspace
 
 Spring now validates 14 action types, serializes executions, persists device-scoped execution records and supports timeout, cancellation, stop-on-error and optional steps. Existing application and Agent services handle hardware effects. The shared command status API resolves macro, workspace and process execution keys. Execution progress is observed over authenticated REST, using the same execution ID across transport changes, and interrupted runs become UNKNOWN after restart. React adds a macro editor, execution history, progress, workspace selection and managed process controls. The bundled Android app uses those same views and the native transport supports macro deletion.

@@ -57,7 +57,7 @@ class DeviceSecurity {
                         "/api/v1/media", "/api/v1/media/**", "/api/v1/controls/**", "/api/v1/connection/**",
                         "/api/v1/pairing/devices", "/api/v1/pairing/devices/**", "/api/v1/commands/**",
                         "/api/v1/macros", "/api/v1/macros/**", "/api/v1/executions", "/api/v1/executions/**",
-                        "/api/v1/workspaces", "/api/v1/workspaces/**", "/api/v1/processes", "/api/v1/processes/**")
+                        "/api/v1/workspaces", "/api/v1/workspaces/**", "/api/v1/processes", "/api/v1/processes/**", "/api/v1/dashboard")
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> cors.configurationSource(source))
