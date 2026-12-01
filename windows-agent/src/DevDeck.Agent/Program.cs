@@ -3,6 +3,8 @@ using System.Security.Cryptography;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Logging.AddJsonConsole();
+builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
 if (!OperatingSystem.IsWindows() || !Environment.UserInteractive || System.Diagnostics.Process.GetCurrentProcess().SessionId == 0)
     throw new InvalidOperationException("Start the Agent from the logged-in Windows desktop.");
 int minimum = builder.Configuration.GetValue("DEVDECK_MIN_BRIGHTNESS", 15);
@@ -45,6 +47,11 @@ app.Use(async (context, next) =>
 });
 app.MapGet("/internal/health", () => Results.Ok(new { status = "UP" }));
 app.MapGet("/internal/adb/status", (AdbTunnelManager adb) => Results.Ok(adb.Status()));
+app.MapPost("/internal/shutdown", (IHostApplicationLifetime lifetime) =>
+{
+    _ = Task.Run(async () => { await Task.Delay(400); lifetime.StopApplication(); });
+    return Results.Accepted();
+});
 Controls.Map(app, minimum);
 app.Run();
 

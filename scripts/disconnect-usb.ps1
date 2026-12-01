@@ -1,7 +1,7 @@
 #Requires -Version 7.4
-param([string]$AdbPath)
+param([string]$AdbPath, [string]$DataRoot)
 . "$PSScriptRoot/adb-common.ps1"
-$path = Get-DevDeckSelectionPath
+$path = Get-DevDeckSelectionPath $DataRoot
 if (!(Test-Path -LiteralPath $path)) { Write-Host 'No DEVDECK USB mapping is selected.'; return }
 $selected = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
 if ($selected.mappingOwned -eq $true) {

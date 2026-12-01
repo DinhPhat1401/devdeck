@@ -9,7 +9,10 @@
   <groupId>dev.devdeck</groupId>
   <artifactId>backend</artifactId>
   <version>0.1.0</version>
-  <properties><java.version>21</java.version></properties>
+  <properties>
+    <java.version>21</java.version>
+    <project.build.outputTimestamp>2026-01-01T00:00:00Z</project.build.outputTimestamp>
+  </properties>
   <dependencies>
     <dependency>
       <groupId>com.github.oshi</groupId>

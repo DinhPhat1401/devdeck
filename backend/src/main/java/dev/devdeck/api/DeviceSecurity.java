@@ -20,16 +20,38 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 @Configuration
 class DeviceSecurity {
+    static final class RequestBudgets {
+        private final java.util.Map<String, Integer> counts = new java.util.HashMap<>();
+        private long minute;
+        synchronized boolean accept(String device, boolean write) {
+            long current = System.nanoTime() / java.util.concurrent.TimeUnit.MINUTES.toNanos(1);
+            if (current != minute) { counts.clear(); minute = current; }
+            String key = device + (write ? ":write" : ":read");
+            if (counts.size() >= 2048 && !counts.containsKey(key)) return false;
+            int requests = counts.getOrDefault(key, 0);
+            if (requests >= (write ? 120 : 900)) return false;
+            counts.put(key, requests + 1);
+            return true;
+        }
+    }
+
     @Bean
     @Order(1)
     SecurityFilterChain deviceApi(HttpSecurity http, ObjectMapper mapper, DeviceCredentialStore credentials,
                                  @Value("${devdeck.device-token:}") String token) throws Exception {
         if (!token.isEmpty() && (token.isBlank() || token.length() < 32))
             throw new IllegalArgumentException("Device credential must contain at least 32 characters");
+        var limits = new RequestBudgets();
         var filter = new OncePerRequestFilter() {
             @Override
             protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                     FilterChain chain) throws IOException, ServletException {
+                if ("cross-site".equals(request.getHeader("Sec-Fetch-Site"))) {
+                    response.setStatus(403);
+                    response.setContentType("application/json");
+                    mapper.writeValue(response.getOutputStream(), ApiResponse.failure(403, "Origin denied", List.of()));
+                    return;
+                }
                 String header = request.getHeader("Authorization");
                 String deviceId = credentials.authenticate(header);
                 if (deviceId == null) {
@@ -37,6 +59,14 @@ class DeviceSecurity {
                     response.setStatus(401);
                     response.setContentType("application/json");
                     mapper.writeValue(response.getOutputStream(), ApiResponse.failure(401, "Device credential required", List.of()));
+                    return;
+                }
+                boolean write = !"GET".equals(request.getMethod());
+                if (!limits.accept(deviceId, write)) {
+                    response.setStatus(429);
+                    response.setHeader("Retry-After", "60");
+                    response.setContentType("application/json");
+                    mapper.writeValue(response.getOutputStream(), ApiResponse.failure(429, "Request rate exceeded", List.of()));
                     return;
                 }
                 var context = SecurityContextHolder.createEmptyContext();

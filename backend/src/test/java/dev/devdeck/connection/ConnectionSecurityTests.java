@@ -39,6 +39,23 @@ class ConnectionSecurityTests {
         assertEquals(410, afterRestart.getStatusCode().value());
     }
 
+    @Test void operatorInvitationsReplacePreviousCodeAndCannotBeReplayed() {
+        var credentials = new DeviceCredentialStore(new ObjectMapper().findAndRegisterModules(),
+                temp.resolve("invited-devices.json").toString(), "");
+        var identity = new ServerIdentityStore(temp.resolve("invite-server-id").toString());
+        var state = temp.resolve("invite-state").toString();
+        var pairing = new PairingService(credentials, "", identity, state, "");
+        var previous = pairing.invite();
+        var current = pairing.invite();
+        assertEquals(identity.id(), current.serverId());
+        assertThrows(ResponseStatusException.class, () -> pairing.exchange(previous.code(), "127.0.0.1"));
+        assertNotNull(pairing.exchange(current.code(), "127.0.0.1").token());
+        assertEquals(410, assertThrows(ResponseStatusException.class,
+                () -> pairing.exchange(current.code(), "127.0.0.1")).getStatusCode().value());
+        var restarted = new PairingService(credentials, "", identity, state, "");
+        assertThrows(ResponseStatusException.class, () -> restarted.exchange(current.code(), "127.0.0.1"));
+    }
+
     @Test void serverIdentitySurvivesStoreRecreation() {
         var path = temp.resolve("server-id").toString();
         var first = new ServerIdentityStore(path).id();

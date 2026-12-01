@@ -18,10 +18,13 @@ class PairingController {
     record PairingData(String deviceId, String token, String serverId, String serverName) {}
 
     private final PairingService pairing;
+    @org.springframework.beans.factory.annotation.Value("${devdeck.production:false}") private boolean production;
     private final DeviceCredentialStore credentials;
 
     @PostMapping("/api/v1/pairing/exchange")
     ApiResponse<PairingData> exchange(@Valid @RequestBody ExchangeRequest body, HttpServletRequest request) {
+        if (production && !request.isSecure())
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN);
         var result = pairing.exchange(body.pairingCode(), request.getRemoteAddr());
         return ApiResponse.ok("Device paired", new PairingData(result.deviceId(), result.token(), result.serverId(), result.serverName()));
     }

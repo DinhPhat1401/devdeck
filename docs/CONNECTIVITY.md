@@ -60,3 +60,8 @@ Each native selection owns one SSE `EventSource`. Reconnects are bounded and sen
 Commands that can cause side effects carry an `Idempotency-Key` UUID. The backend scopes command results by device + operation + payload; repeated IDs with different payloads return 409. `GET /api/v1/commands/{id}?operation=app.launch|media.command` reports pending/completed/unknown. The store is in-memory and bounded to 500 entries/30 minutes; a backend restart makes old outcomes unknown.
 
 Automated checks cover route preference/hysteresis, Wi-Fi fallback, strict route authentication and server ID, single-flight probes, stale generation rejection, reconnect backoff, ADB serial filtering/authorization states, pairing and revocation, command idempotency/ambiguity and the responsive browser Connection page. Android device, LAN certificate and physical transport behavior still require the checklist in `HARDWARE.md`.
+
+## Production release
+
+Production USB HTTPS can run without a LAN listener. Use the connection benchmark to record real RTT and operator-marked failover intervals. [Windows installation and security](PRODUCTION.md).
+

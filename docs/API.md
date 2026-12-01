@@ -165,3 +165,8 @@ Each definition includes id, name, timeoutMs and steps. Each step includes id, t
 ## Dashboard layout and widget catalog
 
 Authenticated GET /api/v1/dashboard returns the shared layout. PUT /api/v1/dashboard replaces it with a validated definition whose revision matches the last read value. Both return the saved definition. A conflicting revision returns 409. Version 2 definitions contain version, revision, workspaces, pages and widgets. The version 1 migration supplies one-cell dimensions when width and height are absent. See [DASHBOARD.md](DASHBOARD.md) for storage and limits. Application catalog items include kind (application or website) so widgets can distinguish the two approved launch target types.
+
+## Production release
+
+Production adds authenticated POST /api/v1/connection/ack for harmless diagnostic acknowledgements. Local operator pairing and shutdown require a separate bearer and the Windows loopback HTTP port. [Windows installation and security](PRODUCTION.md).
+

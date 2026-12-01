@@ -376,6 +376,10 @@ class DevDeckConnectionPlugin : Plugin() {
         override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) { }
         override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {
             if (chain.isEmpty()) throw CertificateException("Empty certificate chain")
+            chain.first().checkValidity()
+            val usage = chain.first().extendedKeyUsage
+            if (usage != null && "1.3.6.1.5.5.7.3.1" !in usage)
+                throw CertificateException("Certificate is not valid for TLS server authentication")
             val actual = MessageDigest.getInstance("SHA-256").digest(chain.first().encoded)
                 .joinToString("") { "%02X".format(it) }
             if (!MessageDigest.isEqual(actual.toByteArray(), expected.toByteArray()))

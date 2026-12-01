@@ -33,8 +33,13 @@ class ConnectionController {
             if (adb != null) { agentState = adb.state(); usbTunnelAvailable = adb.available(); }
         } catch (org.springframework.web.server.ResponseStatusException ignored) { }
         String transport = loopback ? (!"legacy".equals(authentication.getName()) && usbTunnelAvailable ? "USB" : "LOOPBACK") : "WIFI";
-        return ApiResponse.ok("Authenticated connection status", new Status(identity.id(), localName(), "0.1.0",
+        return ApiResponse.ok("Authenticated connection status", new Status(identity.id(), localName(), "1.8.0",
                 "CONNECTED", transport, true, usbTunnelAvailable, Instant.now(), "UP", agentState, certificateSha256));
+    }
+
+    @org.springframework.web.bind.annotation.PostMapping("/api/v1/connection/ack")
+    ApiResponse<Map<String, String>> acknowledgement() {
+        return ApiResponse.ok("Diagnostic acknowledgement", Map.of("status", "accepted"));
     }
 
     @GetMapping("/api/v1/connection/health")

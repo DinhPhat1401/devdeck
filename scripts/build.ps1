@@ -1,26 +1,55 @@
+#Requires -Version 7.4
+param([switch]$SkipAndroid)
 . "$PSScriptRoot/common.ps1"
-Invoke-Checked (Get-Maven) @('-ntp', '-f', "$Root/backend/pom.xml", 'clean', 'verify')
-Invoke-Checked 'npm.cmd' @('--prefix', $Frontend, 'run', 'lint')
-Invoke-Checked 'npm.cmd' @('--prefix', $Frontend, 'test')
-Invoke-Checked 'npm.cmd' @('--prefix', $Frontend, 'run', 'build')
-Invoke-Checked 'npm.cmd' @('--prefix', $Frontend, 'run', 'e2e', '--', '--workers=1')
+Invoke-Checked 'npm.cmd' @('--prefix',$Frontend,'ci')
+Invoke-Checked 'npm.cmd' @('--prefix',$Frontend,'run','lint')
+Invoke-Checked 'npm.cmd' @('--prefix',$Frontend,'test')
+Invoke-Checked 'npm.cmd' @('--prefix',$Frontend,'run','e2e','--','--workers=1')
+Invoke-Checked (Get-Maven) @('-ntp','-f',"$Root/backend/pom.xml",'clean','verify')
 $agentArtifacts = Join-Path $Root '.tools/phase5-agent'
-Invoke-Checked (Get-DotNet) @('build', $AgentProject, '-c', 'Release', '--artifacts-path', $agentArtifacts)
-Invoke-Checked (Get-DotNet) @('test', $AgentProject, '-c', 'Release', '--no-build', '--artifacts-path', $agentArtifacts)
-$androidSdk = $env:ANDROID_HOME
-if (!$androidSdk) { $androidSdk = $env:ANDROID_SDK_ROOT }
-if (!$androidSdk) {
-    $defaultSdk = Join-Path $env:LOCALAPPDATA 'Android\Sdk'
-    if (Test-Path -LiteralPath $defaultSdk) { $androidSdk = $defaultSdk }
+$dotnet = Get-DotNet
+Invoke-Checked $dotnet @('test',$AgentProject,'-c','Release','--artifacts-path',$agentArtifacts,'-m:1')
+$release = Join-Path $Root 'dist/windows'
+$stage = Join-Path $release ('DEVDECK-1.8.0-' + [guid]::NewGuid().ToString('N'))
+foreach ($folder in 'backend','web','agent','config','scripts','docs') {
+    New-Item -ItemType Directory -Force -Path (Join-Path $stage $folder) | Out-Null
 }
-if ($androidSdk -and (Test-Path -LiteralPath (Join-Path $androidSdk 'platform-tools\adb.exe'))) {
-    Push-Location $Frontend
+Invoke-Checked $dotnet @('publish',(Join-Path $Root 'windows-agent/src/DevDeck.Agent/DevDeck.Agent.csproj'),'-c','Release',
+    '--artifacts-path',$agentArtifacts,'--no-restore','--self-contained','false','-p:ContinuousIntegrationBuild=true','-p:UseAppHost=false',
+    '-o',(Join-Path $stage 'agent'))
+Copy-Item -LiteralPath (Join-Path $Root 'backend/target/backend-0.1.0.jar') -Destination (Join-Path $stage 'backend/devdeck.jar')
+Get-ChildItem -LiteralPath (Join-Path $Frontend 'dist') | Copy-Item -Recurse -Destination (Join-Path $stage 'web')
+Get-ChildItem -LiteralPath (Join-Path $Root 'config') -Filter '*.example.json' | Copy-Item -Destination (Join-Path $stage 'config')
+Get-ChildItem -LiteralPath (Join-Path $Root 'docs') | Copy-Item -Recurse -Destination (Join-Path $stage 'docs')
+Copy-Item -LiteralPath (Join-Path $Root 'README.md') -Destination $stage
+foreach ($name in 'setup','start','stop','restart','status','production-common','connect-usb','check-usb','disconnect-usb',
+    'adb-common','get-cert-fingerprint','autostart','diagnostics') {
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot "$name.ps1") -Destination (Join-Path $stage 'scripts')
+}
+$files = Get-ChildItem -LiteralPath $stage -File -Recurse | Sort-Object FullName
+$manifest = foreach ($file in $files) {
+    $relative = [IO.Path]::GetRelativePath($stage,$file.FullName).Replace('\','/')
+    '{0}  {1}' -f (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant(),$relative
+}
+[IO.File]::WriteAllLines((Join-Path $stage 'SHA256SUMS.txt'),[string[]]$manifest,[Text.UTF8Encoding]::new($false))
+$zip = Join-Path $release 'DEVDECK-1.8.0-windows.zip'
+$temp = "$zip.$([guid]::NewGuid().ToString('N')).tmp"
+try {
+    $archive = [IO.Compression.ZipFile]::Open($temp,[IO.Compression.ZipArchiveMode]::Create)
     try {
-        Invoke-Checked 'npx.cmd' @('cap', 'sync', 'android')
-        Push-Location (Join-Path $Frontend 'android')
-        try { Invoke-Checked '.\gradlew.bat' @('assembleDebug', 'assembleRelease', '--no-daemon') }
-        finally { Pop-Location }
-    } finally { Pop-Location }
-} else {
-    Write-Warning 'Android SDK Platform Tools were not found. Android APK builds were skipped.'
-}
+        foreach ($file in Get-ChildItem -LiteralPath $stage -File -Recurse | Sort-Object FullName) {
+            $entry = $archive.CreateEntry([IO.Path]::GetRelativePath($stage,$file.FullName).Replace('\','/'),
+                [IO.Compression.CompressionLevel]::Optimal)
+            $entry.LastWriteTime = [DateTimeOffset]::new(2020,1,1,0,0,0,[TimeSpan]::Zero)
+            $source = [IO.File]::OpenRead($file.FullName)
+            try {
+                $target = $entry.Open()
+                try { $source.CopyTo($target) } finally { $target.Dispose() }
+            } finally { $source.Dispose() }
+        }
+    } finally { $archive.Dispose() }
+    [IO.File]::Move($temp,$zip,$true)
+} finally { if ([IO.File]::Exists($temp)) { [IO.File]::Delete($temp) } }
+Write-Host "Windows package: $zip"
+Get-FileHash -LiteralPath $zip
+if (!$SkipAndroid) { & "$PSScriptRoot/build-android.ps1" -UseExistingWeb }

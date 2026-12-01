@@ -73,3 +73,8 @@ Desk mode keeps the Dashboard awake in the foreground and requests immersive bar
 To pin DEVDECK on a personal phone, enable **App pinning** or **Screen pinning** in Android security settings, open the recent apps view, tap the DEVDECK icon and choose **Pin**. The exact labels and unpin gesture vary by Android version or manufacturer. Prefer the device's option to require unlock credentials on unpin. Managed-device kiosk deployment is a separate advanced feature.
 
 The launcher and native splash use the DEVDECK icon. Layout exports use Android's document picker without broad storage permissions. See [dashboard setup and physical checks](DASHBOARD.md).
+
+## Production release
+
+Production APKs use HTTPS for both routes. See the production guide for version 1.8, USB-only pairing and APK signing. [Windows installation and security](PRODUCTION.md).
+

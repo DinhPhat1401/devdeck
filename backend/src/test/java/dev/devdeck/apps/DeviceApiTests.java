@@ -148,6 +148,16 @@ class DeviceApiTests {
                 .andExpect(status().isConflict());
     }
 
+    @Test void diagnosticAcknowledgementRequiresAuthAndOrigin() throws Exception {
+        mvc.perform(post("/api/v1/connection/ack")).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/v1/connection/ack").header("Authorization", bearer).header("Sec-Fetch-Site", "cross-site"))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/v1/connection/ack").header("Authorization", bearer))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("accepted"));
+        mvc.perform(post("/api/v1/local/pair").header("Authorization", bearer))
+                .andExpect(status().isForbidden());
+    }
+
     @Test void rejectsAnonymousRequestsAndWrongToken() throws Exception {
         for (String path : new String[]{"system/info", "system/metrics", "system/capabilities", "system/events", "apps",
                 "audio/sessions", "microphone", "performance", "media", "controls/capabilities"})

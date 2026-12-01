@@ -37,3 +37,8 @@ The Android target minimum is API 24 (Android 7.0), selected as the compatibilit
 ## Build checks
 
 `scripts/build.ps1` runs Maven verify, ESLint, Vitest, strict TypeScript/Vite, Edge Playwright, .NET Release build/xUnit and Android Gradle debug/release tasks when an SDK is detected. See `docs/PROGRESS.md` for observed results, not expected results. No Phase 6 features are included in Phase 5.5.
+
+## Production release
+
+Production deployment requires Java 21, ASP.NET Core Runtime 10 and PowerShell 7.4 or newer. Node.js is a build dependency. [Windows installation and security](PRODUCTION.md).
+

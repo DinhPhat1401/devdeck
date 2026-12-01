@@ -4,6 +4,7 @@ import { Heading } from '../../components/Panels'
 import { Capacitor } from '@capacitor/core'
 import { connectionManager, nativeConnection, useConnection, type Preference } from './transport'
 import { useSession } from '../session'
+import { DiagnosticsBenchmark } from './DiagnosticsBenchmark'
 import { useHealth } from '../queries'
 
 const modes: { id: Preference; label: string }[] = [
@@ -105,6 +106,7 @@ export function ConnectionSettings() {
       <label htmlFor="cert-pin">Server SHA-256 certificate fingerprint</label><input id="cert-pin" autoComplete="off" autoCapitalize="characters" spellCheck={false} value={fingerprint} onChange={event => setFingerprint(event.target.value)} placeholder="Required for HTTPS pairing"/>
       <button className="primary" disabled={busy || pairingCode.trim().length < 24}>{busy ? 'Pairing…' : 'Verify and pair'}</button>
     </form>}
+    <DiagnosticsBenchmark/>
     {!native && <p>Browser development uses the same-origin Vite proxy. Use Settings to authenticate this browser session.</p>}
     {message && <p role="status" className="message"><Check size={15}/>{message}</p>}
     {(error || status.error) && <p role="alert" className="message warning">{error || status.error}</p>}

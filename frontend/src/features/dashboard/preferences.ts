@@ -38,7 +38,7 @@ export const usePreferences = create<{ prefs: Preferences; change: (patch: Parti
   }),
 }))
 export type WindowOptions = { orientation: Preferences['orientation']; immersive: boolean; awake: boolean; brightness: number }
-export const deviceWindow = registerPlugin<{ apply(options: WindowOptions): Promise<void>; haptic(): Promise<void>; exportLayout(options: { json: string }): Promise<void> }>('DevDeckWindow')
+export const deviceWindow = registerPlugin<{ apply(options: WindowOptions): Promise<void>; haptic(): Promise<void>; exportLayout(options: { json: string; diagnostic?: boolean }): Promise<void> }>('DevDeckWindow')
 export function feedback() {
   if (Capacitor.isNativePlatform() && usePreferences.getState().prefs.haptic) void deviceWindow.haptic().catch(() => undefined)
 }

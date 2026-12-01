@@ -15,6 +15,7 @@ import static dev.devdeck.macro.MacroModel.*;
 public class MacroEngine {
     record WorkspaceCatalog(List<Definition> workspaces) {}
 
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(MacroEngine.class);
     private final MacroFiles files;
     private final MacroActions actions;
     private final Path path;
@@ -226,6 +227,9 @@ public class MacroEngine {
 
     private synchronized void update(UUID id, State state, int index, List<StepResult> results, String message) {
         var entry = executions.get(id);
+        if (state == State.FAILED || state == State.PARTIALLY_COMPLETED || state == State.UNKNOWN)
+            LOG.atWarn().addKeyValue("event", "execution.error").addKeyValue("state", state.name())
+                    .addKeyValue("step", index).log("Automation ended without full confirmation");
         var previous = entry.execution();
         int progress = 100 * results.size() / previous.totalSteps();
         var view = new Execution(id, previous.targetId(), state, index, previous.totalSteps(), progress,

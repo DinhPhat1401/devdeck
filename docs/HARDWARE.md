@@ -58,3 +58,8 @@ The following checks have not been run against a physical Android handset or pri
 13. [ ] Trigger a transport change during an application launch or media action. Verify one side effect at most and keep unconfirmed outcomes unknown.
 14. [ ] Measure request RTT on USB and Wi-Fi; compare UI values with local observation and note failover/restore times.
 15. [ ] Revoke/unpair while online and confirm the token stops working. Repeat offline and confirm UI warns that remote revocation was not confirmed, then revoke it when connectivity returns.
+
+## Production release
+
+Production runs the worker in the Windows desktop session with the same hardware capability gates. Benchmarking does not dispatch hardware actions. [Windows installation and security](PRODUCTION.md).
+

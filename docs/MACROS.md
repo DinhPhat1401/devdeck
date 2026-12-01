@@ -38,3 +38,8 @@ Hardware values are checked through the existing Windows Agent. Dispatch-only op
 - Disconnect both transports mid-run, wait, then reconnect and read its terminal state. Reboot Spring mid-run and verify UNKNOWN without replay.
 - Test master/session volume, microphone, supported display brightness, media and installed G-Helper profiles against observed Windows state.
 - Start an approved local process, verify bounded output and health, and test the configured graceful stop protocol. Restart the backend while the child is active and verify ownership is treated as unknown.
+
+## Production release
+
+Production state stays in the data root across controlled service restarts. Diagnostic probes do not execute macros. [Windows installation and security](PRODUCTION.md).
+

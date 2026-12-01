@@ -11,6 +11,7 @@
 | Phase 5.5 — installable Android app, secure pairing, USB-first ADB Reverse, Wi-Fi TLS fallback, switching and connection UI | Implemented; APK build verified, physical phone/LAN verification pending |
 | Phase 6 — transport-aware macro engine, workspace profiles and managed development processes | Implemented; physical transport and hardware validation pending |
 | Phase 7 — Custom dashboard, device display preferences and connection diagnostics | Implemented; physical Android validation pending |
-| Phase 8 and later | Not started |
+| Phase 8 — Windows release, Android release, lifecycle, trusted pairing and diagnostics | Implemented; see production verification |
+| Subsequent work | Not started |
 
 Future work requires its own acceptance criteria. Phase 5.5 did not implement later phases.

@@ -37,3 +37,8 @@ Run under a regular user account. GPU polling remains opt-in to avoid waking a d
 ## Macro and process boundaries
 
 Macro steps accept only typed parameters and approved IDs for executable, URL and process targets. Process definitions and profile catalogs are editable on the PC. Process stop requires a verified live process started by this backend. Execution and cancellation history is scoped to the initiating credential. Keep macro state and process ownership files in the operator account's private data directory. See [MACROS.md](MACROS.md).
+
+## Production release
+
+Production pairing invitations require a local operator credential. Device mutations and reads have separate authenticated rate limits. Production USB and Wi-Fi validate pinned TLS identity. [Windows installation and security](PRODUCTION.md).
+

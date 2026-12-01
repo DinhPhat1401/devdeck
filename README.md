@@ -82,3 +82,7 @@ Use **Macros** to build and run a sequence and **Coding Workspace** to activate 
 ## Custom dashboard
 
 Open **Dashboard → Edit layout** to customize the board. Use **Settings → Appearance and device** for local themes and Android display options. See the [dashboard guide](docs/DASHBOARD.md).
+
+## Windows production release
+
+Install, start, pair, benchmark or uninstall using the [production guide](docs/PRODUCTION.md). The Windows ZIP and Android APK are separate artifacts.

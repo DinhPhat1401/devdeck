@@ -59,3 +59,8 @@ Each selected Android transport has one native SSE stream. OkHttp cancellation e
 ## Server-side automation
 
 The Macro Engine persists acceptance and results before dispatching work. The execution UUID is the idempotency key and is independent of USB or Wi-Fi. A bounded single execution queue sequences typed actions through the established app service, Windows Agent client and local process manager. The Android and browser UI observe the same authenticated execution API using transport-generation-scoped REST polling. See [MACROS.md](MACROS.md).
+
+## Production release
+
+The Windows bundle serves built Vite assets from Spring on loopback and uses an interactive supervisor for Agent and backend lifecycle. [Windows installation and security](PRODUCTION.md).
+

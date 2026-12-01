@@ -21,3 +21,8 @@ The edit toolbar accepts versioned JSON files up to 64 KiB. The export button us
 3. Switch to OLED black. Verify idle dimming, offline dimming and timeout handoff. Background and reopen the app while it is dimmed. Verify touch restores brightness and OS sleep policy resumes after leaving the app.
 4. Export and import through the Android document picker. Reject an invalid export and confirm neither import nor preview runs a command.
 5. Start a macro, disconnect USB to switch to Wi-Fi, then restore USB. Verify the same macro execution and dashboard selection. Verify the connection indicator and real round-trip time.
+
+## Production release
+
+The production browser dashboard can be served entirely by Spring. Android continues to bundle its own assets. [Windows installation and security](PRODUCTION.md).
+

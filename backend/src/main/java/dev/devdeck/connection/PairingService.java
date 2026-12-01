@@ -31,12 +31,13 @@ class PairingService {
     private static final int MAX_RATE_ENTRIES = 2_048;
     private final DeviceCredentialStore credentials;
     private final ConcurrentHashMap<String, Rate> rates = new ConcurrentHashMap<>();
-    private final String configuredCode;
-    private final byte[] configuredCodeDigest;
+    record Invitation(String code, Instant expiresAt, String serverId) {}
+    private static final java.security.SecureRandom RANDOM = new java.security.SecureRandom();
+    private byte[] configuredCodeDigest;
     private final ServerIdentityStore serverIdentity;
     private final Path stateFile;
     private final Map<String, PairingRecord> pairingHistory;
-    private final Instant expiresAt;
+    private Instant expiresAt;
     private boolean used;
 
     PairingService(DeviceCredentialStore credentials,
@@ -45,13 +46,13 @@ class PairingService {
                    @Value("${devdeck.pairing-state-file:${user.home}/.devdeck/pairing-state}") String stateFile,
                    @Value("${devdeck.pairing-expires-at:}") String configuredExpiry) {
         this.credentials = credentials;
-        this.configuredCode = configuredCode;
-        this.configuredCodeDigest = digest(configuredCode);
+
+        this.configuredCodeDigest = configuredCode.isBlank() ? null : digest(configuredCode);
         this.serverIdentity = serverIdentity;
         this.stateFile = Path.of(stateFile).toAbsolutePath().normalize();
         this.pairingHistory = loadHistory(this.stateFile);
-        String codeKey = encode(configuredCodeDigest);
-        PairingRecord existing = configuredCode.isBlank() ? null : pairingHistory.get(codeKey);
+        String codeKey = configuredCodeDigest == null ? null : encode(configuredCodeDigest);
+        PairingRecord existing = codeKey == null ? null : pairingHistory.get(codeKey);
         if (existing != null) {
             this.expiresAt = existing.expiresAt();
             this.used = existing.used();
@@ -64,12 +65,30 @@ class PairingService {
         }
     }
 
+    synchronized Invitation invite() {
+        var now = Instant.now();
+        pairingHistory.entrySet().removeIf(entry -> entry.getValue().expiresAt().plus(Duration.ofDays(1)).isBefore(now));
+        if (pairingHistory.size() >= 256)
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Pairing issuance limit reached");
+        byte[] entropy = new byte[24];
+        RANDOM.nextBytes(entropy);
+        String code = encode(entropy);
+        var secret = digest(code);
+        var deadline = now.plus(Duration.ofMinutes(5));
+        pairingHistory.put(encode(secret), new PairingRecord(deadline, false));
+        persistHistory(stateFile, pairingHistory);
+        configuredCodeDigest = secret;
+        expiresAt = deadline;
+        used = false;
+        return new Invitation(code, deadline, serverIdentity.id());
+    }
+
     synchronized Paired exchange(String suppliedCode, String remoteAddress) {
         var key = safeAddress(remoteAddress);
         var now = Instant.now();
         var current = rateFor(key, now);
         if (now.isBefore(current.blockedUntil())) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
-        boolean matches = suppliedCode != null && !configuredCode.isBlank()
+        boolean matches = suppliedCode != null && configuredCodeDigest != null
                 && MessageDigest.isEqual(configuredCodeDigest, digest(suppliedCode));
         if (!matches || now.isAfter(expiresAt) || used) {
             var attempts = current.attempts() + 1;

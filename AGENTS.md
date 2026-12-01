@@ -232,3 +232,10 @@ Respond to the user in Vietnamese while keeping source code, identifiers, commen
 - Scope offline layout caches to the paired server on Android. Store UI preferences locally and keep native credentials in Android Keystore.
 - Keep dashboard widgets on the existing typed authenticated APIs and share one telemetry subscription. A slower render preference must not increase hardware polling.
 - Limit native display overrides to DEVDECK's foreground window. Release keep-awake and app brightness when the Activity pauses. Screen pinning is user managed.
+
+## Production release rules
+
+- Build release artifacts from clean source and keep package contents separate from private runtime configuration.
+- Serve optional production web assets from Windows loopback through Spring. Keep production USB HTTPS independent of the optional Wi-Fi listener.
+- Keep process ownership and startup configuration scoped to the interactive Windows user. Require an explicit Task Scheduler setup action.
+- Export only allowlisted diagnostics and never use disruptive operations for benchmark samples.

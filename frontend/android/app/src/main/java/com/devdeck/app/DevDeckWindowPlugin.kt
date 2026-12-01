@@ -58,7 +58,7 @@ class DevDeckWindowPlugin : Plugin() {
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "application/json"
-            putExtra(Intent.EXTRA_TITLE, "devdeck-dashboard.json")
+            putExtra(Intent.EXTRA_TITLE, if (call.getBoolean("diagnostic", false) == true) "devdeck-diagnostics.json" else "devdeck-dashboard.json")
         }
         startActivityForResult(call, intent, "saveLayout")
     }

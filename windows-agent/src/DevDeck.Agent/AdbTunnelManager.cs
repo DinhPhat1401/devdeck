@@ -75,6 +75,8 @@ public sealed class AdbTunnelManager : BackgroundService
         var selection = await JsonSerializer.DeserializeAsync<AdbSelection>(selectionFile,
             new JsonSerializerOptions(JsonSerializerDefaults.Web), cancellationToken);
         if (selection is null || !AdbDevicesParser.IsUsbCandidate(selection.Serial)
+            || (_configuration.GetValue<int?>("DEVDECK_ADB_USB_PORT") is int expectedPort &&
+                (selection.DevicePort != expectedPort || selection.HostPort != expectedPort))
             || selection.DevicePort is < 1 or > 65535 || selection.HostPort is < 1 or > 65535 || !selection.MappingOwned)
         {
             _status = new("InvalidSelection", false, false, _status.devicePort, _status.hostPort,
@@ -126,7 +128,7 @@ public sealed class AdbTunnelManager : BackgroundService
         }
         if (!expectedMapping)
         {
-            var mapped = await RunAsync(adb, ["-s", selection.Serial, "reverse",
+            var mapped = await RunAsync(adb, ["-s", selection.Serial, "reverse", "--no-rebind",
                 $"tcp:{selection.DevicePort}", $"tcp:{selection.HostPort}"], cancellationToken);
             if (mapped.ExitCode != 0)
             {
@@ -145,6 +147,8 @@ public sealed class AdbTunnelManager : BackgroundService
         var sdk = Environment.GetEnvironmentVariable("ANDROID_HOME") ?? Environment.GetEnvironmentVariable("ANDROID_SDK_ROOT");
         var fromSdk = sdk is null ? null : Path.Combine(sdk, "platform-tools", "adb.exe");
         if (fromSdk is not null && File.Exists(fromSdk)) return fromSdk;
+        var standard = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Android", "Sdk", "platform-tools", "adb.exe");
+        if (File.Exists(standard)) return standard;
         var path = Environment.GetEnvironmentVariable("PATH")?.Split(Path.PathSeparator)
             .Select(part => Path.Combine(part.Trim('"'), "adb.exe")).FirstOrDefault(File.Exists);
         return path;
@@ -159,6 +163,12 @@ public sealed class AdbTunnelManager : BackgroundService
             RedirectStandardError = true,
             CreateNoWindow = true,
         };
+        start.Environment.Remove("ADB_SERVER_SOCKET");
+        start.Environment.Remove("ANDROID_ADB_SERVER_ADDRESS");
+        start.Environment.Remove("ANDROID_ADB_SERVER_PORT");
+        if (System.Net.NetworkInformation.IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners()
+            .Any(listener => listener.Port == 5037 && !IPAddress.IsLoopback(listener.Address)))
+            return new(-1, "", "ADB server must only listen on loopback");
         foreach (var argument in args) start.ArgumentList.Add(argument);
         using var process = new Process { StartInfo = start };
         if (!process.Start()) return new(-1, "", "Unable to start adb.exe");
