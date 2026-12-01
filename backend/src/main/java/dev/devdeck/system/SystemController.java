@@ -1,0 +1,35 @@
+package dev.devdeck.system;
+
+import dev.devdeck.api.ApiResponse;
+import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.http.MediaType;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+
+@RestController
+@RequestMapping("/api/v1/system")
+@RequiredArgsConstructor
+class SystemController {
+    private final TelemetryService service;
+    private final TelemetryEvents events;
+
+    @GetMapping("/info")
+    ApiResponse<Telemetry.Info> info() { return ApiResponse.ok("System information", service.latest().info()); }
+
+    @GetMapping("/metrics")
+    ApiResponse<Telemetry.Metrics> metrics() { return ApiResponse.ok("System metrics", service.latest().metrics()); }
+
+    @GetMapping("/capabilities")
+    ApiResponse<Map<String, String>> capabilities() {
+        return ApiResponse.ok("Telemetry availability", service.latest().capabilities());
+    }
+
+    @GetMapping(value = "/events", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    SseEmitter events(@RequestHeader(value = "Last-Event-ID", required = false) String lastEventId) {
+        // Reconnection deliberately replays the latest full snapshot rather than retaining an unbounded event log.
+        if (lastEventId != null && !lastEventId.isBlank() && !lastEventId.matches("[0-9]{1,20}"))
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST);
+        return events.connect(service.latest());
+    }
+}

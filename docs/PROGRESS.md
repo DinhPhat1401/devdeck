@@ -1,0 +1,148 @@
+# DEVDECK progress
+
+## Phase 5.5 — Android app and USB-first connectivity
+
+Completed Checkpoints A–F in code and documentation. The existing React dashboard is bundled into a Capacitor 8 Android app (`com.devdeck.app`, minimum API 24, target API 36). A Kotlin Capacitor plugin provides native OkHttp REST/SSE, Android Keystore AES-GCM credential storage, explicit TLS certificate fingerprint pinning with hostname verification, Wi-Fi-specific socket/DNS routing, offline lifecycle handling and reconnect events. The debug-only cleartext exception is limited to loopback; the release manifest sets `usesCleartextTraffic=false`.
+
+The central connection manager implements USB-first/USB-only/Wi-Fi-only selection, server identity and authenticated route checks, three-success USB restoration hysteresis, single-flight probes, bounded exponential reconnect, generation-tagged telemetry and suspend/resume stream cleanup. The Connection page reports route, server name/address, measured request RTT, tunnel/auth status, last successful request, last telemetry, reconnect, pair and unpair status. Spring provides stable server identity, expiring/single-use/rate-limited pairing with persisted SHA-256 code digests and expiry across restarts, hashed revocable device credentials, authenticated connection diagnostics, operation-scoped command status and optional private-address TLS connectors. The Windows Agent monitors only the operator-selected physical ADB USB device, validates/restores the dedicated reverse mapping and exposes tunnel state without serial numbers. PowerShell scripts select/check/remove only DEVDECK-owned mappings and calculate the public certificate's SHA-256 fingerprint.
+
+On 2026-12-02, `scripts/build.ps1` completed successfully. Maven clean verify passed all 21 tests. ESLint, strict TypeScript/Vite production build and 16 Vitest tests passed. All 12 Edge Playwright tests passed across 640×360, 800×360 and 360×640 viewports, including the Connection route. The .NET 10 Release build succeeded and all 14 xUnit tests passed. Gradle `assembleDebug` and `assembleRelease` succeeded; AAPT verified package `com.devdeck.app`, minimum SDK 24, target SDK 36, INTERNET/ACCESS_NETWORK_STATE permissions, and release cleartext disabled. The debug APK is 4,991,955 bytes; the unsigned release APK is 3,735,064 bytes. The .NET restore emitted NU1900 warnings because the NuGet vulnerability feed at `api.nuget.org` could not be reached; dependencies were available locally and tests passed. Gradle reported template `flatDir` metadata warnings and the Android `ConnectivityManager.allNetworks` deprecation, with no build errors.
+
+After pairing-restart hardening and lazy Windows Agent HTTP client initialization, a full backend `clean verify` and JAR packaging completed: all 21 tests passed. In this restricted Windows session, Mockito's dynamic JVM-agent attach was denied, so this run preloaded the locally resolved Mockito 5.17.0 javaagent and used `-DforkCount=0`. Earlier focused verification also passed 7 pairing/registry/SSE tests. The complete cross-stack build above passed before these final backend-only changes; frontend, Agent and Android sources were unchanged afterward.
+
+The follow-up run also passed frontend lint, all 16 Vitest tests and the production build. The Playwright preview did not become ready during the follow-up. An isolated Release build of the Agent and its test project succeeded, but the follow-up test host did not finish. The Gradle wrapper could not write its cache lock in this session, and ADB could not start its local daemon. Both previously built APKs remain available. The Git diff check and syntax checks for all nine PowerShell scripts passed. The source scan found no matches for common credential or private-key patterns.
+
+Read-only live checks observed loopback listeners on 127.0.0.1 ports 5173, 8080 and 8765; Vite-proxied health, backend health and Actuator health returned UP, and an anonymous Agent health request returned 401. `scripts/dev.ps1 -SmokeTest` intentionally did not launch a second stack because port 5173 was already occupied. No service was stopped or replaced.
+
+No physical Android phone/emulator was installed or tested. ADB cable/authorization, USB tunnel restoration, Wi-Fi TLS and certificate SAN/pin verification, offline-LAN switching, sleep/resume, RTT/failover timings and server-side unpair behavior remain physical validation items in `HARDWARE.md`. The release APK is unsigned and must be signed with a protected operator key before distribution. No Phase 6 work was started.
+
+## Phase 5 — Checkpoint B
+
+Implemented provider-backed controls for active per-application Core Audio sessions, default microphone mute, interactive media keys, gated G-Helper profiles and external display brightness. The Spring API now proxies typed authenticated requests with validation and 503 handling. The dashboard polls device state, debounces volume/brightness sliders, disables unavailable capabilities and labels media/profile hotkeys as sent but unconfirmed. Display IDs are opaque; writes revalidate the current display/session and require read-back before confirmed state is returned. The shared brightness floor applies to internal WMI and external DDC/CI writes.
+
+G-Helper commands require an interactive G-Helper process, a full version match against `DEVDECK_GHELPER_VERIFIED_VERSION`, and the documented shortcut configuration. This workstation has no G-Helper process, executable or user config. No performance hotkey was sent and no active profile was reported as confirmed. DDC/CI code filters active external paths, checks that monitors advertise continuous VCP 0x10, and reads brightness back after a write. No physical external brightness write was performed.
+
+On 2026-12-01, the final Java 21 Maven clean verify passed all 16 tests. The .NET 10 Release build and xUnit suite passed all 9 tests. ESLint passed, strict TypeScript and the Vite production build passed, all 7 Vitest tests passed, and all 12 Edge Playwright cases passed across 640 × 360, 800 × 360 and 360 × 640 CSS viewports. The browser cases cover capability-gated controls, non-confirmed media command reporting, session changes and responsive layouts.
+
+Physical behavior remains unverified for external DDC/CI over the ASUS laptop's HDMI/USB-C and each monitor/hub path; application-volume changes; microphone mute; media transport; and G-Helper profile switching. The ASUS Vivobook Pro 15 OLED K6502VU, multiple monitors, USB hubs, external audio devices and sleep/resume should be checked using the Phase 5 list in HARDWARE.md. No custom fan curves, undervolting, overclocking or EC-register writes were implemented.
+
+A separate non-elevated Agent process logged that it bound to 127.0.0.1 on a temporary port. The workspace sandbox denied the follow-up local client socket (`access forbidden`), so no actual native endpoint values from that process were treated as verified. The internal route and provider contracts are covered by the passing fake-provider integration tests.
+
+## Phase 4 — Checkpoint A
+
+Added one-second LibreHardwareMonitorLib sensor sampling in the Agent and combined its latest snapshot with the existing OSHI collector. Authenticated Spring SSE publishes the shared latest snapshot with bounded clients, reconnect behavior and stale handling. GPU sampling and motherboard/EC sampling are opt-in; sensor IDs, units, availability reasons and UTC sample times flow through the API. The dashboard shows multiple sensor readings and keeps bounded chart history.
+
+Before starting Checkpoint B, Maven clean verify passed 15 backend tests, the Agent passed 8 xUnit tests, ESLint/strict TypeScript/Vite and 7 Vitest tests passed, and 9 Edge Playwright cases passed across 640 × 360, 800 × 360 and 360 × 640. Sensor availability and actual temperatures/fan/GPU behavior still require physical comparison on the target hardware.
+
+## Phase 3 verification
+
+Implemented a Windows interactive-session guard, authenticated Agent audio and display routes, NAudio Core Audio device enumeration and default endpoint reads, volume and mute writes with read-back verification, and WMI internal-display detection and brightness writes. Brightness is constrained to a configurable minimum (default 15) and levels advertised by WMI. Spring exposes authenticated audio and display endpoints through a typed loopback-only WindowsAgentClient with connection/read timeouts and 503 mapping. Dashboard controls poll real state, debounce slider writes, and refresh from the Agent response. Unsupported controls remain disabled.
+
+Maven clean verify passed with 13 JUnit tests. The .NET 10 Agent Release build succeeded with zero warnings and errors, and all 7 xUnit tests passed using provider fakes. ESLint, strict TypeScript and the Vite production build passed. All 6 Vitest tests and 9 Edge Playwright cases passed. Playwright confirms that a three-step volume adjustment sends one debounced request and displays the returned device value.
+
+A read-only Windows integration returned six playback devices, default volume 83, mute false and an internal panel at 70% with WMI write capability. The Spring client returned 503 when the Agent process stopped. No volume, mute or brightness writes were sent to this workstation. Actual write behavior, speaker output, brightness read-back, safe-floor visibility, default-device hot-swap and sleep/wake behavior require manual verification using the checklist in HARDWARE.md.
+
+Phase 3 source changes are in backend `control/WindowsAgentClient.java`, `control/ControlsController.java`, `api/DeviceSecurity.java` and `apps/DeviceApiTests.java`; Agent `Controls.cs`, `WindowsAudio.cs`, `WindowsDisplays.cs`, `Program.cs`, the project file and two test files; frontend `api.ts`, `features/Hardware.tsx`, `features/Controls.tsx` and `tests/dashboard.spec.ts`. README.md and API, ARCHITECTURE, HARDWARE, REQUIREMENTS, ROADMAP, SECURITY and PROGRESS documentation were updated.
+
+## Phase 2 verification
+
+The seven dashboard routes shipped with session-only device access, authenticated polling, resource history and registry-based launches. Agent, media and workspace controls are disabled. GPU, fan and temperature readings are unavailable with the current backend contract.
+
+On 2026-12-01, ESLint, strict TypeScript, the Vite production build and all six Vitest cases passed. Nine Edge Playwright cases passed across 640 × 360, 800 × 360 and 360 × 640 touch-enabled CSS viewports. They covered navigation across every page, horizontal overflow, offline recovery, rejected credentials, session changes, telemetry, disabled actions, a bodyless launch request and historical chart rendering.
+
+A separate Edge smoke test used the running Vite frontend and a temporary Phase 1 JAR on loopback port 18081. The browser test forwarded same-origin API requests to the JAR. The UI authenticated, rendered real OSHI values, reported an empty registry and drew resource history at 640 × 360. The original backend on port 8080 remained in service. Physical Android browser and touch ergonomics still require handset verification.
+
+Changed frontend files include package.json, package-lock.json, index.html, playwright.config.ts, src/main.tsx, src/styles.css and the health request helper. The earlier standalone Connectivity component was replaced by the dashboard shell. Added frontend modules:
+
+- src/api.ts and src/components/Panels.tsx
+- src/features/Home.tsx, Controls.tsx, Settings.tsx, session.ts and queries.ts
+- src/features/apps/Launcher.tsx
+- src/features/monitor/Resources.tsx, Monitor.tsx, readings.ts and readings.test.ts
+- tests/dashboard.spec.ts
+
+Documentation updates cover README.md and docs/ARCHITECTURE.md, SECURITY.md, ROADMAP.md and PROGRESS.md.
+
+## Phase 1 verification
+
+On 2026-12-01, Maven clean verify packaged the Java 21 backend with OSHI 6.8.3. All 12 JUnit tests passed, including a concurrent read during a deliberately blocked collector, interval calculations, registry persistence and validation, and authenticated controller requests.
+
+The packaged JAR ran on Windows loopback port 18081 with a temporary registry and a separately generated device credential. Two sample timestamps were 1000.589 ms apart. The hostname matched Windows. One sample reported 14 physical cores, 20 logical processors, 20.15% CPU usage, 15.6 GiB total RAM, two mounted volumes, rates on 22 interfaces, 78.98% battery and 8638 seconds of uptime. These observations are specific to that run. The application list and dispatch of the configured Windows hostname.exe succeeded. An unknown ID returned 404 and anonymous telemetry returned 401.
+
+Physical charge-state transitions and interactive browser window appearance have not been verified. The development stack on port 8080 was left running its previous build during verification.
+
+Phase 1 added the following Java files under `backend/src/main/java/dev/devdeck`:
+
+- `api/DeviceSecurity.java`
+- `apps/AppController.java`, `apps/AppLauncher.java`, `apps/AppRegistry.java`, `apps/AppService.java`, `apps/RegisteredApp.java`
+- `system/OshiProvider.java`, `system/SystemController.java`, `system/Telemetry.java`, `system/TelemetryService.java`
+
+Tests added under `backend/src/test/java/dev/devdeck` are `apps/DeviceApiTests.java`, `apps/RegistryTests.java` and `system/TelemetryTests.java`. The existing `HealthTests.java` uses an isolated registry. Other changes are `backend/pom.xml`, `backend/src/main/resources/application.properties`, `scripts/dev.ps1`, `README.md` and the seven project documents in `docs/`.
+
+## Phase 0 verification
+
+Verified on Windows 11 on 2026-12-01 with JDK 21.0.11, Maven 3.9.11, Node.js 24.16.0, npm 11.13.0 and .NET SDK 10.0.404.
+
+| Check | Observed result |
+| --- | --- |
+| PowerShell setup | Dependency restore completed. npm ci reported zero known vulnerabilities. |
+| Backend | Maven verify packaged the executable Spring Boot 3.5.16 JAR. All 3 JUnit tests passed. |
+| Frontend | ESLint, strict TypeScript and Vite production build passed. All 3 Vitest cases passed. |
+| Windows Agent | Release build completed with zero warnings and errors. All 3 xUnit cases passed. |
+| Browser | 1 Playwright test passed on Edge with a 740 × 360 viewport, covering offline status, retry, recovery and horizontal overflow with controlled HTTP responses. |
+| Live integration | Both dev and prod backend profiles passed the smoke test. The direct and proxied backend requests and authenticated Agent request returned UP. The anonymous Agent request returned 401. All three listeners bound only to 127.0.0.1. |
+| Repository hygiene | Reviewed the Git-visible file inventory and scanned for common private key, access token and literal credential patterns. No matches. |
+
+Physical Android and ASUS hardware tests are deferred. Phase 0 exposes only service health.
+
+A second run from a fresh copy of the repository files passed setup, all three builds, lint and all ten automated tests while the development stack stayed online. Live checks confirmed backend and Actuator health, Vite proxy connectivity, the Agent's anonymous 401 response and all three loopback bindings. The credential-pattern scan covered 44 Git-visible files.
+
+## File inventory
+
+The original README was replaced with startup and verification instructions. All other files below were added for Phase 0.
+
+```text
+.gitignore
+AGENTS.md
+backend/pom.xml
+backend/src/main/java/dev/devdeck/api/ApiExceptions.java
+backend/src/main/java/dev/devdeck/api/ApiResponse.java
+backend/src/main/java/dev/devdeck/api/SecurityConfiguration.java
+backend/src/main/java/dev/devdeck/DevDeckApplication.java
+backend/src/main/java/dev/devdeck/health/HealthController.java
+backend/src/main/java/dev/devdeck/health/HealthService.java
+backend/src/main/resources/application-dev.properties
+backend/src/main/resources/application-prod.properties
+backend/src/main/resources/application.properties
+backend/src/test/java/dev/devdeck/HealthTests.java
+docs/API.md
+docs/ARCHITECTURE.md
+docs/HARDWARE.md
+docs/PROGRESS.md
+docs/REQUIREMENTS.md
+docs/ROADMAP.md
+docs/SECURITY.md
+frontend/eslint.config.js
+frontend/index.html
+frontend/package-lock.json
+frontend/package.json
+frontend/playwright.config.ts
+frontend/src/features/connectivity/Connectivity.tsx
+frontend/src/features/connectivity/health.test.ts
+frontend/src/features/connectivity/health.ts
+frontend/src/main.tsx
+frontend/src/styles.css
+frontend/tests/connectivity.spec.ts
+frontend/tsconfig.json
+frontend/vite.config.ts
+frontend/vitest.config.ts
+README.md
+scripts/build.ps1
+scripts/common.ps1
+scripts/dev.ps1
+scripts/setup.ps1
+windows-agent/DevDeck.slnx
+windows-agent/src/DevDeck.Agent/DevDeck.Agent.csproj
+windows-agent/src/DevDeck.Agent/Program.cs
+windows-agent/tests/DevDeck.Agent.Tests/DevDeck.Agent.Tests.csproj
+windows-agent/tests/DevDeck.Agent.Tests/HealthTests.cs
+```

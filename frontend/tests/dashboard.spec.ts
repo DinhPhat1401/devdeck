@@ -1,0 +1,145 @@
+import { randomUUID } from 'node:crypto'
+import { expect, test, type Page } from '@playwright/test'
+
+const credential = randomUUID()
+const ok = <T>(value: T) => ({ status: 'available', value })
+const unavailable = { status: 'unavailable', value: null }
+
+async function navigate(page: Page, label: string) {
+  const menu = page.getByRole('button', { name: 'Navigation menu' })
+  if (await menu.isVisible()) await menu.click()
+  await page.getByRole('navigation').getByRole('link', { name: label, exact: true }).click()
+}
+
+test('all eight pages fit the viewport and unavailable controls stay disabled', async ({ page }) => {
+  await page.goto('/')
+  for (const [label, heading] of [
+    ['Overview', 'Home Dashboard'], ['Applications', 'Application Launcher'], ['System monitor', 'System Monitor'],
+    ['System control', 'System Control'], ['Coding workspace', 'Coding Workspace'],
+    ['Media controller', 'Media Controller'], ['Settings', 'Settings'], ['Connection', 'Connection Settings'],
+  ]) {
+    await navigate(page, label)
+    await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    if (label === 'System control') await expect(page.getByRole('button', { name: /Master volume/ })).toBeDisabled()
+    if (label === 'Media controller') await expect(page.getByRole('button', { name: 'Play / pause', exact: true })).toBeDisabled()
+  }
+})
+
+test('gates controls on Agent capabilities and labels media actions as unconfirmed', async ({ page }) => {
+  const token = randomUUID()
+  let mediaCommands = 0
+  await page.route('**/api/v1/**', async route => {
+    const req = route.request()
+    const path = new URL(req.url()).pathname.replace('/api/v1/', '')
+    const reply = (data: unknown) => route.fulfill({ json: { success: true, data } })
+    if (path === 'health') return reply({ status: 'UP' })
+    if (req.headers().authorization !== 'Bearer ' + token) return route.fulfill({ status: 401 })
+    if (path === 'apps') return reply([])
+    if (path === 'audio') return reply({ devices: [], defaultId: null, volume: null, muted: null })
+    if (path === 'displays') return reply([])
+    if (path === 'audio/sessions') return reply({ capability: { available: true, reason: null }, deviceId: 'device',
+      sessions: [{ id: 'ABCDEF0123456789ABCDEF01', processId: 15, processName: 'code', displayName: 'Code Editor', volume: 44, muted: false }] })
+    if (path === 'microphone') return reply({ capability: { available: false, reason: 'No supported default microphone.' }, defaultDevice: null, muted: null })
+    if (path === 'performance') return reply({ capability: { available: false, reason: 'G-Helper is not running.' }, installedVersion: null, activeProfile: null, supportedProfiles: [] })
+    if (path === 'media') return reply({ capability: { available: true, reason: 'Player response cannot be verified.' } })
+    if (path === 'media/next' && req.method() === 'POST') {
+      mediaCommands++
+      expect(req.postData()).toBeNull()
+      return reply({ command: 'next', status: 'sent', confirmed: false, message: 'Command sent; player state is not confirmed.' })
+    }
+    return route.abort()
+  })
+  await page.goto('/settings')
+  await page.getByLabel('Device token').fill(token)
+  await page.getByRole('button', { name: 'Connect device' }).click()
+  await navigate(page, 'System control')
+  await expect(page.getByRole('slider', { name: 'Volume · Code Editor' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Microphone mute/ })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Turbo', exact: true })).toBeDisabled()
+  await navigate(page, 'Media controller')
+  const next = page.getByRole('button', { name: 'Next', exact: true })
+  await expect(next).toBeEnabled()
+  await next.click()
+  await expect(page.getByRole('status').filter({ hasText: 'Command sent' })).toContainText('not confirmed')
+  expect(mediaCommands).toBe(1)
+})
+
+test('authenticates, polls, launches by ID and clears session data', async ({ page }) => {
+  let launches = 0
+  let volume = 35
+  let writes = 0
+  let samples = 0
+  let streams = 0
+  await page.route('**/api/v1/**', async route => {
+    const req = route.request()
+    const path = new URL(req.url()).pathname.replace('/api/v1/', '')
+    const reply = (data: unknown) => route.fulfill({ json: { success: true, data } })
+    if (path === 'health') return reply({ status: 'UP' })
+    if (req.headers().authorization !== 'Bearer ' + credential) return route.fulfill({ status: 401 })
+    const audio = () => ({ devices: [{ id: 'speaker', name: 'Test speaker' }], defaultId: 'speaker', volume, muted: false })
+    if (path === 'audio') return reply(audio())
+    if (path === 'displays') return reply([])
+    if (path === 'audio/volume' && req.method() === 'PUT') {
+      writes++
+      volume = req.postDataJSON().volume
+      return reply(audio())
+    }
+    if (path === 'apps') return reply([
+      { id: 'editor', name: 'Editor', icon: 'code', enabled: true },
+      { id: 'disabled', name: 'Unavailable app', icon: 'book', enabled: false },
+    ])
+    if (path === 'system/info') return reply({ hostname: ok('Test workstation'), operatingSystem: ok('Test OS') })
+    if (path === 'system/capabilities') return reply({ cpuPercent: 'available', memory: 'available' })
+    const metricSample = () => ({
+      sampledAt: new Date(Date.UTC(2026, 0, 1) + 1000 * ++samples).toISOString(),
+      cpuPercent: ok(23), memory: ok({ totalBytes: 400, availableBytes: 100 }), batteries: unavailable,
+      disks: unavailable, networks: unavailable, uptimeSeconds: ok(123),
+    })
+    if (path === 'system/metrics') return reply(metricSample())
+    if (path === 'system/events') {
+      streams++
+      const data = metricSample()
+      return route.fulfill({ status: 200, contentType: 'text/event-stream',
+        body: `id: ${streams}\nevent: telemetry\nretry: 1000\ndata: ${JSON.stringify(data)}\n\n` })
+    }
+    if (path === 'apps/editor/launch') {
+      expect(req.method()).toBe('POST')
+      expect(req.postData()).toBeNull()
+      launches++
+      return reply(null)
+    }
+    return route.abort()
+  })
+  await page.goto('/settings')
+  await page.getByLabel('Device token').fill(randomUUID())
+  await page.getByRole('button', { name: 'Connect device' }).click()
+  await expect(page.getByRole('alert')).toContainText('rejected')
+  await page.getByLabel('Device token').fill(credential)
+  await page.getByRole('button', { name: 'Connect device' }).click()
+  await expect(page.getByText('Device authenticated')).toBeVisible()
+  await navigate(page, 'Overview')
+  await expect(page.getByRole('heading', { name: 'Test workstation' })).toBeVisible()
+  await expect(page.getByText('23%', { exact: true })).toBeVisible()
+  await expect.poll(() => streams).toBeGreaterThan(0)
+  await page.getByRole('button', { name: /Editor/ }).click()
+  await expect(page.getByText('Launch dispatched for Editor.')).toBeVisible()
+  expect(launches).toBe(1)
+  const slider = page.getByRole('slider', { name: 'Master volume' })
+  await slider.focus()
+  await slider.press('ArrowRight')
+  await slider.press('ArrowRight')
+  await expect.poll(() => volume).toBe(37)
+  expect(writes).toBe(1)
+  await expect(slider).toHaveValue('37')
+  await navigate(page, 'Applications')
+  await expect(page.getByRole('button', { name: /Unavailable app/ })).toBeDisabled()
+  await navigate(page, 'System monitor')
+  await expect(page.getByRole('img', { name: /CPU and memory/ })).toBeVisible()
+  await expect(page.getByText('Latest sample', { exact: false })).toBeVisible()
+  await navigate(page, 'Settings')
+  await page.getByRole('button', { name: 'Disconnect' }).click()
+  await navigate(page, 'Overview')
+  await expect(page.getByRole('heading', { name: 'Local workstation' })).toBeVisible()
+  await expect(page.getByText('23%', { exact: true })).toHaveCount(0)
+})
