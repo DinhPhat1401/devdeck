@@ -1,5 +1,5 @@
 #Requires -Version 7.4
-param([string]$DataRoot, [switch]$Foreground)
+param([string]$DataRoot, [switch]$Foreground, [switch]$Worker, [string]$Ticket)
 . "$PSScriptRoot/production-common.ps1"
 $DataRoot = Get-ProductionRoot $DataRoot
 $config = Get-ProductionConfig $DataRoot
@@ -8,13 +8,14 @@ if (!$Foreground) {
     if ($prior -and (Get-OwnedProcess $prior.manager)) { throw 'DEVDECK production is already running or starting.' }
     $quotedRoot = '"' + $DataRoot + '"'
     $script = '"' + $PSCommandPath + '"'
-    $manager = Start-Process (Join-Path $PSHOME 'pwsh.exe') -ArgumentList @('-NoProfile','-File',$script,'-DataRoot',$quotedRoot,'-Foreground') -WindowStyle Hidden -PassThru
+    $Ticket = [guid]::NewGuid().ToString("N")
+    $manager = Start-Process (Join-Path $PSHOME 'pwsh.exe') -ArgumentList @('-NoProfile','-File',$script,'-DataRoot',$quotedRoot,'-Foreground','-Ticket',$Ticket) -WindowStyle Hidden -PassThru
     $deadline = [DateTime]::UtcNow.AddSeconds(65)
     do {
         $manager.Refresh()
         if ($manager.HasExited) { throw 'Startup failed. See the production startup event log.' }
         $current = Get-RunState $DataRoot
-        if ($current -and $current.manager.pid -eq $manager.Id -and $current.state -eq 'running') {
+        if ($current -and $current.ticket -eq $Ticket -and $current.state -in @('running','degraded')) {
             & "$PSScriptRoot/status.ps1" -DataRoot $DataRoot
             return
         }
@@ -23,6 +24,32 @@ if (!$Foreground) {
     throw 'Startup did not report ready within 65 seconds. Check status and logs.'
 }
 
+if (!$Worker) {
+    if (!$Ticket) { $Ticket = [guid]::NewGuid().ToString("N") }
+    if ($Ticket -notmatch "^[a-f0-9]{32}$") { throw "Invalid supervisor ticket." }
+    $lease = [IO.File]::Open((Join-Path $DataRoot "supervisor.lock"), "OpenOrCreate", "ReadWrite", "None")
+    $supervisorPath = Join-Path $DataRoot 'supervisor.json'
+    try {
+        Write-JsonAtomic $supervisorPath @{ticket=$Ticket;process=(Get-ProcessRecord ([Diagnostics.Process]::GetCurrentProcess()))}
+        foreach ($delay in @(0, 2, 4)) {
+            if ($delay) {
+                $deadline = [DateTime]::UtcNow.AddSeconds($delay)
+                while ([DateTime]::UtcNow -lt $deadline) {
+                    if (Test-Path -LiteralPath (Join-Path $DataRoot ("cancel-" + $Ticket))) { exit 0 }
+                    Start-Sleep -Milliseconds 200
+                }
+            }
+            & (Join-Path $PSHOME "pwsh.exe") -NoProfile -NonInteractive -File $PSCommandPath -DataRoot $DataRoot -Foreground -Worker -Ticket $Ticket
+            if ($LASTEXITCODE -eq 0 -or (Test-Path -LiteralPath (Join-Path $DataRoot ("cancel-" + $Ticket)))) { exit 0 }
+            Write-ProductionEvent $DataRoot "supervisor.retry" "failure"
+        }
+        exit 1
+    } finally {
+        [IO.File]::Delete((Join-Path $DataRoot ("cancel-" + $Ticket)))
+        [IO.File]::Delete($supervisorPath)
+        $lease.Dispose()
+    }
+}
 if ([Diagnostics.Process]::GetCurrentProcess().SessionId -eq 0 -or ![Environment]::UserInteractive) {
     throw 'Start DEVDECK from the logged-in Windows desktop.'
 }
@@ -87,18 +114,28 @@ try {
         $path = Join-Path $log $name
         if (Test-Path -LiteralPath $path) { [IO.File]::Move($path,"$path.1",$true) }
     }
-    $run = @{id=[guid]::NewGuid().ToString('N'); state='starting'; manager=(Get-ProcessRecord ([Diagnostics.Process]::GetCurrentProcess()));
+    $run = @{ticket=$Ticket; id=[guid]::NewGuid().ToString('N'); state='starting'; manager=(Get-ProcessRecord ([Diagnostics.Process]::GetCurrentProcess()));
         httpPort=$config.httpPort; agentPort=$config.agentPort; agent=$null; backend=$null}
     $statePath = Join-Path $DataRoot 'runtime.json'
     Write-JsonAtomic $statePath $run
-    $agentProcess = Start-Process $dotnet -ArgumentList ('"{0}"' -f $agent) -WorkingDirectory $DataRoot -WindowStyle Hidden -PassThru -Environment @{
+    $agentEnvironment = @{
         DEVDECK_AGENT_TOKEN=$secrets.agent; DEVDECK_AGENT_PORT=[string]$config.agentPort; DEVDECK_ADB_PATH=$config.adbPath
         DEVDECK_ADB_USB_PORT=[string]$config.usbPort; DEVDECK_ADB_SELECTION_FILE=(Join-Path $DataRoot "adb-device.json"); DEVDECK_TLS_KEYSTORE_PASSWORD=$null; DEVDECK_OPERATOR_TOKEN=$null; DEVDECK_DEVICE_TOKEN=$null
-    } -RedirectStandardOutput (Join-Path $log 'agent.stdout.jsonl') -RedirectStandardError (Join-Path $log 'agent.stderr.log')
+    }
+    function Start-SupervisedAgent {
+        Start-Process $dotnet -ArgumentList ('"{0}"' -f $agent) -WorkingDirectory $DataRoot -WindowStyle Hidden -PassThru -Environment $agentEnvironment `
+            -RedirectStandardOutput (Join-Path $log 'agent.stdout.jsonl') -RedirectStandardError (Join-Path $log 'agent.stderr.log')
+    }
+    $agentProcess = Start-SupervisedAgent
     $run.agent = Get-ProcessRecord $agentProcess
     Write-JsonAtomic $statePath $run
-    Wait-Health $agentProcess $config.agentPort '/internal/health' $secrets.agent 15
-    Write-ProductionEvent $DataRoot 'agent.health' 'ready'
+    try {
+        Wait-Health $agentProcess $config.agentPort '/internal/health' $secrets.agent 15
+        Write-ProductionEvent $DataRoot 'agent.health' 'ready'
+    } catch {
+        Write-ProductionEvent $DataRoot 'agent.health' 'failure'
+        Stop-Child $agentProcess $config.agentPort '/internal/shutdown' $secrets.agent
+    }
     $backendEnv = @{
         SPRING_PROFILES_ACTIVE='prod'; SERVER_ADDRESS='127.0.0.1'; SERVER_PORT=[string]$config.httpPort
         DEVDECK_AGENT_PORT=[string]$config.agentPort; DEVDECK_AGENT_TOKEN=$secrets.agent
@@ -110,6 +147,7 @@ try {
         DEVDECK_TLS_KEYSTORE_PASSWORD=$secrets.tls; DEVDECK_TLS_KEYSTORE_TYPE='PKCS12'
         DEVDECK_CERTIFICATE_SHA256=$certificate.fingerprint; DEVDECK_WEB_ENABLED=$config.web.ToString().ToLowerInvariant()
         SPRING_WEB_RESOURCES_STATIC_LOCATIONS=([Uri]::new((Join-Path $InstallRoot 'web') + '\').AbsoluteUri)
+        DEVDECK_MONITOR_PREFERENCE_FILE=(Join-Path $DataRoot "monitoring-mode")
         DEVDECK_BACKEND_LOG=(Join-Path $log 'backend.jsonl')
     }
     foreach ($entry in @{APPS='apps.json'; DEVICES='paired-devices.json'; SERVER_ID='server-id'; PAIRING_STATE='pairing-state';
@@ -126,22 +164,55 @@ try {
     $stop = Join-Path $DataRoot ('stop-' + $run.id)
     $adbState = ''
     $misses = 0
+    $agentFailures = 0
+    $retryAt = [DateTime]::UtcNow.AddSeconds(2)
+    $recoveries = 0
+    $resourceAt = [DateTime]::MinValue
     while (!(Test-Path -LiteralPath $stop)) {
         $agentProcess.Refresh(); $backendProcess.Refresh()
-        if ($agentProcess.HasExited -or $backendProcess.HasExited) { throw 'A supervised component exited.' }
+        if ($backendProcess.HasExited) { throw 'The supervised backend exited.' }
+        if ($agentProcess.HasExited -and $recoveries -lt 3 -and [DateTime]::UtcNow -ge $retryAt) {
+            $recoveries++
+            $retryAt = [DateTime]::UtcNow.AddSeconds([Math]::Pow(2, $recoveries))
+            try {
+                $agentProcess = Start-SupervisedAgent
+                $run.agent = Get-ProcessRecord $agentProcess
+                $run.agentRestarts = $recoveries
+                Write-JsonAtomic $statePath $run
+                Write-ProductionEvent $DataRoot 'agent.restart' 'starting'
+            } catch { Write-ProductionEvent $DataRoot 'agent.restart' 'failure' }
+        }
         foreach ($name in 'agent.stdout.jsonl','agent.stderr.log','backend.stdout.log','backend.stderr.log') {
             if ((Get-Item -LiteralPath (Join-Path $log $name)).Length -gt 16MB) { throw 'Component log limit reached.' }
         }
         try {
-            $adb = Invoke-Local $config.agentPort '/internal/adb/status' $secrets.agent
             $null = Invoke-Local $config.httpPort '/api/v1/health' $null
             $misses = 0
+        } catch {
+            if (++$misses -ge 4) { throw 'Backend health checks repeatedly failed.' }
+        }
+        try {
+            $adb = Invoke-Local $config.agentPort '/internal/adb/status' $secrets.agent
+            $agentFailures = 0
+            if ($run.state -ne 'running') { $run.state = 'running'; Write-JsonAtomic $statePath $run }
+            if ([DateTime]::UtcNow -ge $resourceAt) {
+                $resource = (Invoke-Local $config.httpPort "/api/v1/local/monitor" $secrets.operator).data
+                $run.resourceMode = $resource.mode
+                $run.authenticatedTransport = $resource.authenticatedTransport
+                Write-JsonAtomic $statePath $run
+                $resourceAt = [DateTime]::UtcNow.AddSeconds(8)
+            }
             if ($adb.state -ne $adbState) {
                 $adbState = $adb.state
                 Write-ProductionEvent $DataRoot 'adb.status' ($adbState -replace '[^A-Za-z0-9_-]', '')
             }
         } catch {
-            if (++$misses -ge 4) { throw 'Health checks repeatedly failed.' }
+            if ($run.state -ne 'degraded') { $run.state = 'degraded'; Write-JsonAtomic $statePath $run }
+            if (++$agentFailures -ge 4 -and $recoveries -lt 3 -and !$agentProcess.HasExited) {
+                Stop-Child $agentProcess $config.agentPort '/internal/shutdown' $secrets.agent
+                $retryAt = [DateTime]::UtcNow.AddSeconds([Math]::Pow(2, $recoveries + 1))
+                $agentFailures = 0
+            }
         }
         Start-Sleep -Seconds 2
     }

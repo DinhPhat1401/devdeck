@@ -4,8 +4,8 @@
 
 | Route | Android destination | Windows endpoint | Default use |
 | --- | --- | --- | --- |
-| Browser development | Vite origin `127.0.0.1:5173` | Spring `127.0.0.1:8080` through Vite proxy | Browser only |
-| Android debug USB | `http://127.0.0.1:8080` | Spring loopback `127.0.0.1:8080` through ADB Reverse | Development APK only |
+| Browser development | Vite origin `127.0.0.1:5173` | Spring `127.0.0.1:10000` through Vite proxy | Browser only |
+| Android debug USB | `http://127.0.0.1:10000` | Spring loopback `127.0.0.1:10000` through ADB Reverse | Development APK only |
 | Android release USB | `https://127.0.0.1:8444` | Spring loopback TLS connector | Optional, explicitly enabled |
 | Android paired Wi-Fi | `https://<paired-host>:8443` | Spring TLS connector on one assigned private LAN address | Optional, explicitly enabled |
 | Agent | Not exposed to Android | `127.0.0.1:8765` | Spring-to-Agent only |
@@ -25,7 +25,7 @@ The server identity file is persisted under the DEVDECK user data directory. Bac
 
 ## USB selection and ADB Reverse
 
-`scripts/connect-usb.ps1` filters emulators and wireless ADB serial forms, lists authorized physical candidates, and asks the operator to select exactly one. It checks whether the dedicated phone port already maps elsewhere, establishes and verifies only the DEVDECK port mapping, then atomically saves the chosen serial/ports under `%LOCALAPPDATA%\DEVDECK\adb-device.json`. Development defaults to `8080 → 8080`; production release TLS uses `8444 → 8444`.
+`scripts/connect-usb.ps1` filters emulators and wireless ADB serial forms, lists authorized physical candidates, and asks the operator to select exactly one. It checks whether the dedicated phone port already maps elsewhere, establishes and verifies only the DEVDECK port mapping, then atomically saves the chosen serial/ports under `%LOCALAPPDATA%\DEVDECK\adb-device.json`. Development defaults to `10000 → 10000`; production release TLS uses `8444 → 8444`.
 
 The Agent background manager reads that selection and checks ADB authorization and tunnel state every five seconds. It restores only the saved selected device's exact reverse mapping after ADB or USB restarts. It does not silently choose a replacement if multiple devices are attached. `check-usb.ps1` reads state; `disconnect-usb.ps1` removes only the exact mapping marked as DEVDECK-owned and clears the saved selection. The Agent's authenticated internal `/internal/adb/status` never returns serial numbers. ADB server management remains local and is not exposed as a public backend operation.
 
@@ -65,3 +65,7 @@ Automated checks cover route preference/hysteresis, Wi-Fi fallback, strict route
 
 Production USB HTTPS can run without a LAN listener. Use the connection benchmark to record real RTT and operator-marked failover intervals. [Windows installation and security](PRODUCTION.md).
 
+
+## Phase 8.5
+
+The native client reuses bounded TLS clients and scopes streams by route and subscription generation. Stable Agent reverse verification avoids repeated broad enumeration. See [RESOURCE_MANAGEMENT.md](RESOURCE_MANAGEMENT.md) and [DIAGNOSTICS.md](DIAGNOSTICS.md).

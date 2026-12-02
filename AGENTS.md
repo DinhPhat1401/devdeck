@@ -239,3 +239,9 @@ Respond to the user in Vietnamese while keeping source code, identifiers, commen
 - Serve optional production web assets from Windows loopback through Spring. Keep production USB HTTPS independent of the optional Wi-Fi listener.
 - Keep process ownership and startup configuration scoped to the interactive Windows user. Require an explicit Task Scheduler setup action.
 - Export only allowlisted diagnostics and never use disruptive operations for benchmark samples.
+
+## Adaptive monitoring rules
+
+- Keep one sampler per provider, cache readings on REST, and use bounded authenticated demand.
+- Standby and pause release expensive hardware resources while leaving ordinary authenticated controls available.
+- Keep discrete GPU sleep unknown unless verified by a reliable low-impact method. Do not change Windows power plans automatically.

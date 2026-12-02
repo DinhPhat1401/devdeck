@@ -29,13 +29,13 @@ public class SecurityConfiguration {
                                 && (request.getRequestURI().equals("/api/v1/pairing/exchange")
                                 || request.getRequestURI().startsWith("/api/v1/local/"))))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/api/v1/health", "/actuator/health").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/health", "/actuator/health", "/api/v1/local/monitor").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/pairing/exchange", "/api/v1/local/pair",
-                                "/api/v1/local/shutdown").permitAll()
+                                "/api/v1/local/shutdown", "/api/v1/local/monitor").permitAll()
                         .requestMatchers(request -> web && HttpMethod.GET.matches(request.getMethod())
                                 && "127.0.0.1".equals(request.getLocalAddr()) && request.getLocalPort() == port
                                 && (List.of("/", "/apps", "/monitor", "/control", "/workspace", "/media", "/settings",
-                                        "/connection", "/macros", "/dashboard", "/index.html", "/favicon.ico")
+                                        "/connection", "/macros", "/dashboard", "/diagnostics", "/index.html", "/favicon.ico")
                                         .contains(request.getRequestURI()) || request.getRequestURI().startsWith("/assets/"))).permitAll()
                         .anyRequest().denyAll())
                 .exceptionHandling(errors -> errors

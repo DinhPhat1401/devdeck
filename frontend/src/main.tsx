@@ -18,6 +18,7 @@ import { connectionManager, useConnection } from './features/connectivity/transp
 import { DeviceRuntime, DisplayPreferences } from './features/dashboard/DeviceRuntime'
 import './styles.css'
 
+const RuntimeDiagnostics = lazy(() => import("./features/connectivity/RuntimeDiagnostics").then(module => ({ default: module.RuntimeDiagnostics })))
 const Dashboard = lazy(() => import('./features/dashboard/Dashboard').then(module => ({ default: module.Dashboard })))
 const Monitor = lazy(() => import('./features/monitor/Monitor').then(module => ({ default: module.Monitor })))
 const Automation = lazy(() => import('./features/Automation').then(module => ({ default: module.Automation })))
@@ -32,6 +33,7 @@ const pages = [
   { path: '/media', title: 'Media Controller', label: 'Media controller', icon: AudioLines, component: <Media/> },
   { path: '/settings', title: 'Settings', label: 'Settings', icon: Settings2, component: <><Settings/><DisplayPreferences/></> },
   { path: '/macros', title: 'Macros', label: 'Macros', icon: Command, component: <Automation/> },
+  { path: '/diagnostics', title: 'Runtime Diagnostics', label: 'Diagnostics', icon: Activity, component: <RuntimeDiagnostics/> },
   { path: '/connection', title: 'Connection Settings', label: 'Connection', icon: Link2, component: <ConnectionSettings/> },
 ]
 function Shell() {
@@ -73,7 +75,7 @@ function Shell() {
         <NavLink to={path} end key={path} title={label} aria-label={label} onClick={() => setOpen(false)}>
           <Icon size={19}/><span>{label}</span><small className="nav-short" aria-hidden="true">{{
             '/': 'Home', '/dashboard': 'Deck', '/apps': 'Apps', '/monitor': 'Monitor', '/control': 'Control',
-            '/workspace': 'Code', '/macros': 'Macros', '/media': 'Media', '/settings': 'Settings', '/connection': 'Link',
+            '/workspace': 'Code', '/macros': 'Macros', '/diagnostics': 'Diag', '/media': 'Media', '/settings': 'Settings', '/connection': 'Link',
           }[path]}</small></NavLink>)}</nav>
     </aside>
     <div className="surface"><header><div className="crumb"><Command size={15}/><span>Console</span><ChevronRight size={14}/><b>{current?.label}</b></div>

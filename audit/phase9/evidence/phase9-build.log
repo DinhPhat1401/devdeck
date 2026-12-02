@@ -1,0 +1,632 @@
+
+added 285 packages, and audited 292 packages in 23s
+
+61 packages are looking for funding
+  run `npm fund` for details
+
+1 high severity vulnerability
+
+To address all issues, run:
+  npm audit fix
+
+Run `npm audit` for details.
+
+> devdeck-frontend@0.1.0 lint
+> eslint .
+
+
+> devdeck-frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 P:/DevDeck/.tools/phase9-audit/frontend
+
+
+ Test Files  4 passed (4)
+      Tests  21 passed (21)
+   Start at  00:02:59
+   Duration  597ms (transform 52%, import 37%, tests 7%, worker 3%)
+
+
+> devdeck-frontend@0.1.0 e2e
+> playwright test --workers=1
+
+[WebServer] (node:4200) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [PLUGIN_TIMINGS] JavaScript callbacks ran for 6.4s of the 6.6s build (97%).
+[WebServer] 
+[WebServer]   total  %build  calls   avg   max  callback
+[WebServer]    6.4s     96%      1  6.4s  6.4s  plugin @tailwindcss/vite:generate:build · transform
+[WebServer] 
+[WebServer] Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+[WebServer] 
+[WebServer] (node:18036) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 18 tests using 1 worker
+
+(node:4220) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [compact landscape] › tests\connectivity.spec.ts:3:1 › recovers when the backend becomes available (697ms)
+  ok  2 [compact landscape] › tests\dashboard.spec.ts:14:1 › all ten pages fit the viewport and unavailable controls stay disabled (1.2s)
+  ok  3 [compact landscape] › tests\dashboard.spec.ts:29:1 › gates controls on Agent capabilities and labels media actions as unconfirmed (667ms)
+  ok  4 [compact landscape] › tests\dashboard.spec.ts:68:1 › authenticates, polls, launches by ID and clears session data (1.9s)
+  ok  5 [compact landscape] › tests\dashboard.spec.ts:148:1 › recovers an accepted macro by execution ID after the response is lost (1.4s)
+  ok  6 [compact landscape] › tests\dashboard.spec.ts:194:1 › edits, resizes, persists and restores dashboard selection after reconnect and rotation (1.7s)
+(node:3464) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  7 [wide landscape] › tests\connectivity.spec.ts:3:1 › recovers when the backend becomes available (1.6s)
+  ok  8 [wide landscape] › tests\dashboard.spec.ts:14:1 › all ten pages fit the viewport and unavailable controls stay disabled (2.4s)
+  ok  9 [wide landscape] › tests\dashboard.spec.ts:29:1 › gates controls on Agent capabilities and labels media actions as unconfirmed (704ms)
+  ok 10 [wide landscape] › tests\dashboard.spec.ts:68:1 › authenticates, polls, launches by ID and clears session data (1.9s)
+  ok 11 [wide landscape] › tests\dashboard.spec.ts:148:1 › recovers an accepted macro by execution ID after the response is lost (1.4s)
+  ok 12 [wide landscape] › tests\dashboard.spec.ts:194:1 › edits, resizes, persists and restores dashboard selection after reconnect and rotation (1.6s)
+(node:25684) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 13 [portrait] › tests\connectivity.spec.ts:3:1 › recovers when the backend becomes available (903ms)
+  ok 14 [portrait] › tests\dashboard.spec.ts:14:1 › all ten pages fit the viewport and unavailable controls stay disabled (1.3s)
+  ok 15 [portrait] › tests\dashboard.spec.ts:29:1 › gates controls on Agent capabilities and labels media actions as unconfirmed (532ms)
+  ok 16 [portrait] › tests\dashboard.spec.ts:68:1 › authenticates, polls, launches by ID and clears session data (1.9s)
+  ok 17 [portrait] › tests\dashboard.spec.ts:148:1 › recovers an accepted macro by execution ID after the response is lost (1.3s)
+  ok 18 [portrait] › tests\dashboard.spec.ts:194:1 › edits, resizes, persists and restores dashboard selection after reconnect and rotation (1.6s)
+
+  18 passed (41.2s)
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------------< dev.devdeck:backend >-------------------------
+[INFO] Building backend 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.4.1:clean (default-clean) @ backend ---
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ backend ---
+[INFO] Copying 3 resources from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 39 source files with javac [debug parameters release 21] to target\classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ backend ---
+[INFO] Copying 0 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 9 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ backend ---
+[WARNING] useSystemClassLoader setting has no effect when not forking
+[WARNING] The parameter forkCount should likely not be 0. Forking a JVM for tests improves test accuracy. Ensure to have a <forkCount> >= 1.
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] Running dev.devdeck.apps.DeviceApiTests
+00:03:58.330 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [dev.devdeck.apps.DeviceApiTests]: DeviceApiTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+00:03:58.518 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration dev.devdeck.DevDeckApplication for test class dev.devdeck.apps.DeviceApiTests
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-03T00:03:59.319+07:00  INFO 7556 --- [devdeck] [           main] dev.devdeck.apps.DeviceApiTests          : Starting DeviceApiTests using Java 21.0.11 with PID 7556 (started by jicam in P:\DevDeck\.tools\phase9-audit\backend)
+2026-12-03T00:03:59.320+07:00 DEBUG 7556 --- [devdeck] [           main] dev.devdeck.apps.DeviceApiTests          : Running with Spring Boot v3.5.16, Spring v6.2.19
+2026-12-03T00:03:59.321+07:00  INFO 7556 --- [devdeck] [           main] dev.devdeck.apps.DeviceApiTests          : No active profile set, falling back to 1 default profile: "dev"
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-12-03T00:04:04.051+07:00  INFO 7556 --- [devdeck] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-03T00:04:05.149+07:00  INFO 7556 --- [devdeck] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-03T00:04:05.149+07:00  INFO 7556 --- [devdeck] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-03T00:04:05.151+07:00  INFO 7556 --- [devdeck] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-03T00:04:05.309+07:00  INFO 7556 --- [devdeck] [           main] dev.devdeck.apps.DeviceApiTests          : Started DeviceApiTests in 6.506 seconds (process running for 18.878)
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.06 s -- in dev.devdeck.apps.DeviceApiTests
+[INFO] Running dev.devdeck.apps.RegistryTests
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.081 s -- in dev.devdeck.apps.RegistryTests
+[INFO] Running dev.devdeck.connection.ConnectionSecurityTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.087 s -- in dev.devdeck.connection.ConnectionSecurityTests
+[INFO] Running dev.devdeck.dashboard.DashboardRepositoryTests
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.046 s -- in dev.devdeck.dashboard.DashboardRepositoryTests
+[INFO] Running dev.devdeck.HealthTests
+2026-12-03T00:04:08.452+07:00  INFO 7556 --- [devdeck] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [dev.devdeck.HealthTests]: HealthTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-03T00:04:08.468+07:00  INFO 7556 --- [devdeck] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration dev.devdeck.DevDeckApplication for test class dev.devdeck.HealthTests
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-03T00:04:08.505+07:00  INFO 7556 --- [devdeck] [           main] dev.devdeck.HealthTests                  : Starting HealthTests using Java 21.0.11 with PID 7556 (started by jicam in P:\DevDeck\.tools\phase9-audit\backend)
+2026-12-03T00:04:08.505+07:00 DEBUG 7556 --- [devdeck] [           main] dev.devdeck.HealthTests                  : Running with Spring Boot v3.5.16, Spring v6.2.19
+2026-12-03T00:04:08.505+07:00  INFO 7556 --- [devdeck] [           main] dev.devdeck.HealthTests                  : No active profile set, falling back to 1 default profile: "dev"
+2026-12-03T00:04:09.295+07:00  INFO 7556 --- [devdeck] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-03T00:04:09.440+07:00  INFO 7556 --- [devdeck] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-03T00:04:09.440+07:00  INFO 7556 --- [devdeck] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-03T00:04:09.441+07:00  INFO 7556 --- [devdeck] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-03T00:04:09.457+07:00  INFO 7556 --- [devdeck] [           main] dev.devdeck.HealthTests                  : Started HealthTests in 0.982 seconds (process running for 23.026)
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.063 s -- in dev.devdeck.HealthTests
+[INFO] Running dev.devdeck.macro.MacroEngineTests
+2026-12-03T00:04:09.690+07:00  WARN 7556 --- [devdeck] [pool-9-thread-1] dev.devdeck.macro.MacroEngine            : Automation ended without full confirmation
+2026-12-03T00:04:09.730+07:00  WARN 7556 --- [devdeck] [ool-11-thread-1] dev.devdeck.macro.MacroEngine            : Automation ended without full confirmation
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.258 s -- in dev.devdeck.macro.MacroEngineTests
+[INFO] Running dev.devdeck.system.ResourceModeTests
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in dev.devdeck.system.ResourceModeTests
+[INFO] Running dev.devdeck.system.TelemetryEventsTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in dev.devdeck.system.TelemetryEventsTests
+[INFO] Running dev.devdeck.system.TelemetryTests
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.273 s -- in dev.devdeck.system.TelemetryTests
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 35, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ backend ---
+[INFO] Building jar: P:\DevDeck\.tools\phase9-audit\backend\target\backend-0.1.0.jar
+[INFO] 
+[INFO] --- spring-boot:3.5.16:repackage (repackage) @ backend ---
+[INFO] Replacing main artifact P:\DevDeck\.tools\phase9-audit\backend\target\backend-0.1.0.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to P:\DevDeck\.tools\phase9-audit\backend\target\backend-0.1.0.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  24.057 s
+[INFO] Finished at: 2026-12-03T00:04:11+07:00
+[INFO] ------------------------------------------------------------------------
+  Determining projects to restore...
+  Restored P:\DevDeck\.tools\phase9-audit\windows-agent\src\DevDeck.Agent\DevDeck.Agent.csproj (in 1.17 sec).
+  Restored P:\DevDeck\.tools\phase9-audit\windows-agent\tests\DevDeck.Agent.Tests\DevDeck.Agent.Tests.csproj (in 1.32 sec).
+  DevDeck.Agent -> P:\DevDeck\.tools\phase9-audit\.tools\phase5-agent\bin\DevDeck.Agent\release\DevDeck.Agent.dll
+  DevDeck.Agent.Tests -> P:\DevDeck\.tools\phase9-audit\.tools\phase5-agent\bin\DevDeck.Agent.Tests\release\DevDeck.Agent.Tests.dll
+Test run for P:\DevDeck\.tools\phase9-audit\.tools\phase5-agent\bin\DevDeck.Agent.Tests\release\DevDeck.Agent.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    15, Skipped:     0, Total:    15, Duration: 4 s - DevDeck.Agent.Tests.dll (net10.0)
+  DevDeck.Agent -> P:\DevDeck\.tools\phase9-audit\.tools\phase5-agent\bin\DevDeck.Agent\release\DevDeck.Agent.dll
+  DevDeck.Agent -> P:\DevDeck\.tools\phase9-audit\dist\windows\DEVDECK-1.8.5-rc-c723a402b3aa4794b66f58398f32f340\agent\
+  Determining projects to restore...
+  Restored P:\DevDeck\.tools\phase9-audit\windows-agent\src\DevDeck.Tray\DevDeck.Tray.csproj (in 72 ms).
+  DevDeck.Tray -> P:\DevDeck\.tools\phase9-audit\.tools\phase5-agent\bin\DevDeck.Tray\release\DevDeck.Tray.dll
+  DevDeck.Tray -> P:\DevDeck\.tools\phase9-audit\dist\windows\DEVDECK-1.8.5-rc-c723a402b3aa4794b66f58398f32f340\tray\
+Windows package: P:\DevDeck\.tools\phase9-audit\dist\windows\DEVDECK-1.8.5-rc-windows.zip
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          962A188E8CF014B45965FBA5FE75D05CB46F68B3C6A8469B8A4AE9CE6AEA938B       P:\DevDeck\.tools\phase9-audit\d…
+√ Copying web assets from dist to android\app\src\main\assets\public in 6.19ms
+√ Creating capacitor.config.json in android\app\src\main\assets in 584.00μs
+√ copy android in 17.10ms
+√ Updating Android plugins in 2.45ms
+[info] Found 1 Capacitor plugin for android:
+       @capacitor/app@8.1.2
+√ update android in 32.63ms
+[info] Sync finished in 0.075s
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app
+WARNING: Using flatDir should be avoided because it doesn't support any meta-data formats.
+
+> Configure project :capacitor-cordova-android-plugins
+WARNING: Using flatDir should be avoided because it doesn't support any meta-data formats.
+
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :capacitor-android:preBuild UP-TO-DATE
+> Task :capacitor-android:preDebugBuild UP-TO-DATE
+> Task :capacitor-app:preBuild UP-TO-DATE
+> Task :capacitor-app:preDebugBuild UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:preBuild UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:preDebugBuild UP-TO-DATE
+> Task :capacitor-app:writeDebugAarMetadata
+> Task :capacitor-android:writeDebugAarMetadata
+> Task :capacitor-cordova-android-plugins:writeDebugAarMetadata
+> Task :capacitor-android:processDebugNavigationResources
+> Task :capacitor-app:processDebugNavigationResources
+> Task :capacitor-cordova-android-plugins:processDebugNavigationResources
+> Task :app:checkDebugAarMetadata
+> Task :app:processDebugNavigationResources
+> Task :app:generateDebugResValues
+> Task :capacitor-android:generateDebugResValues
+> Task :app:compileDebugNavigationResources
+> Task :capacitor-android:generateDebugResources
+> Task :capacitor-android:packageDebugResources
+> Task :capacitor-app:generateDebugResValues
+> Task :capacitor-app:generateDebugResources
+> Task :capacitor-app:packageDebugResources
+> Task :capacitor-cordova-android-plugins:generateDebugResValues
+> Task :capacitor-cordova-android-plugins:generateDebugResources
+> Task :capacitor-cordova-android-plugins:packageDebugResources
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :capacitor-android:extractDeepLinksDebug
+> Task :capacitor-app:extractDeepLinksDebug
+> Task :capacitor-cordova-android-plugins:extractDeepLinksDebug
+> Task :capacitor-app:compileDebugLibraryResources
+> Task :capacitor-android:compileDebugLibraryResources
+> Task :capacitor-cordova-android-plugins:compileDebugLibraryResources
+> Task :app:parseDebugLocalResources
+> Task :capacitor-android:parseDebugLocalResources
+> Task :capacitor-app:parseDebugLocalResources
+> Task :capacitor-cordova-android-plugins:parseDebugLocalResources
+> Task :capacitor-app:javaPreCompileDebug
+> Task :capacitor-android:javaPreCompileDebug
+> Task :capacitor-cordova-android-plugins:javaPreCompileDebug
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebug
+> Task :capacitor-cordova-android-plugins:processDebugManifest
+> Task :app:javaPreCompileDebugUnitTest
+> Task :capacitor-android:processDebugManifest
+> Task :capacitor-app:processDebugManifest
+> Task :capacitor-cordova-android-plugins:generateDebugRFile
+> Task :capacitor-app:generateDebugRFile
+> Task :capacitor-android:generateDebugRFile
+> Task :capacitor-android:processDebugJavaRes
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:mergeDebugResources
+
+> Task :capacitor-android:compileDebugJavaWithJavac
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :capacitor-cordova-android-plugins:compileDebugJavaWithJavac NO-SOURCE
+> Task :capacitor-cordova-android-plugins:bundleLibCompileToJarDebug
+> Task :capacitor-app:processDebugJavaRes NO-SOURCE
+> Task :capacitor-cordova-android-plugins:processDebugJavaRes NO-SOURCE
+> Task :capacitor-android:preDebugUnitTestBuild UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:bundleLibRuntimeToJarDebug
+> Task :capacitor-android:bundleLibRuntimeToJarDebug
+> Task :capacitor-android:bundleLibCompileToJarDebug
+> Task :capacitor-android:generateDebugUnitTestStubRFile
+> Task :capacitor-app:compileDebugJavaWithJavac
+> Task :capacitor-android:javaPreCompileDebugUnitTest
+> Task :capacitor-android:processDebugUnitTestJavaRes NO-SOURCE
+> Task :capacitor-android:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :capacitor-app:bundleLibCompileToJarDebug
+> Task :capacitor-android:testDebugUnitTest NO-SOURCE
+> Task :capacitor-app:preDebugUnitTestBuild UP-TO-DATE
+> Task :capacitor-app:bundleLibRuntimeToJarDebug
+> Task :capacitor-app:javaPreCompileDebugUnitTest
+> Task :capacitor-app:processDebugUnitTestJavaRes NO-SOURCE
+> Task :capacitor-cordova-android-plugins:preDebugUnitTestBuild UP-TO-DATE
+> Task :capacitor-app:generateDebugUnitTestStubRFile
+> Task :capacitor-app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :capacitor-app:testDebugUnitTest NO-SOURCE
+> Task :capacitor-cordova-android-plugins:javaPreCompileDebugUnitTest
+> Task :capacitor-cordova-android-plugins:processDebugUnitTestJavaRes NO-SOURCE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :capacitor-cordova-android-plugins:generateDebugUnitTestStubRFile
+> Task :app:mergeDebugShaders
+> Task :capacitor-cordova-android-plugins:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :capacitor-cordova-android-plugins:testDebugUnitTest NO-SOURCE
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :capacitor-android:mergeDebugShaders
+> Task :capacitor-android:compileDebugShaders NO-SOURCE
+> Task :capacitor-android:generateDebugAssets UP-TO-DATE
+> Task :capacitor-android:mergeDebugAssets
+> Task :capacitor-app:mergeDebugShaders
+> Task :capacitor-app:compileDebugShaders NO-SOURCE
+> Task :capacitor-app:generateDebugAssets UP-TO-DATE
+> Task :capacitor-app:mergeDebugAssets
+> Task :capacitor-cordova-android-plugins:mergeDebugShaders
+> Task :capacitor-cordova-android-plugins:compileDebugShaders NO-SOURCE
+> Task :capacitor-cordova-android-plugins:generateDebugAssets UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:mergeDebugAssets
+> Task :app:mergeDebugAssets
+> Task :app:desugarDebugFileDependencies
+> Task :capacitor-cordova-android-plugins:bundleLibRuntimeToDirDebug
+> Task :app:mergeDebugJniLibFolders
+> Task :capacitor-app:bundleLibRuntimeToDirDebug
+> Task :capacitor-android:mergeDebugJniLibFolders
+> Task :capacitor-android:mergeDebugNativeLibs NO-SOURCE
+> Task :capacitor-app:mergeDebugJniLibFolders
+> Task :capacitor-app:mergeDebugNativeLibs NO-SOURCE
+> Task :capacitor-android:copyDebugJniLibsProjectOnly
+> Task :capacitor-app:copyDebugJniLibsProjectOnly
+> Task :capacitor-cordova-android-plugins:mergeDebugJniLibFolders
+> Task :capacitor-cordova-android-plugins:mergeDebugNativeLibs NO-SOURCE
+> Task :app:checkDebugDuplicateClasses
+> Task :capacitor-cordova-android-plugins:copyDebugJniLibsProjectOnly
+> Task :capacitor-android:bundleLibRuntimeToDirDebug
+> Task :app:validateSigningDebug
+> Task :app:compressDebugAssets
+> Task :app:mergeDebugNativeLibs NO-SOURCE
+> Task :app:stripDebugDebugSymbols NO-SOURCE
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :capacitor-android:stripDebugDebugSymbols NO-SOURCE
+> Task :capacitor-android:copyDebugJniLibsProjectAndLocalJars
+> Task :capacitor-android:checkDebugAarMetadata
+> Task :capacitor-android:extractDebugAnnotations
+> Task :capacitor-android:extractDeepLinksForAarDebug
+> Task :capacitor-android:mergeDebugGeneratedProguardFiles
+> Task :capacitor-android:mergeDebugConsumerProguardFiles
+> Task :capacitor-android:prepareDebugArtProfile
+> Task :capacitor-android:prepareLintJarForPublish
+> Task :capacitor-app:stripDebugDebugSymbols NO-SOURCE
+> Task :capacitor-app:copyDebugJniLibsProjectAndLocalJars
+> Task :capacitor-app:checkDebugAarMetadata
+> Task :capacitor-app:extractDebugAnnotations
+> Task :capacitor-app:extractDeepLinksForAarDebug
+> Task :capacitor-app:mergeDebugGeneratedProguardFiles
+> Task :capacitor-app:mergeDebugConsumerProguardFiles
+> Task :capacitor-app:prepareDebugArtProfile
+> Task :capacitor-app:prepareLintJarForPublish
+> Task :capacitor-cordova-android-plugins:stripDebugDebugSymbols NO-SOURCE
+> Task :capacitor-cordova-android-plugins:copyDebugJniLibsProjectAndLocalJars
+> Task :capacitor-cordova-android-plugins:checkDebugAarMetadata
+> Task :capacitor-app:mergeDebugJavaResource
+> Task :capacitor-cordova-android-plugins:extractDebugAnnotations
+> Task :capacitor-android:mergeDebugJavaResource
+> Task :capacitor-app:syncDebugLibJars
+> Task :capacitor-android:syncDebugLibJars
+> Task :capacitor-android:bundleDebugAar
+> Task :capacitor-android:assembleDebug
+> Task :capacitor-app:bundleDebugAar
+> Task :capacitor-app:assembleDebug
+> Task :capacitor-cordova-android-plugins:extractDeepLinksForAarDebug
+> Task :capacitor-cordova-android-plugins:mergeDebugGeneratedProguardFiles
+> Task :capacitor-cordova-android-plugins:mergeDebugConsumerProguardFiles
+> Task :capacitor-cordova-android-plugins:prepareDebugArtProfile
+> Task :capacitor-cordova-android-plugins:prepareLintJarForPublish
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:mergeDebugJavaResource
+> Task :app:mergeReleaseJniLibFolders
+> Task :capacitor-cordova-android-plugins:syncDebugLibJars
+> Task :capacitor-cordova-android-plugins:bundleDebugAar
+> Task :capacitor-cordova-android-plugins:assembleDebug
+> Task :capacitor-android:preReleaseBuild UP-TO-DATE
+> Task :capacitor-android:mergeReleaseJniLibFolders
+> Task :capacitor-android:mergeReleaseNativeLibs NO-SOURCE
+> Task :capacitor-app:preReleaseBuild UP-TO-DATE
+> Task :capacitor-android:copyReleaseJniLibsProjectOnly
+> Task :capacitor-app:mergeReleaseJniLibFolders
+> Task :capacitor-app:mergeReleaseNativeLibs NO-SOURCE
+> Task :capacitor-cordova-android-plugins:preReleaseBuild UP-TO-DATE
+> Task :capacitor-app:copyReleaseJniLibsProjectOnly
+> Task :capacitor-cordova-android-plugins:mergeReleaseJniLibFolders
+> Task :capacitor-cordova-android-plugins:mergeReleaseNativeLibs NO-SOURCE
+> Task :capacitor-cordova-android-plugins:copyReleaseJniLibsProjectOnly
+> Task :capacitor-android:generateReleaseResValues
+> Task :app:mergeReleaseNativeLibs NO-SOURCE
+> Task :app:stripReleaseDebugSymbols NO-SOURCE
+> Task :app:extractReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :capacitor-android:generateReleaseResources
+> Task :capacitor-android:packageReleaseResources
+> Task :capacitor-android:processReleaseNavigationResources
+> Task :capacitor-android:javaPreCompileRelease
+> Task :capacitor-app:generateReleaseResValues
+> Task :capacitor-android:parseReleaseLocalResources
+> Task :capacitor-app:generateReleaseResources
+> Task :capacitor-android:generateReleaseRFile
+> Task :capacitor-app:packageReleaseResources
+
+> Task :capacitor-android:compileReleaseJavaWithJavac
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :capacitor-app:processReleaseNavigationResources
+> Task :capacitor-app:javaPreCompileRelease
+> Task :capacitor-cordova-android-plugins:generateReleaseResValues
+> Task :capacitor-app:parseReleaseLocalResources
+> Task :capacitor-cordova-android-plugins:generateReleaseResources
+> Task :capacitor-app:generateReleaseRFile
+> Task :capacitor-cordova-android-plugins:packageReleaseResources
+> Task :capacitor-cordova-android-plugins:processReleaseNavigationResources
+> Task :capacitor-cordova-android-plugins:parseReleaseLocalResources
+> Task :capacitor-android:bundleLibCompileToJarRelease
+> Task :app:processDebugManifestForPackage
+> Task :capacitor-android:bundleLibRuntimeToDirRelease
+> Task :app:mergeExtDexDebug
+> Task :capacitor-app:compileReleaseJavaWithJavac
+> Task :capacitor-app:bundleLibRuntimeToDirRelease
+> Task :capacitor-cordova-android-plugins:generateReleaseRFile
+> Task :capacitor-cordova-android-plugins:javaPreCompileRelease
+> Task :capacitor-cordova-android-plugins:compileReleaseJavaWithJavac NO-SOURCE
+> Task :capacitor-cordova-android-plugins:bundleLibRuntimeToDirRelease
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:mergeLibDexDebug
+> Task :app:buildKotlinToolingMetadata
+> Task :app:generateReleaseBuildConfig
+> Task :capacitor-android:writeReleaseAarMetadata
+> Task :capacitor-app:writeReleaseAarMetadata
+> Task :capacitor-cordova-android-plugins:writeReleaseAarMetadata
+> Task :app:processReleaseNavigationResources
+> Task :app:compileReleaseNavigationResources
+> Task :app:generateReleaseResValues
+> Task :app:checkReleaseAarMetadata
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:generateReleaseResources
+> Task :app:packageReleaseResources
+> Task :app:processDebugResources
+> Task :app:parseReleaseLocalResources
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :capacitor-android:extractDeepLinksRelease
+> Task :capacitor-app:extractDeepLinksRelease
+> Task :capacitor-cordova-android-plugins:extractDeepLinksRelease
+> Task :capacitor-android:processReleaseManifest
+> Task :capacitor-app:compileReleaseLibraryResources
+> Task :capacitor-app:processReleaseManifest
+> Task :capacitor-cordova-android-plugins:compileReleaseLibraryResources
+> Task :capacitor-cordova-android-plugins:processReleaseManifest
+> Task :capacitor-cordova-android-plugins:bundleLibCompileToJarRelease
+> Task :app:javaPreCompileRelease
+> Task :capacitor-android:compileReleaseLibraryResources
+> Task :capacitor-app:bundleLibCompileToJarRelease
+> Task :app:processReleaseMainManifest
+> Task :app:processReleaseManifest
+> Task :app:desugarReleaseFileDependencies
+> Task :app:mergeReleaseStartupProfile
+> Task :app:mergeReleaseResources
+> Task :capacitor-android:prepareReleaseArtProfile
+> Task :capacitor-app:prepareReleaseArtProfile
+> Task :capacitor-cordova-android-plugins:prepareReleaseArtProfile
+> Task :capacitor-cordova-android-plugins:bundleLibRuntimeToJarRelease
+> Task :app:mergeReleaseShaders
+> Task :app:compileReleaseShaders NO-SOURCE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :capacitor-app:bundleLibRuntimeToJarRelease
+> Task :capacitor-android:mergeReleaseShaders
+> Task :capacitor-android:compileReleaseShaders NO-SOURCE
+> Task :capacitor-android:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseArtProfile
+> Task :capacitor-android:bundleLibRuntimeToJarRelease
+> Task :capacitor-android:mergeReleaseAssets
+> Task :capacitor-app:mergeReleaseShaders
+> Task :capacitor-app:compileReleaseShaders NO-SOURCE
+> Task :capacitor-app:generateReleaseAssets UP-TO-DATE
+> Task :capacitor-app:mergeReleaseAssets
+> Task :capacitor-cordova-android-plugins:mergeReleaseShaders
+> Task :capacitor-cordova-android-plugins:compileReleaseShaders NO-SOURCE
+> Task :capacitor-cordova-android-plugins:generateReleaseAssets UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:mergeReleaseAssets
+> Task :app:mergeReleaseAssets
+> Task :app:compressReleaseAssets
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:extractProguardFiles
+> Task :capacitor-android:processReleaseJavaRes
+> Task :capacitor-android:createFullJarRelease
+> Task :capacitor-android:extractProguardFiles
+> Task :capacitor-android:generateReleaseLintModel
+> Task :capacitor-app:processReleaseJavaRes NO-SOURCE
+> Task :app:processReleaseManifestForPackage
+> Task :capacitor-app:createFullJarRelease
+> Task :capacitor-app:extractProguardFiles
+> Task :capacitor-app:generateReleaseLintModel
+> Task :capacitor-cordova-android-plugins:processReleaseJavaRes NO-SOURCE
+> Task :capacitor-cordova-android-plugins:createFullJarRelease
+> Task :capacitor-cordova-android-plugins:extractProguardFiles
+> Task :capacitor-cordova-android-plugins:generateReleaseLintModel
+> Task :capacitor-app:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-app:copyReleaseJniLibsProjectAndLocalJars
+> Task :capacitor-app:extractDeepLinksForAarRelease
+> Task :capacitor-app:checkReleaseAarMetadata
+> Task :capacitor-app:extractReleaseAnnotations
+> Task :capacitor-app:mergeReleaseGeneratedProguardFiles
+> Task :capacitor-app:mergeReleaseConsumerProguardFiles
+> Task :capacitor-app:mergeReleaseJavaResource
+> Task :capacitor-android:checkReleaseAarMetadata
+> Task :capacitor-app:syncReleaseLibJars
+> Task :capacitor-app:bundleReleaseLocalLintAar
+> Task :capacitor-android:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-android:copyReleaseJniLibsProjectAndLocalJars
+> Task :capacitor-android:extractDeepLinksForAarRelease
+> Task :app:mergeExtDexRelease
+> Task :capacitor-android:extractReleaseAnnotations
+> Task :capacitor-android:mergeReleaseGeneratedProguardFiles
+> Task :capacitor-android:mergeReleaseConsumerProguardFiles
+> Task :capacitor-cordova-android-plugins:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-android:mergeReleaseJavaResource
+> Task :capacitor-cordova-android-plugins:checkReleaseAarMetadata
+> Task :capacitor-cordova-android-plugins:copyReleaseJniLibsProjectAndLocalJars
+> Task :capacitor-android:syncReleaseLibJars
+> Task :capacitor-android:bundleReleaseLocalLintAar
+> Task :capacitor-cordova-android-plugins:extractDeepLinksForAarRelease
+> Task :capacitor-cordova-android-plugins:extractReleaseAnnotations
+> Task :capacitor-cordova-android-plugins:mergeReleaseGeneratedProguardFiles
+> Task :capacitor-cordova-android-plugins:mergeReleaseConsumerProguardFiles
+> Task :capacitor-cordova-android-plugins:mergeReleaseJavaResource
+> Task :capacitor-cordova-android-plugins:syncReleaseLibJars
+> Task :capacitor-cordova-android-plugins:bundleReleaseLocalLintAar
+> Task :capacitor-android:writeReleaseLintModelMetadata
+> Task :capacitor-app:writeReleaseLintModelMetadata
+> Task :capacitor-cordova-android-plugins:writeReleaseLintModelMetadata
+> Task :capacitor-android:generateReleaseLintVitalModel
+> Task :capacitor-app:generateReleaseLintVitalModel
+> Task :capacitor-cordova-android-plugins:generateReleaseLintVitalModel
+> Task :app:processReleaseResources
+> Task :app:collectReleaseDependencies
+> Task :app:sdkReleaseDependencyData
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :capacitor-android:bundleReleaseAar
+> Task :capacitor-android:mapReleaseSourceSetPaths
+> Task :capacitor-android:mergeReleaseResources
+> Task :capacitor-app:bundleReleaseAar
+> Task :capacitor-app:mapReleaseSourceSetPaths
+> Task :capacitor-app:mergeReleaseResources
+> Task :capacitor-cordova-android-plugins:bundleReleaseAar
+
+> Task :app:compileDebugKotlin
+w: file:///P:/DevDeck/.tools/phase9-audit/frontend/android/app/src/main/java/com/devdeck/app/connection/DevDeckConnectionPlugin.kt:332:24 'val allNetworks: Array<(out) Network!>' is deprecated. Deprecated in Java.
+
+> Task :app:compileReleaseKotlin
+w: file:///P:/DevDeck/.tools/phase9-audit/frontend/android/app/src/main/java/com/devdeck/app/connection/DevDeckConnectionPlugin.kt:332:24 'val allNetworks: Array<(out) Network!>' is deprecated. Deprecated in Java.
+
+> Task :capacitor-app:lintVitalAnalyzeRelease
+> Task :capacitor-android:verifyReleaseResources
+> Task :capacitor-cordova-android-plugins:mapReleaseSourceSetPaths
+> Task :capacitor-android:lintVitalAnalyzeRelease
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:dexBuilderDebug
+> Task :app:compileDebugUnitTestKotlin NO-SOURCE
+> Task :app:compileDebugUnitTestJavaWithJavac
+> Task :app:processDebugUnitTestJavaRes NO-SOURCE
+> Task :capacitor-app:verifyReleaseResources
+> Task :app:testDebugUnitTest
+> Task :app:mergeDebugGlobalSynthetics
+> Task :app:mergeProjectDexDebug
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:dexBuilderRelease
+> Task :app:mergeDebugJavaResource
+> Task :app:mergeReleaseGlobalSynthetics
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:processReleaseJavaRes
+> Task :capacitor-android:assembleRelease
+> Task :capacitor-app:assembleRelease
+> Task :app:mergeReleaseJavaResource
+> Task :app:mergeDexRelease
+> Task :capacitor-cordova-android-plugins:lintVitalAnalyzeRelease
+> Task :app:optimizeReleaseResources
+> Task :capacitor-cordova-android-plugins:mergeReleaseResources
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+> Task :app:compileReleaseArtProfile
+> Task :capacitor-cordova-android-plugins:verifyReleaseResources
+> Task :capacitor-cordova-android-plugins:assembleRelease
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+
+[Incubating] Problems report is available at: file:///P:/DevDeck/.tools/phase9-audit/frontend/android/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 1m 41s
+303 actionable tasks: 303 executed
+SHA256          AD3E33ADBFFD30AE4D6373F61947FA32778FD60F8169243B7CBB17F6A8BC3382       P:\DevDeck\.tools\phase9-audit\d…
+SHA256          980A1EFAAF24F97B5A25B57CF395826AE99A767405B78F355FABE382CA57A7D6       P:\DevDeck\.tools\phase9-audit\d…
+

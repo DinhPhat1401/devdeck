@@ -48,8 +48,7 @@ public sealed class AdbTunnelManager : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
-        do
+        while (!stoppingToken.IsCancellationRequested)
         {
             try { await CheckAndRestoreAsync(stoppingToken); }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { break; }
@@ -59,8 +58,38 @@ public sealed class AdbTunnelManager : BackgroundService
                 _status = new("Error", false, false, _status.devicePort, _status.hostPort,
                     DateTimeOffset.UtcNow, "ADB tunnel check failed. Review the Windows Agent log.");
             }
-        } while (await timer.WaitForNextTickAsync(stoppingToken));
+            int seconds = _status.state == "NotConfigured" ? 10 : _status.available ? 4 : 3;
+            await Task.Delay(TimeSpan.FromSeconds(seconds), stoppingToken);
+        }
     }
+
+    public override async Task StopAsync(CancellationToken cancellationToken)
+    {
+        await base.StopAsync(cancellationToken);
+        try
+        {
+            if (!File.Exists(_selectionPath) || FindAdb() is not string adb) return;
+            await using var file = File.OpenRead(_selectionPath);
+            var selection = await JsonSerializer.DeserializeAsync<AdbSelection>(file,
+                new JsonSerializerOptions(JsonSerializerDefaults.Web), cancellationToken);
+            if (selection is not { MappingOwned: true } || !AdbDevicesParser.IsUsbCandidate(selection.Serial)
+                || selection.DevicePort is < 1 or > 65535 || selection.HostPort is < 1 or > 65535) return;
+            var maps = await RunAsync(adb, ["-s", selection.Serial, "reverse", "--list"], cancellationToken);
+            if (maps.ExitCode == 0 && HasOwnedMapping(maps.Stdout, selection))
+            {
+                var removed = await RunAsync(adb, ["-s", selection.Serial, "reverse", "--remove",
+                    $"tcp:{selection.DevicePort}"], cancellationToken);
+                _logger.LogInformation("USB shutdown cleanup: {Result}", removed.ExitCode == 0 ? "removed" : "unavailable");
+            }
+        }
+        catch (Exception ex) { _logger.LogWarning("USB shutdown cleanup unavailable: {ExceptionType}", ex.GetType().Name); }
+    }
+
+    private static bool HasOwnedMapping(string output, AdbSelection selection) =>
+        output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            .Any(parts => parts.Length is 2 or 3 && parts[^2] == $"tcp:{selection.DevicePort}" &&
+                parts[^1] == $"tcp:{selection.HostPort}");
 
     private async Task CheckAndRestoreAsync(CancellationToken cancellationToken)
     {
@@ -92,6 +121,15 @@ public sealed class AdbTunnelManager : BackgroundService
             return;
         }
 
+        if (_status.available)
+        {
+            var current = await RunAsync(adb, ["-s", selection.Serial, "reverse", "--list"], cancellationToken);
+            if (current.ExitCode == 0 && HasOwnedMapping(current.Stdout, selection))
+            {
+                _status = new("Connected", true, true, selection.DevicePort, selection.HostPort, DateTimeOffset.UtcNow, null);
+                return;
+            }
+        }
         var listed = await RunAsync(adb, ["devices", "-l"], cancellationToken);
         if (listed.ExitCode != 0)
         {
@@ -117,7 +155,7 @@ public sealed class AdbTunnelManager : BackgroundService
         }
         var existing = maps.Stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-            .Select(parts => parts.Length >= 3 && parts[0] == selection.Serial ? parts[1..] : parts)
+            .Select(parts => parts.Length == 3 ? parts[1..] : parts)
             .FirstOrDefault(parts => parts.Length >= 2 && parts[0] == $"tcp:{selection.DevicePort}");
         var expectedMapping = existing is { Length: >= 2 } && existing[1] == $"tcp:{selection.HostPort}";
         if (!expectedMapping && existing is not null)

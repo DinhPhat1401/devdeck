@@ -54,7 +54,7 @@ function Get-DevDeckReverseMapping([string]$Adb, [string]$Serial, [int]$DevicePo
     $output = Invoke-DevDeckAdb $Adb @('-s', $Serial, 'reverse', '--list')
     foreach ($line in ($output -split "`r?`n")) {
         $parts = @($line -split '\s+' | Where-Object { $_ })
-        if ($parts.Count -ge 3 -and $parts[0] -eq $Serial) { $parts = $parts[1..($parts.Count - 1)] }
+        if ($parts.Count -eq 3) { $parts = $parts[1..2] }
         if ($parts.Count -ge 2 -and $parts[0] -eq "tcp:$DevicePort") {
             return [pscustomobject]@{ Local = $parts[0]; Remote = $parts[1] }
         }

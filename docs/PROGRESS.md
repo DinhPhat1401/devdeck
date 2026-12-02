@@ -1,5 +1,17 @@
 # DEVDECK progress
 
+## Phase 8 — Production packaging and security hardening
+
+The Windows bundle includes the Spring JAR, prebuilt dashboard, portable Agent binaries, configuration examples, lifecycle scripts, USB manager and documentation. The React dashboard is served on Windows loopback by Spring. The interactive supervisor verifies Agent and backend health, tracks process identity and shuts down owned children. Task Scheduler is optional and changes only through explicit operator actions. USB-only TLS is independent of LAN access. Pairing uses PC-issued five-minute invitations, persistent replay rejection and native certificate identity checks. Startup logs and sanitized diagnostics avoid credentials and raw device identifiers.
+
+On the Windows USB-only smoke profile, the dashboard served from Spring, the HTTPS certificate was validated, pairing exchange succeeded and replay returned 410. Anonymous Agent access returned 401 and unauthorized local operator access returned 403. The authenticated harmless acknowledgement and diagnostics export worked. The supervisor started, stopped and restarted components on separate ports. A real Android device exposed UsbFfs-formatted reverse mappings, so both the PowerShell and Agent parsers were corrected and the dedicated test mapping was verified.
+
+On the physical 2109119DG running Android 14, ADB installed and launched the DEVDECK 1.8.0 debug APK. The app rejected an incorrect certificate fingerprint, paired using the verified fingerprint and reached USB Connected. USB RTT p50/p95/p99 was 44/67/67 ms from 12 samples. Harmless acknowledgement latency was 32/49/49 ms from 12 samples. Telemetry sample spacing was 1003/1032/1032 ms from five distinct intervals. Foreground WebView frame spacing was 17/17/17 ms from 120 frame intervals. A separate three-second Windows process sample measured 0.72% machine CPU and 299 MiB working set for Spring and 0.08% and 71 MiB for the Agent. These are observations from this smoke run only.
+
+The temporary phone pairing and ADB mapping were removed, the separate smoke stack was stopped, and the debug APK was left installed. Wi-Fi RTT, USB/Wi-Fi failover and restoration on a live LAN, scheduled logon execution, signed release installation and disruptive hardware operations were not exercised. See [PRODUCTION.md](PRODUCTION.md) for setup, signing, firewall and removal instructions.
+
+Final automated results: Maven packaged the executable JAR and passed 33 tests. ESLint, strict TypeScript and the Vite production build passed. Vitest passed 21 tests and Edge Playwright passed 18 cases across three viewports. Windows Agent Release build, publish and all 14 xUnit tests passed. Gradle built both the debug and unsigned release APKs. Release manifest inspection confirmed package com.devdeck.app version 1.8.0, version code 8, min API 24, target API 36 and cleartext disabled. The final Windows ZIP passed verification of 93 file hashes and an extracted-package start, restart and stop smoke test.
+
 ## Phase 7 — Dashboard customization and Android desk mode
 
 Added a dedicated Dashboard route with 26 widget types, multiple pages and workspace layouts, touch and keyboard drag handles, cell resizing, settings, duplication, removal, reset and JSON import/export. Spring validates and atomically persists shared layouts with optimistic revisions. Version 1 dimensions migrate to version 2. The client preserves the selected board and can render the last validated layout offline. Existing commands still use the authenticated app, hardware, process and macro APIs.
@@ -162,3 +174,33 @@ windows-agent/src/DevDeck.Agent/Program.cs
 windows-agent/tests/DevDeck.Agent.Tests/DevDeck.Agent.Tests.csproj
 windows-agent/tests/DevDeck.Agent.Tests/HealthTests.cs
 ```
+
+## Phase 8.5 — verification in progress
+
+The baseline and measurements are recorded in PHASE_8_5_BASELINE.md. A native tray, mode manager, Agent leases, conservative GPU policy, telemetry lifecycle changes, diagnostics and installer source were implemented. Focused pre-packaging verification built the tray and Agent and passed the backend suite. Full RC results and physical limitations are reported separately below after verification.
+
+## Phase 8.5 verification
+
+- A baseline: 33 Maven, 21 Vitest, 18 Playwright and 14 xUnit passed. Windows package and debug/release Android builds completed. Baseline startup and profile caveats are in PHASE_8_5_BASELINE.md.
+- B desktop: native tray Release compiled and ships alongside the existing supervisor. Startup stays interactive and optional. The controlled stop policy preserves managed-process ownership records and does not force-stop user work or replay interrupted macros.
+- C–G resource and connectivity: Java modes, Agent expiry, conservative GPU policy and native subscription lifecycle were exercised in the automated suite. JVM tuning and hardware-specific event caches were deferred where profiling or physical evidence was insufficient.
+- H–I diagnostics and benchmark: runtime counters and three Windows sampling modes were measured. See BENCHMARK.md and DIAGNOSTICS.md for methodology and limits.
+- J packaging: 35 Maven, 15 xUnit, 21 Vitest and 18 Playwright passed. TypeScript, ESLint, Windows Agent, tray, Gradle unit suite and debug/release APK build succeeded. Inno Setup compiled the unsigned RC and an isolated install/uninstall copied binaries, initialized and preserved the test profile, and left autostart disabled.
+
+The isolated supervisor crash test refused a duplicate start and restarted a deliberately stopped Agent while the original Spring process remained alive. Android 1.8.5-rc debug installed and cold-launched on the physical Android 14 handset. The handset later locked before authenticated RC lifecycle verification; the temporary reverse mapping was cleaned up. No physical Wi-Fi, battery, sleep, GPU residency or autostart verification is claimed. Installer testing did not exercise a real application upgrade or scheduled logon.
+
+## Backend port alignment
+
+The default backend HTTP port is now 10000. Vite proxy, development health checks, debug USB defaults, pairing form defaults, new production configuration templates and startup documentation use that port. Existing production.json files and existing phone reverse mappings require explicit updates. USB HTTPS and Wi-Fi HTTPS retain their separately configured ports.
+
+## Phase 9 — independent audit (2026-12-03)
+
+Final status: **NOT READY**. Audited commit7880e26b785acdcdcb387d1536fb38946bcf7332 plus the existing uncommitted Phase8.5/port-alignment changes. Product source and user changes were preserved. The audit added documentation and isolated test harness/evidence only; no remediation, installation, startup changes, hardware writes, commits or publication.
+
+An isolated source rebuild passed35 Maven,15 xUnit,21 Vitest,18 responsive Edge Playwright tests and1 Android template unit test. TypeScript/ESLint, production React, Agent/tray publish, debug/release APKs, Windows ZIP and Inno installer compilation passed. Rebuilt ZIP:108 manifest entries, zero hash mismatches. Release APK remains unsigned; Windows installer is NotSigned. Artifacts/hashes are recorded in RELEASE_READINESS.md.
+
+Additional audit reproductions failed5 tests: real Spring SSE shape versus frontend Metrics (2), pinned LibreHardwareMonitor0.9.6 VRAM sensor mapping/units (2), and ambiguous macro result classified FAILED instead of UNKNOWN (1). Source review also found pending slider writes surviving generation changes, existing SSE surviving device revocation until timeout, missing tray in logon startup, stale tray runtime status, an obsolete Android instrumentation package assertion, API examples retaining8080 and production pairing fields defaulting to rejected development HTTP URLs. Findings total:0 Critical,2 High,7 Medium,2 Low. npm audit found1 High affected build package (tar7.5.24); the separate omit=dev scan reported zero vulnerable runtime npm packages. NuGet queries reported no affected packages; Java vulnerability scan was blocked by the absent local advisory database. No Android transitive vulnerability clearance is claimed.
+
+One authorized USB handset was observed through read-only ADB inventory. No current Phase9 physical USB/Wi-Fi route, hardware write, signed APK installation, logon, clean installation/upgrade/uninstall, controlled resource benchmark or long soak was executed. All94 physical/lifecycle scenarios remain explicitly NOT PHYSICALLY VERIFIED for this audit. Earlier phase evidence remains historical and is not rewritten or substituted for these results.
+
+See AUDIT_INVENTORY.md, AUDIT_REPORT.md, SECURITY_AUDIT.md, PERFORMANCE_AUDIT.md, TEST_MATRIX.md, REQUIREMENTS_TRACEABILITY.md, RELEASE_READINESS.md and REMEDIATION_PLAN.md. Phase9.1 is a separate proposed remediation checkpoint, not implemented automatically.

@@ -99,6 +99,12 @@ public class WindowsAgentClient {
     public Audio volume(Volume body) { return call(HttpMethod.PUT, "/audio/volume", body, Audio.class); }
     public Audio mute(Mute body) { return call(HttpMethod.PUT, "/audio/mute", body, Audio.class); }
     public Panel[] displays() { return call(HttpMethod.GET, "/displays", null, Panel[].class); }
+    public record RuntimeStatus(long pid, Double cpuPercentOfMachine, long workingSetBytes, long privateBytes,
+                                int threads, long uptimeMs) {}
+    public RuntimeStatus runtime() { return call(HttpMethod.GET, "/diagnostics", null, RuntimeStatus.class); }
+    public record SamplingPolicy(String mode) {}
+    public record SamplingState(String mode, String power, String gpuPolicy) {}
+    public SamplingState sampling(String mode) { return call(HttpMethod.PUT, "/hardware/sampling", new SamplingPolicy(mode), SamplingState.class); }
     public HardwareSensors hardwareSensors() { return call(HttpMethod.GET, "/hardware/sensors", null, HardwareSensors.class); }
     public Panel[] brightness(String id, Brightness body) { return call(HttpMethod.PUT, "/displays/" + id + "/brightness", body, Panel[].class); }
     public AudioSessions audioSessions() { return call(HttpMethod.GET, "/audio/sessions", null, AudioSessions.class); }

@@ -170,3 +170,7 @@ Authenticated GET /api/v1/dashboard returns the shared layout. PUT /api/v1/dashb
 
 Production adds authenticated POST /api/v1/connection/ack for harmless diagnostic acknowledgements. Local operator pairing and shutdown require a separate bearer and the Windows loopback HTTP port. [Windows installation and security](PRODUCTION.md).
 
+
+## Phase 8.5
+
+Authenticated GET /api/v1/system/diagnostics reads runtime counters. GET /api/v1/system/events accepts demand=active or eco. Loopback operator monitoring requests require the existing separate operator bearer. See [RESOURCE_MANAGEMENT.md](RESOURCE_MANAGEMENT.md) and [DIAGNOSTICS.md](DIAGNOSTICS.md).

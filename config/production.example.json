@@ -1,7 +1,7 @@
 {
   "version": 1,
   "web": true,
-  "httpPort": 8080,
+  "httpPort": 10000,
   "agentPort": 8765,
   "usbPort": 8444,
   "wifiEnabled": false,

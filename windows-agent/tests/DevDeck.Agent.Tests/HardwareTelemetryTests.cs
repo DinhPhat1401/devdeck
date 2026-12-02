@@ -37,7 +37,17 @@ public class HardwareTelemetryTests
         Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-        var body = await client.GetFromJsonAsync<HardwareSensorsSnapshot>("/internal/hardware/sensors");
+        var idle = await client.GetFromJsonAsync<HardwareSensorsSnapshot>("/internal/hardware/sensors");
+        Assert.Empty(idle!.Sensors);
+        using var activation = await client.PutAsJsonAsync("/internal/hardware/sampling", new { mode = "ACTIVE" });
+        activation.EnsureSuccessStatusCode();
+        HardwareSensorsSnapshot? body = null;
+        for (var i = 0; i < 30; i++)
+        {
+            body = await client.GetFromJsonAsync<HardwareSensorsSnapshot>("/internal/hardware/sensors");
+            if (body?.Sensors.Length > 0) break;
+            await Task.Delay(100);
+        }
         Assert.NotNull(body);
         Assert.Equal("/intel/cpu/0/temp/0", body.Sensors.Single().Id);
         Assert.Equal("°C", body.Sensors.Single().Unit);

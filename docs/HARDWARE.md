@@ -63,3 +63,11 @@ The following checks have not been run against a physical Android handset or pri
 
 Production runs the worker in the Windows desktop session with the same hardware capability gates. Benchmarking does not dispatch hardware actions. [Windows installation and security](PRODUCTION.md).
 
+
+## Phase 8.5
+
+GPU AUTO is conservative because a low-impact enumeration method was not verified. Physically test battery transitions and dGPU sleep on the ASUS laptop before release. See [RESOURCE_MANAGEMENT.md](RESOURCE_MANAGEMENT.md) and [DIAGNOSTICS.md](DIAGNOSTICS.md).
+
+## Physical RC checklist
+
+Validate Windows restart and the optional interactive logon task; tray start, stop, restart, pairing and exit; installer upgrades and rollback. On the paired phone, test USB with Wi-Fi disabled, Wi-Fi without USB, switch and restore the preferred USB route, a charge-only cable, unauthorized ADB and Android foreground/background. Check sleep/resume, multiple monitors, a USB hub, external sound and microphone, and dispatched macros during loss of the client connection. Check CPU/RAM, temperatures and fan readings where supported, G-Helper capability, battery-mode downgrade and discrete GPU residency using a separately verified measurement. Record actual observations with the release build and power state.

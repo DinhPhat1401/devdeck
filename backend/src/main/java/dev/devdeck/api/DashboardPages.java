@@ -7,6 +7,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 @ConditionalOnProperty(name = "devdeck.web.enabled", havingValue = "true")
 class DashboardPages {
-    @GetMapping({"/", "/apps", "/monitor", "/control", "/workspace", "/media", "/settings", "/connection", "/macros", "/dashboard"})
+    @GetMapping({"/", "/apps", "/monitor", "/control", "/workspace", "/media", "/settings", "/connection", "/macros", "/dashboard", "/diagnostics"})
     String dashboard() { return "forward:/index.html"; }
 }

@@ -26,8 +26,8 @@ export interface DevDeckConnectionPlugin {
   pair(options: { pairingBaseUrl: string; wifiBaseUrl: string; usbBaseUrl: string; pairingCode: string; certificateSha256: string }): Promise<{ serverId: string; serverName: string }>
   unpair(): Promise<{ serverRevoked: boolean }>
   request(options: { route: Route; path: string; method: string; body?: object; idempotencyKey?: string }): Promise<NativeEnvelope>
-  startTelemetry(options: { route: Route; generation: number }): Promise<void>
-  stopTelemetry(): Promise<void>
+  startTelemetry(options: { route: Route; generation: number; demand?: "active" | "eco"; subscription?: number }): Promise<void>
+  stopTelemetry(options?: { subscription: number }): Promise<void>
   addListener(eventName: 'telemetry' | 'telemetryStale' | 'streamStatus' | 'streamError' | 'authentication' | 'networkStatus', listener: (event: NativePluginEvent) => void): Promise<PluginListenerHandle>
 }
 
@@ -86,7 +86,7 @@ class ConnectionManager {
     window.addEventListener('devdeck:resume', this.onResume)
     this.abort = new AbortController()
     void nativeConnection.addListener('networkStatus', () => { void this.reconnect() })
-      .then(listener => { this.networkListener = listener })
+      .then(listener => { if (this.started) this.networkListener = listener; else void listener.remove() })
     window.addEventListener('devdeck:suspend', this.onSuspend)
     void this.probe()
   }
@@ -193,7 +193,7 @@ class ConnectionManager {
         error: error instanceof Error ? error.message : 'Connection check failed.' })
     } finally {
       if (this.started && !this.abort.signal.aborted && !useConnection.getState().suspended) {
-        const delay = this.failures > 0 ? reconnectDelay(Math.min(this.failures - 1, 5)) : 2_000
+        const delay = this.failures > 0 ? Math.round(reconnectDelay(Math.min(this.failures - 1, 5)) * (.85 + Math.random() * .15)) : 2_000
         this.timer = setTimeout(() => { void this.probe() }, delay)
       }
     }

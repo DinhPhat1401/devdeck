@@ -25,18 +25,20 @@ class TelemetryTests {
 
     @Test void readerDoesNotWaitForSlowCollector() throws Exception {
         var provider = mock(OshiProvider.class);
-        var service = new TelemetryService(provider, mock(dev.devdeck.control.WindowsAgentClient.class), mock(TelemetryEvents.class));
+        var modes = new ResourceModeManager(() -> 0L, 0, 10000, null, true);
+        modes.setPreference(ResourceModeManager.Preference.ACTIVE);
+        var service = new TelemetryService(provider, mock(dev.devdeck.control.WindowsAgentClient.class), mock(TelemetryEvents.class), modes);
         var snapshot = new Telemetry.Snapshot(null,
                 new Telemetry.Metrics(Instant.now(), null, null, null, null, null, null, null));
         var entered = new CountDownLatch(1);
         var release = new CountDownLatch(1);
-        when(provider.sample()).thenReturn(snapshot).thenAnswer(invocation -> {
+        when(provider.sample(1000, 10000, 45000)).thenReturn(snapshot).thenAnswer(invocation -> {
             entered.countDown();
             release.await(5, TimeUnit.SECONDS);
             return snapshot;
         });
-        service.collect();
-        var future = CompletableFuture.runAsync(service::collect);
+        service.collect(ResourceModeManager.Mode.ACTIVE);
+        var future = CompletableFuture.runAsync(() -> service.collect(ResourceModeManager.Mode.ACTIVE));
         try {
             assertTrue(entered.await(3, TimeUnit.SECONDS));
             var observed = assertTimeoutPreemptively(java.time.Duration.ofSeconds(1), service::latest);

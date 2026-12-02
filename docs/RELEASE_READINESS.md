@@ -1,0 +1,56 @@
+# Phase 9 release readiness
+
+Date: 2026-12-03. **Final status: NOT READY.** Audited commit `7880e26b785acdcdcb387d1536fb38946bcf7332` plus pre-existing uncommitted changes. No production release was approved or published. Build success is verified; functional/security/physical gates remain open.
+
+## Explicit release gates
+
+| Gate | Result | Evidence / required closure |
+| --- | --- | --- |
+| A — Build | PASS for compilation/package assembly | backend35, Agent15, frontend21, browser18, Android template1 PASS; TS/lint; Agent/tray publish; both APKs; Inno compile |
+| B — Security | FAIL / incomplete verification | AUD-008 High vulnerable build dependency; AUD-005 revoked-stream gap; Java/Android scans and real TLS provisioning tests incomplete |
+| C — Core functionality | FAIL | AUD-001 breaks actual streaming metrics; AUD-002 pinned VRAM mapping/units; physical hardware controls unverified |
+| D — Connectivity | FAIL / unverified | AUD-003 stale debounced commands; AUD-004 uncertain macro result; real USB/Wi-Fi switching and recovery not verified |
+| E — Resources | PARTIAL | resource/lease unit tests pass; no controlled current production CPU/memory/soak/dGPU-residency measurement |
+| F — Windows integration | PARTIAL | tray/supervisor compile; AUD-006 logon tray omission and AUD-007 stale status; no current isolated logon/sleep/crash lifecycle run |
+| G — Android | PARTIAL | both APKs build; native tests inadequate/obsolete assertion (AUD-010); signed release pairing/lifecycle not executed |
+| H — Installation | PARTIAL | unsigned Windows RC compiled; release APK unsigned; no current clean VM upgrade/uninstall matrix; provenance/licensing incomplete |
+| I — Physical validation | NOT PHYSICALLY VERIFIED | all94 device/lifecycle scenarios pending in this audit; one authorized ADB inventory is not scenario acceptance |
+| J — Documentation | PARTIAL | implementation/security/startup guides present; AUD-009 old API port examples; AUD-011 production pairing defaults HTTP despite native rejection; gaps now explicitly recorded rather than concealed |
+
+## Existing RC artifacts, independently hashed
+
+All paths below are rooted at `P:/DevDeck`. Existing files were preserved. Their historical RC label does not establish correspondence to the present dirty tree or new10000 default.
+
+| Artifact path | Version / signing | SHA-256 |
+| --- | --- | --- |
+| dist/windows/DEVDECK-1.8.5-rc-windows.zip | 1.8.5-rc ZIP; no installer signing implied | BE87AF914291139CCF5210F442F4F13986D56E6E463E30A94268BFBBBFD2990D |
+| dist/installer/DEVDECK-Setup-v1.8.5-rc.exe | 1.8.5-rc; Authenticode NotSigned | 22DD191532DE1D86E38A88196DA8DEBF4973605FDB3C71C85FA61209902B20F2 |
+| dist/android/DEVDECK-1.8.5-rc-debug.apk | com.devdeck.app, code9; apksigner verifies v2, one signer; debug identity only | 3E9E516A0F4CC0D926A5760605FF00ABE596B0A81C56800866AA5209E1D6FA63 |
+| dist/android/DEVDECK-1.8.5-rc-release-unsigned.apk | com.devdeck.app, code9; apksigner DOES NOT VERIFY, unsigned | 9FFDD66936371D36CEA37C7D5CFA8B0ACEDB4EF6E843C61D9DD48BEE53C50AB7 |
+
+## Isolated Phase 9 rebuild outputs
+
+Built2026-12-03 from the audited source copy using Java21.0.11, Node24.16.0, .NET SDK10.0.404, Gradle8.14.3, SDK36 and Inno7.1.1. They retain the existing version1.8.5-rc. They are **audit outputs**, not remediated releases. Harness tests were added only after the ordinary package build, without rebuilding product artifacts with test fixes.
+
+| Absolute artifact path | SHA-256 |
+| --- | --- |
+| P:/DevDeck/.tools/phase9-audit/dist/windows/DEVDECK-1.8.5-rc-windows.zip | 962A188E8CF014B45965FBA5FE75D05CB46F68B3C6A8469B8A4AE9CE6AEA938B |
+| P:/DevDeck/.tools/phase9-audit/dist/installer/DEVDECK-Setup-v1.8.5-rc.exe | F4F6BA58BFE6C12EDF8EEBDB9E403BA3A2948BA408B61443F48B9DD599E58742 |
+| P:/DevDeck/.tools/phase9-audit/dist/android/DEVDECK-1.8.5-rc-debug.apk | AD3E33ADBFFD30AE4D6373F61947FA32778FD60F8169243B7CBB17F6A8BC3382 |
+| P:/DevDeck/.tools/phase9-audit/dist/android/DEVDECK-1.8.5-rc-release-unsigned.apk | 980A1EFAAF24F97B5A25B57CF395826AE99A767405B78F355FABE382CA57A7D6 |
+
+Rebuilt Windows staging directory:
+`P:/DevDeck/.tools/phase9-audit/dist/windows/DEVDECK-1.8.5-rc-c723a402b3aa4794b66f58398f32f340/`.
+It contains backend/devdeck.jar, agent/DevDeck.Agent.dll/exe, tray/DevDeck.Tray.dll/exe, production web assets, configuration templates, scripts, docs and SHA256SUMS.txt. **108 manifest files checked, zero mismatches**. The rebuilt installer is also Authenticode NotSigned; rebuilt release APK also fails signature verification as expected for unsigned output. No production signing credentials were supplied or invented.
+
+Different hashes across old/new artifacts are expected and are not proof of nondeterminism: source changes, bundled web assets, timestamps and signed debug packaging can differ. No two-clean-build byte comparison or clean-commit source provenance assertion is made. Keep hashes/provenance together and assign a new reviewed release identifier after remediation rather than silently replacing an RC of the same version.
+
+## Runtime and distribution prerequisites
+
+Normal Windows use requires Java21 x64, PowerShell7.4+, ASP.NET Core Runtime10 x64, and .NET Desktop Runtime10 x64 for tray. ADB Platform Tools is an external prerequisite for USB; the operator must select and authorize a physical device. Node/Maven/IDEs/frontend dev servers are build prerequisites, not production runtime prerequisites. The optional browser dashboard is served by Spring loopback. USB HTTPS8444 remains separate from optional private LAN HTTPS8443; current development/browser HTTP default10000. Existing runtime JSON and mappings need explicit coordinated migration when changed.
+
+Android minSdk24 is a packaging minimum, not verified compatibility with every Android7/WebView combination. Release APK must be signed with the owner's legitimate protected identity before normal installation/distribution; debug signing is not release approval. Windows unsigned distribution needs an explicitly documented trust strategy. Complete third-party redistribution/compiler-license review before shipping. No Google Play publication or automatic deployment occurred.
+
+## Conditions for reconsideration
+
+Resolve release-blocking AUD-001/002/003/004/005/008 or explicitly approve narrowly bounded policy exceptions with evidence, correct AUD-010, run all suites and native integration tests, complete the critical physical/Windows installer matrix, measure performance on an identified production build, sign legitimate artifacts and verify hashes/provenance. Apply the [Phase9.1 plan](REMEDIATION_PLAN.md). The final project status remains **NOT READY** until those gates are evaluated again.

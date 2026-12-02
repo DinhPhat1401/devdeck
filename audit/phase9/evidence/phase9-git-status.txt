@@ -1,0 +1,59 @@
+ M AGENTS.md
+ M README.md
+ M backend/src/main/java/dev/devdeck/api/DashboardPages.java
+ M backend/src/main/java/dev/devdeck/api/SecurityConfiguration.java
+ M backend/src/main/java/dev/devdeck/connection/ConnectionController.java
+ M backend/src/main/java/dev/devdeck/connection/LocalOperationsController.java
+ M backend/src/main/java/dev/devdeck/control/WindowsAgentClient.java
+ M backend/src/main/java/dev/devdeck/system/OshiProvider.java
+ M backend/src/main/java/dev/devdeck/system/SystemController.java
+ M backend/src/main/java/dev/devdeck/system/TelemetryEvents.java
+ M backend/src/main/java/dev/devdeck/system/TelemetryService.java
+ M backend/src/main/resources/application.properties
+ M backend/src/test/java/dev/devdeck/system/TelemetryTests.java
+ M config/production.example.json
+ M docs/ANDROID.md
+ M docs/API.md
+ M docs/ARCHITECTURE.md
+ M docs/CONNECTIVITY.md
+ M docs/HARDWARE.md
+ M docs/PRODUCTION.md
+ M docs/PROGRESS.md
+ M docs/ROADMAP.md
+ M docs/SECURITY.md
+ M frontend/android/app/build.gradle
+ M frontend/android/app/src/main/java/com/devdeck/app/connection/DevDeckConnectionPlugin.kt
+ M frontend/src/api.ts
+ M frontend/src/features/connectivity/ConnectionSettings.tsx
+ M frontend/src/features/connectivity/transport.ts
+ M frontend/src/features/queries.ts
+ M frontend/src/main.tsx
+ M frontend/vite.config.ts
+ M scripts/adb-common.ps1
+ M scripts/build-android.ps1
+ M scripts/build.ps1
+ M scripts/connect-usb.ps1
+ M scripts/dev.ps1
+ M scripts/start.ps1
+ M scripts/stop.ps1
+ M windows-agent/src/DevDeck.Agent/AdbTunnelManager.cs
+ M windows-agent/src/DevDeck.Agent/HardwareTelemetry.cs
+ M windows-agent/src/DevDeck.Agent/Program.cs
+ M windows-agent/tests/DevDeck.Agent.Tests/HardwareTelemetryTests.cs
+?? backend/src/main/java/dev/devdeck/system/ResourceModeManager.java
+?? backend/src/test/java/dev/devdeck/system/ResourceModeTests.java
+?? docs/BENCHMARK.md
+?? docs/DIAGNOSTICS.md
+?? docs/PERFORMANCE.md
+?? docs/PHASE_8_5_BASELINE.md
+?? docs/RESOURCE_MANAGEMENT.md
+?? docs/WINDOWS_INSTALLER.md
+?? frontend/src/features/connectivity/RuntimeDiagnostics.tsx
+?? installer/
+?? scripts/benchmark-host.ps1
+?? scripts/build-installer.ps1
+?? scripts/monitor.ps1
+?? windows-agent/src/DevDeck.Agent/AgentRuntime.cs
+?? windows-agent/src/DevDeck.Agent/HardwareDemand.cs
+?? windows-agent/src/DevDeck.Tray/
+?? windows-agent/tests/DevDeck.Agent.Tests/HardwareDemandTests.cs

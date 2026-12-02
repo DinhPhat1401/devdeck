@@ -30,9 +30,9 @@ The Gradle wrapper pins Android Gradle Plugin 8.13.0 and Gradle 8.14.3. The Andr
 
 1. Run `./scripts/build.ps1` and `./scripts/dev.ps1` from the Windows workstation. Keep the dev terminal open and note the session-only browser token and one-time pairing code.
 2. Enable Android developer options and USB debugging manually, unlock the phone and connect a USB data cable.
-3. Run `./scripts/connect-usb.ps1`. It lists physical authorized USB devices and asks which single device to select. Development defaults map the phone's TCP 8080 to the host's loopback TCP 8080. It does not enable wireless debugging.
+3. Run `./scripts/connect-usb.ps1`. It lists physical authorized USB devices and asks which single device to select. Development defaults map the phone's TCP 10000 to the host's loopback TCP 10000. It does not enable wireless debugging.
 4. Install the debug APK. If multiple ADB devices are attached, use the selected serial explicitly with `adb -s <serial> install -r <apk-path>`.
-5. Open DEVDECK → **Connection**. For the debug APK, use `http://127.0.0.1:8080` for Pairing address and USB address, leave Wi-Fi blank, and enter the one-time code from the dev console. This cleartext exception is restricted to debug + loopback.
+5. Open DEVDECK → **Connection**. For the debug APK, use `http://127.0.0.1:10000` for Pairing address and USB address, leave Wi-Fi blank, and enter the one-time code from the dev console. This cleartext exception is restricted to debug + loopback.
 6. Confirm the app displays USB Connected and a recent authenticated request/telemetry time. If it says Loopback or Offline, the Agent has not verified the selected ADB tunnel.
 
 The debug app also loads its dashboard when the Windows server is offline. Live data and controls remain unavailable until a paired connection is verified. Browser development is independent and uses Vite's same-origin API proxy.
@@ -41,7 +41,7 @@ The debug app also loads its dashboard when the Windows server is offline. Live 
 
 1. Create a protected PKCS#12 certificate/key whose SANs include the workstation's assigned private LAN hostname/IP and `127.0.0.1`. Keep the keystore/password outside Git and readable only by the local operator.
 2. Use `./scripts/get-cert-fingerprint.ps1 -Keystore <path-to-p12>` and enter the secure password when prompted. Compare this SHA-256 leaf certificate fingerprint through a trusted local channel with the value entered on the phone.
-3. Start Spring with `DEVDECK_NETWORK_ENABLED=true`, `DEVDECK_WIFI_BIND_ADDRESS` set to the assigned private LAN IP, `DEVDECK_TLS_KEYSTORE` and `DEVDECK_TLS_KEYSTORE_PASSWORD` set. The optional Wi-Fi listener uses HTTPS 8443; the USB loopback listener uses HTTPS 8444 by default. The usual HTTP listener stays on loopback:8080.
+3. Start Spring with `DEVDECK_NETWORK_ENABLED=true`, `DEVDECK_WIFI_BIND_ADDRESS` set to the assigned private LAN IP, `DEVDECK_TLS_KEYSTORE` and `DEVDECK_TLS_KEYSTORE_PASSWORD` set. The optional Wi-Fi listener uses HTTPS 8443; the USB loopback listener uses HTTPS 8444 by default. The usual HTTP listener stays on loopback:10000.
 4. Configure Windows Firewall to allow 8443 only on the private network profile/subnet. Never port-forward it. The Spring configuration rejects public, wildcard, unassigned and loopback Wi-Fi bind addresses.
 5. To use production USB, run `./scripts/connect-usb.ps1 -DevicePort 8444 -HostPort 8444`. In the release app, set pairing and USB addresses to `https://127.0.0.1:8444`, the Wi-Fi address to `https://<paired-host>:8443`, enter the provisioned fingerprint, then pair with the one-time code.
 6. Release APK networking requires HTTPS and the paired certificate pin; normal hostname verification and redirect rejection remain enabled. Renewing the certificate or changing the LAN identity requires securely provisioning the new fingerprint and re-pairing.
@@ -78,3 +78,7 @@ The launcher and native splash use the DEVDECK icon. Layout exports use Android'
 
 Production APKs use HTTPS for both routes. See the production guide for version 1.8, USB-only pairing and APK signing. [Windows installation and security](PRODUCTION.md).
 
+
+## Phase 8.5
+
+The RC stops telemetry when the dashboard becomes hidden and rejects stale subscription callbacks. It preserves the existing signed upgrade relationship and release TLS constraints. See [RESOURCE_MANAGEMENT.md](RESOURCE_MANAGEMENT.md) and [DIAGNOSTICS.md](DIAGNOSTICS.md).

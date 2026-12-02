@@ -25,7 +25,7 @@ The startup script launches the backend, Windows Agent and Vite on loopback and 
 
 | Component | Development address | Purpose |
 | --- | --- | --- |
-| Spring Boot API | `127.0.0.1:8080` | Dashboard API and debug USB loopback target |
+| Spring Boot API | `127.0.0.1:10000` | Dashboard API and debug USB loopback target |
 | React and Vite | `127.0.0.1:5173` | Browser development shell and API proxy |
 | Windows Agent | `127.0.0.1:8765` | Authenticated internal hardware API |
 | Optional LAN HTTPS | configured private IP `:8443` | Paired Wi-Fi transport; disabled by default |
@@ -51,9 +51,9 @@ APK outputs:
 
 1. Start the development stack and keep its terminal open. Note the one-time pairing code.
 2. Connect one Android phone with a USB data cable, unlock it and approve the USB debugging prompt.
-3. Run `./scripts/connect-usb.ps1`. It lists physical authorized USB candidates and requires an explicit selection. Its development defaults map phone port 8080 to host port 8080. A charging cable by itself is not an ADB connection.
+3. Run `./scripts/connect-usb.ps1`. It lists physical authorized USB candidates and requires an explicit selection. Its development defaults map phone port 10000 to host port 10000. A charging cable by itself is not an ADB connection.
 4. Install the debug APK from the phone or run `adb install -r frontend/android/app/build/outputs/apk/debug/app-debug.apk` from the workstation.
-5. In DEVDECK, open **Connection**, pair with `http://127.0.0.1:8080`, use the same USB address, enter the one-time code, and leave the Wi-Fi address blank for development. Release APKs do not permit this HTTP setup.
+5. In DEVDECK, open **Connection**, pair with `http://127.0.0.1:10000`, use the same USB address, enter the one-time code, and leave the Wi-Fi address blank for development. Release APKs do not permit this HTTP setup.
 6. The header reports USB Connected only after the paired server identity, authenticated request and Agent-managed ADB tunnel all agree.
 
 Use `./scripts/check-usb.ps1` to inspect the selected tunnel and `./scripts/disconnect-usb.ps1` to remove only the DEVDECK-owned reverse mapping. See [Android setup](docs/ANDROID.md) and [connectivity/security details](docs/CONNECTIVITY.md) for production HTTPS setup and troubleshooting.
@@ -86,3 +86,7 @@ Open **Dashboard → Edit layout** to customize the board. Use **Settings → Ap
 ## Windows production release
 
 Install, start, pair, benchmark or uninstall using the [production guide](docs/PRODUCTION.md). The Windows ZIP and Android APK are separate artifacts.
+
+## Phase 8.5 release candidate
+
+Use the native notification-area tray for lifecycle, pairing, diagnostics and monitoring mode. See [resource management](docs/RESOURCE_MANAGEMENT.md), [performance](docs/BENCHMARK.md), and [Windows installer](docs/WINDOWS_INSTALLER.md). The release candidate is pending independent Phase 9 validation.

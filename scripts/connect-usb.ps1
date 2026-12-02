@@ -1,5 +1,5 @@
 #Requires -Version 7.4
-param([int]$DevicePort=8080,[int]$HostPort=8080,[string]$AdbPath,[string]$Serial,[string]$DataRoot)
+param([int]$DevicePort=10000,[int]$HostPort=10000,[string]$AdbPath,[string]$Serial,[string]$DataRoot)
 . "$PSScriptRoot/adb-common.ps1"
 if ($DataRoot -or (Test-Path -LiteralPath (Join-Path $PSScriptRoot '../backend/devdeck.jar'))) {
     . "$PSScriptRoot/production-common.ps1"

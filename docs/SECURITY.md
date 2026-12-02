@@ -42,3 +42,7 @@ Macro steps accept only typed parameters and approved IDs for executable, URL an
 
 Production pairing invitations require a local operator credential. Device mutations and reads have separate authenticated rate limits. Production USB and Wi-Fi validate pinned TLS identity. [Windows installation and security](PRODUCTION.md).
 
+
+## Phase 8.5
+
+Monitor configuration is available only on the local operator API. The Agent sampling lease uses the existing loopback bearer. The installer is scoped to the interactive user. See [RESOURCE_MANAGEMENT.md](RESOURCE_MANAGEMENT.md) and [DIAGNOSTICS.md](DIAGNOSTICS.md).

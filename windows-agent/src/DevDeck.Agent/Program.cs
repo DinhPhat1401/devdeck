@@ -18,6 +18,8 @@ builder.Services.AddSingleton<IExternalDisplayProvider, WindowsDdcDisplays>();
 builder.Services.AddSingleton<IDisplayProvider, WindowsDisplays>();
 builder.Services.AddSingleton<IHardwareTelemetryProvider, LibreHardwareMonitorProvider>();
 builder.Services.AddSingleton<HardwareTelemetryStore>();
+builder.Services.AddSingleton<HardwareDemand>();
+builder.Services.AddSingleton<AgentRuntime>();
 builder.Services.AddHostedService<HardwareTelemetryCollector>();
 builder.Services.AddSingleton<AdbTunnelManager>();
 builder.Services.AddHostedService<AdbTunnelManager>(provider => provider.GetRequiredService<AdbTunnelManager>());
@@ -46,11 +48,19 @@ app.Use(async (context, next) =>
     await next();
 });
 app.MapGet("/internal/health", () => Results.Ok(new { status = "UP" }));
+app.MapGet("/internal/diagnostics", (AgentRuntime runtime) => runtime.Snapshot());
 app.MapGet("/internal/adb/status", (AdbTunnelManager adb) => Results.Ok(adb.Status()));
 app.MapPost("/internal/shutdown", (IHostApplicationLifetime lifetime) =>
 {
     _ = Task.Run(async () => { await Task.Delay(400); lifetime.StopApplication(); });
     return Results.Accepted();
+});
+app.MapPut("/internal/hardware/sampling", (HardwareDemand.Request request, HardwareDemand demand) =>
+{
+    if (!Enum.TryParse<HardwareDemand.ResourceMode>(request.Mode, false, out var mode) ||
+        !Enum.IsDefined(mode) || mode.ToString() != request.Mode) return Results.BadRequest();
+    demand.Renew(mode);
+    return Results.Ok(new { mode = mode.ToString(), power = HardwareDemand.Power(), gpuPolicy = demand.Policy.ToString() });
 });
 Controls.Map(app, minimum);
 app.Run();

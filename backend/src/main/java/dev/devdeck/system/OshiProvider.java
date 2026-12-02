@@ -19,7 +19,16 @@ class OshiProvider {
     private Map<String, Counters> previousNetwork = Map.of();
     private record Counters(long time, long received, long sent) {}
 
-    Snapshot sample() {
+    private final Cached<Memory> memoryCache = new Cached<>();
+    private final Cached<List<Disk>> diskCache = new Cached<>();
+    private final Cached<List<Battery>> batteryCache = new Cached<>();
+
+    void resetIntervals() {
+        previousTicks = null;
+        previousNetwork = Map.of();
+    }
+
+    Snapshot sample(int memoryMs, int batteryMs, int diskMs) {
         var hardware = system.getHardware();
         var os = system.getOperatingSystem();
         long now = System.nanoTime();
@@ -36,12 +45,12 @@ class OshiProvider {
             previousTicks = ticks;
             return percent;
         });
-        var memory = read(() -> {
+        var memory = memoryCache.get(now, memoryMs, () -> {
             var ram = hardware.getMemory();
             long total = ram.getTotal(), available = ram.getAvailable();
             return total > 0 && available >= 0 && available <= total ? new Memory(total, available) : null;
         });
-        var disks = read(() -> {
+        var disks = diskCache.get(now, diskMs, () -> {
             var volumes = new ArrayList<Disk>();
             for (var volume : os.getFileSystem().getFileStores(true)) {
                 long total = volume.getTotalSpace(), free = volume.getFreeSpace();
@@ -50,7 +59,7 @@ class OshiProvider {
             }
             return nonempty(volumes);
         });
-        var batteries = read(() -> {
+        var batteries = batteryCache.get(now, batteryMs, () -> {
             if (com.sun.jna.Platform.isWindows()) return windowsBattery();
             var sources = new ArrayList<Battery>();
             for (var source : hardware.getPowerSources()) {
@@ -127,6 +136,18 @@ class OshiProvider {
     private static String known(String s) { return s == null || s.isBlank() || s.equalsIgnoreCase("unknown") ? null : s; }
     private static Integer positive(int n) { return n > 0 ? n : null; }
     private static <T> List<T> nonempty(List<T> values) { return values.isEmpty() ? null : List.copyOf(values); }
+
+    private static final class Cached<T> {
+        private Metric<T> metric;
+        private long at;
+        Metric<T> get(long now, int intervalMs, Supplier<T> query) {
+            if (metric == null || now - at >= intervalMs * 1_000_000L) {
+                metric = read(query);
+                at = now;
+            }
+            return metric;
+        }
+    }
 
     private static <T> Metric<T> read(Supplier<T> query) {
         try {

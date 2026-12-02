@@ -64,3 +64,7 @@ The Macro Engine persists acceptance and results before dispatching work. The ex
 
 The Windows bundle serves built Vite assets from Spring on loopback and uses an interactive supervisor for Agent and backend lifecycle. [Windows installation and security](PRODUCTION.md).
 
+
+## Phase 8.5
+
+A native tray invokes the existing lifecycle scripts. Spring owns monitoring policy and leases the existing Agent collector. See [RESOURCE_MANAGEMENT.md](RESOURCE_MANAGEMENT.md) and [DIAGNOSTICS.md](DIAGNOSTICS.md).

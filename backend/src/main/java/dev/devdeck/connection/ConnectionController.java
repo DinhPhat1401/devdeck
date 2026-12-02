@@ -18,6 +18,7 @@ class ConnectionController {
                   String transport, boolean authenticated, boolean usbTunnelAvailable, Instant timestamp,
                   String backendStatus, String windowsAgentStatus, String certificateSha256) {}
     private final ServerIdentityStore identity;
+    private final dev.devdeck.system.ResourceModeManager modes;
     private final dev.devdeck.control.WindowsAgentClient agent;
     @Value("${devdeck.network.enabled:false}") private boolean networkEnabled;
     @Value("${devdeck.network.certificate-sha256:}") private String certificateSha256;
@@ -33,6 +34,7 @@ class ConnectionController {
             if (adb != null) { agentState = adb.state(); usbTunnelAvailable = adb.available(); }
         } catch (org.springframework.web.server.ResponseStatusException ignored) { }
         String transport = loopback ? (!"legacy".equals(authentication.getName()) && usbTunnelAvailable ? "USB" : "LOOPBACK") : "WIFI";
+        modes.heartbeat(authentication.getName(), transport);
         return ApiResponse.ok("Authenticated connection status", new Status(identity.id(), localName(), "1.8.0",
                 "CONNECTED", transport, true, usbTunnelAvailable, Instant.now(), "UP", agentState, certificateSha256));
     }

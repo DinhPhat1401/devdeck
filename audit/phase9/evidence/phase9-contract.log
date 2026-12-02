@@ -1,0 +1,53 @@
+
+ RUN  v5.1.2 P:/DevDeck/.tools/phase9-audit/frontend
+
+ ❯ src/phase9-audit.test.ts (2 tests | 2 failed) 41ms
+   × real Spring Snapshot SSE payload must reach consumers as Metrics 35ms
+   × wrong wire shape loses chart sample even when nested readings are valid 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/phase9-audit.test.ts > real Spring Snapshot SSE payload must reach consumers as Metrics
+AssertionError: expected undefined to be '2026-12-03T00:00:00Z' // Object.is equality
+
+- Expected:
+"2026-12-03T00:00:00Z"
+
++ Received:
+undefined
+
+ ❯ src/phase9-audit.test.ts:26:31
+     24|     controller.abort()
+     25|   }, () => undefined)
+     26|   expect(received?.sampledAt).toBe(metrics.sampledAt)
+       |                               ^
+     27| })
+     28| test('wrong wire shape loses chart sample even when nested readings ar…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/phase9-audit.test.ts > wrong wire shape loses chart sample even when nested readings are valid
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/phase9-audit.test.ts:30:55
+     28| test('wrong wire shape loses chart sample even when nested readings ar…
+     29|   const snapshot = { info: null, metrics: { sampledAt: '2026-12-03T00:…
+     30|   expect(history([], snapshot as unknown as Metrics)).toHaveLength(1)
+       |                                                       ^
+     31| })
+     32|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  00:06:28
+   Duration  500ms (transform 51%, tests 24%, import 18%, worker 6%)
+

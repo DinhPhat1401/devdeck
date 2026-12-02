@@ -253,6 +253,8 @@ class DevDeckConnectionPlugin : Plugin() {
         if (route !in setOf("usb", "wifi")) return call.reject("Unsupported transport route")
         stopStream()
         streamRoute = route
+        streamDemand = if (call.getString("demand") == "eco") "eco" else "active"
+        streamSubscription = call.getInt("subscription") ?: 0
         clientGeneration = call.getInt("generation")?.toLong() ?: 0L
         retryMs = 1_000L
         openStream(++telemetryGeneration)
@@ -261,16 +263,18 @@ class DevDeckConnectionPlugin : Plugin() {
 
     @PluginMethod
     fun stopTelemetry(call: PluginCall) {
-        stopStream()
+        if (call.getInt("subscription") == null || call.getInt("subscription") == streamSubscription) stopStream()
         call.resolve()
     }
 
+    private var streamDemand = "active"
+    private var streamSubscription = 0
     private fun openStream(generation: Long) {
         val config = readConfig() ?: return
         try {
             val baseUrl = config.getString(if (streamRoute == "usb") "usbBaseUrl" else "wifiBaseUrl")
             val network = if (streamRoute == "wifi") wifiNetwork() ?: throw IllegalStateException("Wi-Fi unavailable") else null
-            val builder = Request.Builder().url("${baseUrl.trimEnd('/')}/api/v1/system/events")
+            val builder = Request.Builder().url("${baseUrl.trimEnd('/')}/api/v1/system/events?demand=$streamDemand")
                 .header("Authorization", "Bearer ${config.getString("token")}")
             if (lastEventId.isNotBlank()) builder.header("Last-Event-ID", lastEventId)
             val request = builder.build()
@@ -286,6 +290,11 @@ class DevDeckConnectionPlugin : Plugin() {
                         try { notifyListeners("telemetry", JSObject().put("eventId", lastEventId).put("snapshot", JSONObject(data)).put("generation", clientGeneration)) }
                         catch (_: Exception) { notifyListeners("streamError", JSObject().put("message", "Invalid telemetry event")) }
                     } else if (type == "stale") notifyListeners("telemetryStale", JSObject().put("generation", clientGeneration))
+                }
+                override fun onClosed(eventSource: EventSource) {
+                    if (generation == telemetryGeneration) main.postDelayed({
+                        if (generation == telemetryGeneration) openStream(generation)
+                    }, 500)
                 }
                 override fun onFailure(eventSource: EventSource, t: Throwable?, response: Response?) {
                     if (generation != telemetryGeneration) return
@@ -329,7 +338,11 @@ class DevDeckConnectionPlugin : Plugin() {
         notifyListeners("networkStatus", JSObject().put("wifiAvailable", wifiNetwork() != null))
     }
 
+    private val clients = LinkedHashMap<String, OkHttpClient>()
+    @Synchronized
     private fun clientFor(baseUrl: String, fingerprint: String, network: Network?, streaming: Boolean = false): OkHttpClient {
+        val key = "$baseUrl|$fingerprint|$network|$streaming"
+        clients[key]?.let { return it }
         val builder = OkHttpClient.Builder().connectTimeout(2, TimeUnit.SECONDS)
             .readTimeout(if (streaming) 0 else 7, TimeUnit.SECONDS).writeTimeout(5, TimeUnit.SECONDS)
             .callTimeout(if (streaming) 0 else 8, TimeUnit.SECONDS).followRedirects(false).followSslRedirects(false)
@@ -349,7 +362,13 @@ class DevDeckConnectionPlugin : Plugin() {
         } else if (!(BuildConfig.DEBUG && uri.scheme == "http" && (uri.host == "127.0.0.1" || uri.host == "localhost"))) {
             throw IllegalArgumentException("Cleartext is limited to loopback development builds")
         }
-        return builder.build()
+        return builder.build().also {
+            if (clients.size >= 6) {
+                val retired = clients.keys.first()
+                clients.remove(retired)?.connectionPool?.evictAll()
+            }
+            clients[key] = it
+        }
     }
 
     private fun validateBaseUrl(value: String, allowDevLoopback: Boolean) {

@@ -6,14 +6,14 @@ Push-Location $Frontend
 try {
     Invoke-Checked 'npx.cmd' @('--no-install','cap','sync','android')
     Push-Location android
-    try { Invoke-Checked '.\gradlew.bat' @('assembleDebug','assembleRelease','--no-daemon','--console=plain') }
+    try { Invoke-Checked '.\gradlew.bat' @('testDebugUnitTest','assembleDebug','assembleRelease','--no-daemon','--console=plain') }
     finally { Pop-Location }
 } finally { Pop-Location }
 $out = Join-Path $Root 'dist/android'
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 $apk = Join-Path $Frontend 'android/app/build/outputs/apk'
-Copy-Item -LiteralPath (Join-Path $apk 'debug/app-debug.apk') -Destination (Join-Path $out 'DEVDECK-1.8.0-debug.apk')
-$unsigned = Join-Path $out 'DEVDECK-1.8.0-release-unsigned.apk'
+Copy-Item -LiteralPath (Join-Path $apk 'debug/app-debug.apk') -Destination (Join-Path $out 'DEVDECK-1.8.5-rc-debug.apk')
+$unsigned = Join-Path $out 'DEVDECK-1.8.5-rc-release-unsigned.apk'
 Copy-Item -LiteralPath (Join-Path $apk 'release/app-release-unsigned.apk') -Destination $unsigned
 if ($SigningKeystore) {
     $sdk = $env:ANDROID_HOME
@@ -22,7 +22,7 @@ if ($SigningKeystore) {
     $tools = Get-ChildItem -LiteralPath (Join-Path $sdk 'build-tools') -Directory | Where-Object Name -match '^\d+\.\d+\.\d+$' |
         Sort-Object { [Version]$_.Name } -Descending | Select-Object -First 1
     $signer = Join-Path $tools.FullName 'apksigner.bat'
-    $signed = Join-Path $out 'DEVDECK-1.8.0-release.apk'
+    $signed = Join-Path $out 'DEVDECK-1.8.5-rc-release.apk'
     $arguments = @('sign','--ks',(Resolve-Path -LiteralPath $SigningKeystore).Path,'--out',$signed)
     if ($KeyAlias) { $arguments += @('--ks-key-alias',$KeyAlias) }
     Invoke-Checked $signer ($arguments + $unsigned)

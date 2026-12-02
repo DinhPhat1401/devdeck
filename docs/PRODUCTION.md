@@ -12,7 +12,7 @@ From the extracted directory, run:
 .\scripts\status.ps1
 ```
 
-The Windows release includes the backend JAR, built static assets, portable .NET binaries, configuration templates, lifecycle/USB scripts and documentation. The optional browser dashboard is served by Spring from http://127.0.0.1:8080. Run status.ps1 -ShowBrowserToken and paste the value into the local dashboard Settings. The browser only keeps its bearer in memory. Restart and stop use restart.ps1 and stop.ps1. The supervisor verifies owned process PID, process start time, image and Windows session. Stop requests graceful shutdown first, then only the supervisor can terminate a verified child that fails to exit.
+The Windows release includes the backend JAR, built static assets, portable .NET binaries, configuration templates, lifecycle/USB scripts and documentation. The optional browser dashboard is served by Spring from http://127.0.0.1:10000. Run status.ps1 -ShowBrowserToken and paste the value into the local dashboard Settings. The browser only keeps its bearer in memory. Restart and stop use restart.ps1 and stop.ps1. The supervisor verifies owned process PID, process start time, image and Windows session. Stop requests graceful shutdown first, then only the supervisor can terminate a verified child that fails to exit.
 
 The default data root is %LOCALAPPDATA%/DEVDECK/production. It contains configuration, private keystore, DPAPI files, device registry, USB selection and logs. Keep it inside the operator's Windows profile. Do not sync or share that folder. The PIN fingerprint is public, but it must be transferred through an independently trusted local channel. The certificate and encrypted secrets are generated on the Windows host, outside the ZIP. For a separate installation or smoke run, use -DataRoot with a different directory and non-conflicting ports.
 
@@ -36,7 +36,7 @@ Keep the firewall enabled. For a trusted Private profile, an administrator may e
 New-NetFirewallRule -DisplayName 'DEVDECK private Wi-Fi HTTPS' -Direction Inbound -Action Allow -Profile Private -Protocol TCP -LocalPort 8443 -LocalAddress 192.168.1.20 -InterfaceAlias 'Wi-Fi' -RemoteAddress LocalSubnet
 ```
 
-Do not create inbound rules for 5037, 8080, 8444 or 8765 or configure router port forwarding. Renew a certificate before it expires. Confirm the new fingerprint on Windows, revoke obsolete device credentials if necessary, then pair phones using the new trusted fingerprint. An unexpected certificate change fails closed. [Microsoft firewall command reference](https://learn.microsoft.com/powershell/module/netsecurity/new-netfirewallrule)
+Do not create inbound rules for 5037, 10000, 8444 or 8765 or configure router port forwarding. Renew a certificate before it expires. Confirm the new fingerprint on Windows, revoke obsolete device credentials if necessary, then pair phones using the new trusted fingerprint. An unexpected certificate change fails closed. [Microsoft firewall command reference](https://learn.microsoft.com/powershell/module/netsecurity/new-netfirewallrule)
 
 ## Sign the APK
 

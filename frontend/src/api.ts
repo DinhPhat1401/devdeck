@@ -107,15 +107,18 @@ export async function request<T>(path: string, token: string, signal?: AbortSign
   }
 }
 
+let nextSubscription = 0
 export async function streamTelemetry(
   token: string,
   signal: AbortSignal,
   onTelemetry: (snapshot: Metrics, eventId: string) => void,
   onStale: () => void,
   clientGeneration = useConnection.getState().generation,
+  demand: "active" | "eco" = "active",
 ): Promise<void> {
   if (Capacitor.isNativePlatform()) {
     const route = currentNativeRoute()
+    const subscription = ++nextSubscription
     if (!route) throw new Error('No authenticated DEVDECK connection is ready.')
     const telemetry = await nativeConnection.addListener('telemetry', event => {
       if (event.snapshot && acceptsTelemetryEvent(signal.aborted, event.generation ?? -1, clientGeneration))
@@ -129,12 +132,13 @@ export async function streamTelemetry(
     })
     const stop = () => {
       void telemetry.remove(); void stale.remove(); void authentication.remove()
-      void nativeConnection.stopTelemetry()
+      void nativeConnection.stopTelemetry({ subscription })
     }
     signal.addEventListener('abort', stop, { once: true })
-    try { await nativeConnection.startTelemetry({ route, generation: clientGeneration }) }
+    if (signal.aborted) { stop(); return }
+    try { await nativeConnection.startTelemetry({ route, generation: clientGeneration, demand, subscription }) }
     catch (error) { stop(); throw error }
-    await new Promise<void>(resolve => signal.addEventListener('abort', () => resolve(), { once: true }))
+    if (!signal.aborted) await new Promise<void>(resolve => signal.addEventListener('abort', () => resolve(), { once: true }))
     signal.removeEventListener('abort', stop)
     stop()
     return
@@ -150,7 +154,7 @@ export async function streamTelemetry(
   })
   while (!signal.aborted) {
     try {
-      const response = await fetch('/api/v1/system/events', {
+      const response = await fetch('/api/v1/system/events' + (demand === 'eco' ? '?demand=eco' : ''), {
         headers: { Authorization: 'Bearer ' + token, ...(lastEventId && { 'Last-Event-ID': lastEventId }) },
         signal, cache: 'no-store', redirect: 'error', credentials: 'omit',
       })

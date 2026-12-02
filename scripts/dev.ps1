@@ -7,7 +7,7 @@ $vite = Join-Path $Frontend 'node_modules/vite/bin/vite.js'
 foreach ($path in $jar, $dll, $vite) {
     if (!(Test-Path $path)) { throw 'Run scripts/setup.ps1 and scripts/build.ps1 first.' }
 }
-foreach ($port in 5173, 8080, 8765) {
+foreach ($port in 5173, 10000, 8765) {
     if ([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners().Port -contains $port) {
         throw "Port $port is already in use."
     }
@@ -37,10 +37,10 @@ try {
     if (!$ready) { throw 'Health checks timed out.' }
     Write-Host 'Ready at http://127.0.0.1:5173 (backend proxy and authenticated agent health passed)'
     if ($SmokeTest) {
-        $backend = Invoke-RestMethod 'http://127.0.0.1:8080/api/v1/health'
+        $backend = Invoke-RestMethod 'http://127.0.0.1:10000/api/v1/health'
         if ($backend.data.status -ne 'UP') { throw 'Direct backend health check failed.' }
         $listeners = [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners()
-        foreach ($port in 5173, 8080, 8765) {
+        foreach ($port in 5173, 10000, 8765) {
             $bound = @($listeners | Where-Object Port -eq $port)
             if ($bound.Count -ne 1 -or !$bound[0].Address.Equals([Net.IPAddress]::Loopback)) {
                 throw "Port $port must listen only on 127.0.0.1."

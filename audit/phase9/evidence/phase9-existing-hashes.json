@@ -1,0 +1,18 @@
+[
+  {
+    "Path": "P:\\DevDeck\\dist\\android\\DEVDECK-1.8.5-rc-debug.apk",
+    "Hash": "3E9E516A0F4CC0D926A5760605FF00ABE596B0A81C56800866AA5209E1D6FA63"
+  },
+  {
+    "Path": "P:\\DevDeck\\dist\\android\\DEVDECK-1.8.5-rc-release-unsigned.apk",
+    "Hash": "9FFDD66936371D36CEA37C7D5CFA8B0ACEDB4EF6E843C61D9DD48BEE53C50AB7"
+  },
+  {
+    "Path": "P:\\DevDeck\\dist\\windows\\DEVDECK-1.8.5-rc-windows.zip",
+    "Hash": "BE87AF914291139CCF5210F442F4F13986D56E6E463E30A94268BFBBBFD2990D"
+  },
+  {
+    "Path": "P:\\DevDeck\\dist\\installer\\DEVDECK-Setup-v1.8.5-rc.exe",
+    "Hash": "22DD191532DE1D86E38A88196DA8DEBF4973605FDB3C71C85FA61209902B20F2"
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "auditDocuments": 8,
+  "missingInternalLinks": [],
+  "physicalScenarios": 94,
+  "uniquePhysicalScenarios": 94,
+  "sourcePreservation": {
+    "compared": 163,
+    "differences": 0
+  },
+  "findings": {
+    "critical": 0,
+    "high": 2,
+    "medium": 7,
+    "low": 2
+  },
+  "baselineTests": {
+    "backend": 35,
+    "agent": 15,
+    "frontend": 21,
+    "e2e": 18,
+    "androidTemplate": 1
+  },
+  "auditReproductions": {
+    "failed": 5
+  }
+}

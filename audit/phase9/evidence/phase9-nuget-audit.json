@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "parameters": "--vulnerable --include-transitive",
+  "sources": [
+    "https://api.nuget.org/v3/index.json"
+  ],
+  "projects": [
+    {
+      "path": "P:/DevDeck/.tools/phase9-audit/windows-agent/src/DevDeck.Agent/DevDeck.Agent.csproj"
+    },
+    {
+      "path": "P:/DevDeck/.tools/phase9-audit/windows-agent/tests/DevDeck.Agent.Tests/DevDeck.Agent.Tests.csproj"
+    }
+  ]
+}

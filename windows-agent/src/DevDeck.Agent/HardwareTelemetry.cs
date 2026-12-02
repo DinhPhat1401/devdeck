@@ -24,6 +24,8 @@ public sealed record HardwareSensorsSnapshot(
 public interface IHardwareTelemetryProvider
 {
     HardwareSensorsSnapshot Sample();
+    void Configure(bool gpuEnabled) { }
+    void Suspend() { }
 }
 
 public sealed class HardwareTelemetryStore
@@ -38,17 +40,42 @@ public sealed class HardwareTelemetryStore
 public sealed class HardwareTelemetryCollector(
     IHardwareTelemetryProvider provider,
     HardwareTelemetryStore store,
+    HardwareDemand demand,
     ILogger<HardwareTelemetryCollector> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(500));
+        var previous = HardwareDemand.ResourceMode.STANDBY;
+        long sampled = 0;
         do
         {
-            try { store.Publish(provider.Sample()); }
+            try
+            {
+                var mode = demand.Mode;
+                if (mode is HardwareDemand.ResourceMode.STANDBY or HardwareDemand.ResourceMode.PAUSED)
+                {
+                    if (previous != mode)
+                    {
+                        provider.Suspend();
+                        store.Publish(HardwareSnapshotUnavailable.Create(DateTimeOffset.UtcNow, "Hardware monitoring suspended."));
+                    }
+                }
+                else
+                {
+                    long now = Environment.TickCount64;
+                    if (mode != previous || now - sampled >= (mode == HardwareDemand.ResourceMode.ECO ? 4900 : 1900))
+                    {
+                        provider.Configure(demand.GpuEnabled(mode));
+                        store.Publish(provider.Sample());
+                        sampled = now;
+                    }
+                }
+                previous = mode;
+            }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, "Hardware sensor sampling failed; keeping sensors unavailable.");
+                logger.LogWarning("Hardware sensor sampling failed: {ExceptionType}", ex.GetType().Name);
                 store.Publish(HardwareSnapshotUnavailable.Create(DateTimeOffset.UtcNow, "Sensor sampling failed."));
             }
         } while (await timer.WaitForNextTickAsync(stoppingToken));
@@ -69,7 +96,7 @@ internal static class HardwareSnapshotUnavailable
 public sealed class LibreHardwareMonitorProvider : IHardwareTelemetryProvider, IDisposable
 {
     private readonly object _gate = new();
-    private readonly bool _pollGpus;
+    private bool _pollGpus;
     private readonly bool _pollMotherboard;
     private readonly Computer _computer;
     private bool _opened;
@@ -77,7 +104,7 @@ public sealed class LibreHardwareMonitorProvider : IHardwareTelemetryProvider, I
 
     public LibreHardwareMonitorProvider()
     {
-        _pollGpus = ReadFlag("DEVDECK_POLL_GPU_SENSORS", false);
+        _pollGpus = false;
         // Mainboard/EC sensors may require privileged low-level access. Keep these off unless
         // the operator explicitly opts in; the Agent itself is never elevated by this setting.
         _pollMotherboard = ReadFlag("DEVDECK_POLL_MOTHERBOARD_SENSORS", false);
@@ -164,7 +191,7 @@ public sealed class LibreHardwareMonitorProvider : IHardwareTelemetryProvider, I
     private SensorAvailability Describe(string feature, IReadOnlyCollection<SensorReading> sensors, DateTimeOffset sampledAt)
     {
         if (feature.StartsWith("gpu", StringComparison.Ordinal) && !_pollGpus)
-            return new("unavailable", "GPU sampling is disabled by default to avoid waking a sleeping discrete GPU. Set DEVDECK_POLL_GPU_SENSORS=true to opt in.", sampledAt);
+            return new("disabled", "GPU sampling is disabled by policy; GPU sleep state is unknown.", sampledAt);
         if ((feature == "cpuFanRpm" || feature == "cpuTemperature") && !_pollMotherboard &&
             !sensors.Any(sensor => sensor.Category == feature))
             return new("unavailable", "No compatible CPU sensor was reported. Mainboard/EC sensor polling is opt-in because it may require additional privileges.", sampledAt);
@@ -184,6 +211,28 @@ public sealed class LibreHardwareMonitorProvider : IHardwareTelemetryProvider, I
 
     private static bool IsAccessDenied(Exception ex) => ex is UnauthorizedAccessException ||
         ex.HResult is unchecked((int)0x80070005) or 5;
+
+    public void Configure(bool gpuEnabled)
+    {
+        lock (_gate)
+        {
+            if (_pollGpus == gpuEnabled) return;
+            _computer.IsGpuEnabled = gpuEnabled;
+            _pollGpus = gpuEnabled;
+        }
+    }
+
+    public void Suspend()
+    {
+        lock (_gate)
+        {
+            if (_opened) _computer.Close();
+            _opened = false;
+            _computer.IsGpuEnabled = false;
+            _pollGpus = false;
+            _initializationFailure = null;
+        }
+    }
 
     public void Dispose()
     {

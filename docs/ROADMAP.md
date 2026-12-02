@@ -12,6 +12,7 @@
 | Phase 6 — transport-aware macro engine, workspace profiles and managed development processes | Implemented; physical transport and hardware validation pending |
 | Phase 7 — Custom dashboard, device display preferences and connection diagnostics | Implemented; physical Android validation pending |
 | Phase 8 — Windows release, Android release, lifecycle, trusted pairing and diagnostics | Implemented; see production verification |
-| Subsequent work | Not started |
+| Phase 8.5 — Desktop tray, adaptive telemetry, diagnostics and Windows RC installer | Release candidate under verification |
+| Phase 9 — Independent final audit | Not started |
 
 Future work requires its own acceptance criteria. Phase 5.5 did not implement later phases.
