@@ -176,3 +176,18 @@ Preconditions: Explicit authorization in isolated environment; never install/uni
 ## Failure/security coverage boundaries
 
 Existing request tests cover missing/invalid bearer, selected invalid payloads/IDs, token revocation for new requests, invitation replay/expiry, route/server identity predicates, app idempotency, layout conflicts, unsupported mock providers and macro restart logic. They do not cover every public endpoint independently. Real certificate validation, revoked open streams, ambiguous Agent responses, phone lifecycle, corrupt production files, PID reuse, native handle leaks and signed upgrades require the targeted tests and matrix above. Source review is not a PASS for an unexecuted scenario.
+
+## Phase 9.1 regression update — 2026-12-03
+
+The94 original Phase9 rows above remain historical; do not convert all related hardware cases to PASS from a software test. Current automated results:45 backend,20 Agent,5 tray,32 Vitest and18 Playwright tests PASS; Android app debug/release each passes8 host unit tests (7 substantive native policy tests plus retained arithmetic scaffold). TypeScript/lint, publishes, APKs, Windows ZIP and installer compilation pass. The backend was rebuilt/retested after the final terminal-SSE-dispatch correction; real HTTP/TLS/revoke smoke has9 checks true.
+
+| Current verification ID | Preconditions and action | Actual / status | Scope and remaining work | Evidence / source |
+| --- | --- | --- | --- | --- |
+| P91-AND-01 | Operator explicitly selected Xiaomi2109119DG, Android14/API34; install final debug/test APK with adb -s, -r/-t | PASS; no uninstall/data wipe/pair reset; first restricted install required operator unlock/approval | Debug installation only; signed release upgrade and old Android still pending | phone-final.txt; Android app/build.gradle |
+| P91-AND-02 | Cold-start final APK; inspect landscape Home while server unavailable | PASS; process alive, COLD1629ms, bundled Home renders Offline with unavailable readings | Limited Home/offline smoke; all-page/portrait/touch/rotation/background not certified | phone-final.txt; local-only .tools/phase91-phone.png |
+| P91-AND-03 | Instrumentation on final APK using unique test preferences/Keystore aliases | PASS3 tests: correct application ID; encrypted round-trip/fresh nonce/alias cleanup; tamper rejection | Does not exercise real paired USB/Wi-Fi or window lifecycle | CredentialStorageTest; ExampleInstrumentedTest; phone-final.txt |
+| P91-WIN-01 | Start/stop isolated Release profiles with separate loopback ports | PASS; backend health and authenticated Agent UP, owned stacks stopped | No tray UI/logon task/VM upgrade was executed | runtime-smoke.json and bounded benchmark harness |
+| P91-SEC-01 | Isolated local provisioned certificate, test pairing and open SSE; revoke only test credential | PASS; flat metrics; clean stream completion; subsequent401; TLS trust/rejection; loopback listeners | Host HTTP/USB TLS endpoint tested; no actual phone tunnel or LAN route asserted | runtime-smoke.json; DeviceSecurity/SystemController/TelemetryEvents |
+| P91-PERF-01 | Two Release profiles, three forced modes, one5second window/mode | PASS for sample collection only | Not soak, latency percentile, private-working-set budget or GPU sleep acceptance | benchmark-summary.json; PERFORMANCE_AUDIT |
+
+All evidence filenames above are under audit/phase91/evidence unless explicitly local-only. Authenticated USB/Wi-Fi, failover, hardware writes/reference readings, sleep/resume, real logon, installer lifecycle and long soak still require the applicable original matrix steps.

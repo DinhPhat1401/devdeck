@@ -92,7 +92,14 @@ class DeviceSecurity {
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> cors.configurationSource(source))
                 .addFilterBefore(filter, AnonymousAuthenticationFilter.class)
-                .authorizeHttpRequests(auth -> auth.anyRequest().authenticated()).build();
+                .authorizeHttpRequests(auth -> auth
+                        // Only the container's completion dispatch for a previously authenticated SSE request.
+                        .requestMatchers(request -> request.getDispatcherType() == DispatcherType.ASYNC
+                                && "GET".equals(request.getMethod())
+                                && "/api/v1/system/events".equals(request.getRequestURI())
+                                && Boolean.TRUE.equals(request.getAttribute(
+                                    dev.devdeck.system.TelemetryEvents.AUTHENTICATED_STREAM_ATTRIBUTE))).permitAll()
+                        .anyRequest().authenticated()).build();
     }
 }
 

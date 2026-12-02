@@ -6,6 +6,7 @@ import { connectionManager, nativeConnection, useConnection, type Preference } f
 import { useSession } from '../session'
 import { DiagnosticsBenchmark } from './DiagnosticsBenchmark'
 import { useHealth } from '../queries'
+import { connectionDefaults } from './connectionDefaults'
 
 const modes: { id: Preference; label: string }[] = [
   { id: 'AUTO_USB_FIRST', label: 'Auto (USB first)' },
@@ -18,8 +19,9 @@ export function ConnectionSettings() {
   const health = useHealth()
   const status = useConnection()
   const replace = useSession(state => state.replace)
-  const [pairingBaseUrl, setPairingBaseUrl] = useState('http://127.0.0.1:10000')
-  const [usbBaseUrl, setUsbBaseUrl] = useState('http://127.0.0.1:10000')
+  const defaults = connectionDefaults(import.meta.env.DEV)
+  const [pairingBaseUrl, setPairingBaseUrl] = useState(defaults.pairingBaseUrl)
+  const [usbBaseUrl, setUsbBaseUrl] = useState(defaults.usbBaseUrl)
   const [wifiBaseUrl, setWifiBaseUrl] = useState('')
   const [pairingCode, setPairingCode] = useState('')
   const [fingerprint, setFingerprint] = useState('')

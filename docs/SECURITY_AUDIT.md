@@ -1,5 +1,7 @@
 # Phase 9 security audit
 
+> This is the historical Phase9 assessment. Current scoped fixes and regression evidence are in [REMEDIATION_REPORT.md](REMEDIATION_REPORT.md) and the Phase9.1 update below.
+
 Date: 2026-12-03. Baseline and method: [AUDIT_INVENTORY](AUDIT_INVENTORY.md). Findings: [AUDIT_REPORT](AUDIT_REPORT.md). This is a bounded source/configuration/test review, not an exhaustive penetration test. No production security settings, credentials, device pairings, firewall rules or startup tasks were changed.
 
 ## Threat model and boundaries
@@ -51,3 +53,11 @@ Limited source scan: **203** tracked/nonignored code/config files up to2MB, excl
 ## Required security closure
 
 Resolve AUD-008, close or explicitly approve the bounded revoked-stream window, test command ambiguity/generation safety, complete Java/Android scans and transitive notice review. Validate certificate mismatch/hostname/expiry/renewal, revoked credentials and unauthorized origins against an isolated signed release on the actual USB and Wi-Fi paths. No secret values or physical serials should enter test reports. See the [remediation plan](REMEDIATION_PLAN.md).
+
+## Phase 9.1 remediation evidence — 2026-12-03
+
+AUD-008 is resolved with a scoped tar8.0.5 override for pinned Capacitor CLI8.6.3. npm audit exits0 with zero reported vulnerabilities; separate solution/tray NuGet scans exit0 with none reported. Actual template extraction, cap sync and APK builds verify the major-version override's used API. Java/Android advisory completeness and license clearance remain open; unchanged dependencies do not convert an earlier blocked scan into PASS.
+
+AUD-005 now closes principal-owned streams on durable revoke, serializes registration against revoke and fences queued delivery. The only completion authorization exception is a server-marked ASYNC dispatch of the previously authenticated GET/system/events; new requests and unmarked dispatches remain denied. MockMvc async/negative/race tests and a real isolated release HTTP test pass. Real TLS accepts the explicitly provisioned local certificate, rejects the untrusted chain, and keeps hostname validation; no TLS bypass, trust-store installation, LAN or firewall exposure was used. Three listeners were loopback-only.
+
+Native release cleartext restrictions are retained. Fingerprint/URL/certificate/epoch JVM tests pass in debug and release; Android14 physical Keystore tests pass using unique test-only aliases/preferences. Production retryOnConnectionFailure is disabled for native HTTP to avoid implicit side-effect replay. No real phone credential was printed, revoked or reset. Broader pairing/routing/lifecycle and old-OS tests remain pending. See [Phase9.1 report](REMEDIATION_REPORT.md).

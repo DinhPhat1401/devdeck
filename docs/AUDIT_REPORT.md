@@ -1,5 +1,7 @@
 # Phase 9 independent audit
 
+> Historical Phase9 findings are preserved below. Subsequent Phase9.1 remediation is recorded in [REMEDIATION_REPORT.md](REMEDIATION_REPORT.md); original severities and reproductions are not current unresolved-defect counts.
+
 Audit date: 2026-12-03 (Asia/Saigon). Final status: **NOT READY**.
 
 ## Scope and evidence
@@ -111,3 +113,7 @@ No confirmed unauthenticated remote control, arbitrary remote command execution 
 ## Release recommendation
 
 **NOT READY** because confirmed release blockers exist, especially live telemetry contract and uncertain command outcomes. Successful compilation does not override them. Resolve [Phase 9.1 tasks](REMEDIATION_PLAN.md), rerun contracts and full suites, and complete the critical physical/installer matrix before changing the release status. No release was published and no fixes were automatically applied.
+
+## Phase 9.1 subsequent remediation — 2026-12-03
+
+All eleven original findings were reconfirmed. AUD-001/002/003/004/005/007/008/009/010/011 have software regression verification; AUD-006 is fixed and passes mocked task-action/build checks, while actual logon remains NOT_PHYSICALLY_VERIFIED. Original counts remain historical:0 Critical,2 High,7 Medium,2 Low. No finding was classified FALSE_POSITIVE. The real release HTTP smoke additionally exposed and resolved terminal SSE ASYNC authorization failure within AUD-005. Phase9.1 is PASSED WITH LIMITATIONS; no known Critical/High code defect remains open, but production hardware/distribution gates are not approved. See [remediation evidence](REMEDIATION_REPORT.md).

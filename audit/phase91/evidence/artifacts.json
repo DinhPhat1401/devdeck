@@ -1,0 +1,37 @@
+{
+  "installerSigning": "NotSigned",
+  "manifestMismatches": [],
+  "stage": "P:\\DevDeck\\.tools\\phase91-release\\dist\\windows\\DEVDECK-1.8.5-rc-edc669beb19541d1a8a235aacfdd3837",
+  "runtimeJarMatchesPackage": true,
+  "finalJarSha256": "7BA8820EF293D7274CDE8311C1D4E3CFABBF256F9549AEA77489C78333889A3E",
+  "artifacts": [
+    {
+      "bytes": 38173221,
+      "path": "P:\\DevDeck\\.tools\\phase91-release\\dist\\windows\\DEVDECK-1.8.5-rc-windows.zip",
+      "sha256": "BECE37D99141666EEAE6136DCD3E5BC3D54C39B3051E7995AE3AFE8DDBFE32F9"
+    },
+    {
+      "bytes": 36921731,
+      "path": "P:\\DevDeck\\.tools\\phase91-release\\dist\\installer\\DEVDECK-Setup-v1.8.5-rc.exe",
+      "sha256": "E288B84AF690E34456B948562DB136ABD36590A30CB920A0D0E86BC26BEEAD31"
+    },
+    {
+      "bytes": 4921308,
+      "path": "P:\\DevDeck\\.tools\\phase91-release\\dist\\android\\DEVDECK-1.8.5-rc-debug.apk",
+      "sha256": "59D7F7976F401E3D8EE27121A9633D7A01F9E4DEA5A9B330839B99DC5C4A50EB"
+    },
+    {
+      "bytes": 3775184,
+      "path": "P:\\DevDeck\\.tools\\phase91-release\\dist\\android\\DEVDECK-1.8.5-rc-release-unsigned.apk",
+      "sha256": "3ABF5FDBB02302E443FBFB01E97AE5800BBB0EFB36E76493835FC28BDEAC4445"
+    }
+  ],
+  "manifestFiles": 117,
+  "version": "1.8.5-rc",
+  "runtimeVerifiedJarSha256": "7BA8820EF293D7274CDE8311C1D4E3CFABBF256F9549AEA77489C78333889A3E",
+  "sourceBase": "b9487d76cef35c43a0340110791be5c0d8309c12 plus uncommitted Phase 9.1 fixes",
+  "debugApkSignatureVerificationExit": 0,
+  "unsignedReleaseSignatureVerificationExit": 1,
+  "physicalInstalledDebugSha256": "59D7F7976F401E3D8EE27121A9633D7A01F9E4DEA5A9B330839B99DC5C4A50EB",
+  "physicalInstalledDebugMatchesArtifact": true
+}

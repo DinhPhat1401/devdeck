@@ -4,12 +4,19 @@ using System.Text.Json;
 internal static class Program
 {
     [STAThread]
-    private static void Main()
+    private static void Main(string[] args)
     {
+        bool autostart = false;
+        string data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DEVDECK", "production");
+        for (int i = 0; i < args.Length; i++) {
+            if (args[i] == "--autostart") autostart = true;
+            else if (args[i] == "--data-root" && i + 1 < args.Length) data = Path.GetFullPath(args[++i]);
+            else return;
+        }
         using var mutex = new Mutex(true, "Local\\DEVDECK.Tray." + Environment.UserName, out bool owner);
         if (!owner || !Environment.UserInteractive) return;
         ApplicationConfiguration.Initialize();
-        using var tray = new HostTray();
+        using var tray = new HostTray(data, autostart);
         Application.Run(tray);
     }
 }
@@ -17,16 +24,16 @@ internal static class Program
 internal sealed class HostTray : ApplicationContext
 {
     private readonly string _root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, ".."));
-    private readonly string _data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "DEVDECK", "production");
+    private readonly string _data;
     private readonly NotifyIcon _icon;
     private readonly ToolStripMenuItem _state = new("Stopped") { Enabled = false };
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = 5000 };
     private readonly Icon _brand = CreateIcon();
     private bool _busy;
 
-    internal HostTray()
+    internal HostTray(string dataRoot, bool autostart)
     {
+        _data = dataRoot;
         var menu = new ContextMenuStrip();
         menu.Items.Add(_state);
         Add(menu, "Start DEVDECK", () => Run("start", false));
@@ -59,6 +66,14 @@ internal sealed class HostTray : ApplicationContext
         _timer.Tick += (_, _) => Refresh();
         _timer.Start();
         Refresh();
+        if (autostart) {
+            EventHandler? boot = null;
+            boot = async (_, _) => {
+                Application.Idle -= boot;
+                if (RuntimeState.Read(_data) is "Stopped" or "Status unavailable") await Run("start", false);
+            };
+            Application.Idle += boot;
+        }
     }
 
     private static void Add(ToolStripDropDown menu, string label, Func<Task> action) =>
@@ -66,29 +81,7 @@ internal sealed class HostTray : ApplicationContext
 
     private void Refresh()
     {
-        try
-        {
-            using var state = JsonDocument.Parse(File.ReadAllText(Path.Combine(_data, "runtime.json")));
-            var data = state.RootElement;
-            string runtime = data.GetProperty("state").GetString()!;
-            string? transport = data.TryGetProperty("authenticatedTransport", out var route) ? route.GetString() : null;
-            string? mode = data.TryGetProperty("resourceMode", out var resource) ? resource.GetString() : null;
-            _state.Text = runtime switch
-            {
-                "running" when transport == "USB" => "Connected through USB",
-                "running" when transport == "WIFI" => "Connected through Wi-Fi",
-                "running" when mode == "STANDBY" => "Standby",
-                "running" => "Running",
-                "starting" => "Starting",
-                "stopping" => "Stopping",
-                "degraded" => "Degraded",
-                "reconnecting" => "Reconnecting",
-                _ => "Error"
-            };
-        }
-        catch (FileNotFoundException) { _state.Text = "Stopped"; }
-        catch (DirectoryNotFoundException) { _state.Text = "Stopped"; }
-        catch (Exception) { _state.Text = "Status unavailable"; }
+        _state.Text = RuntimeState.Read(_data);
         _icon.Text = "DEVDECK · " + _state.Text;
     }
 

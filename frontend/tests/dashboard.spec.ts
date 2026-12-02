@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 
 const credential = randomUUID()
 const ok = <T>(value: T) => ({ status: 'available', value })
 const unavailable = { status: 'unavailable', value: null }
+const metricsContract = JSON.parse(readFileSync(new URL('../../contracts/telemetry-metrics-v1.json', import.meta.url), 'utf8'))
 
 async function navigate(page: Page, label: string) {
   const menu = page.getByRole('button', { name: 'Navigation menu' })
@@ -92,9 +94,10 @@ test('authenticates, polls, launches by ID and clears session data', async ({ pa
     if (path === 'system/info') return reply({ hostname: ok('Test workstation'), operatingSystem: ok('Test OS') })
     if (path === 'system/capabilities') return reply({ cpuPercent: 'available', memory: 'available' })
     const metricSample = () => ({
+      ...metricsContract,
       sampledAt: new Date(Date.UTC(2026, 0, 1) + 1000 * ++samples).toISOString(),
       cpuPercent: ok(23), memory: ok({ totalBytes: 400, availableBytes: 100 }), batteries: unavailable,
-      disks: unavailable, networks: unavailable, uptimeSeconds: ok(123),
+      disks: unavailable, networks: unavailable, uptimeSeconds: ok(123), hardwareSensors: unavailable,
     })
     if (path === 'system/metrics') return reply(metricSample())
     if (path === 'system/events') {

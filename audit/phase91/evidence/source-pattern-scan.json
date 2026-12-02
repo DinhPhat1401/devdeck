@@ -1,0 +1,5 @@
+{
+  "checkedFiles": 224,
+  "candidates": [],
+  "scope": "Recognizable source/config token/key patterns <=2MB only; public certificate fixtures contain no private keys; not a full secret audit"
+}

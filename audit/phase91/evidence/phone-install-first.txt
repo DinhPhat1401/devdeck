@@ -1,0 +1,5 @@
+Performing Streamed Install
+Success
+Performing Streamed Install
+adb.exe: failed to install frontend/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk: Failure [INSTALL_FAILED_USER_RESTRICTED: Install canceled by user]
+

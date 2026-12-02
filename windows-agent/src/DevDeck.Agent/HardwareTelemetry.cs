@@ -259,7 +259,9 @@ internal static class HardwareFeature
             SensorType.Temperature when gpu => "gpuTemperature",
             SensorType.Temperature when cpu => "cpuTemperature",
             SensorType.Load when gpu => "gpuUtilization",
-            SensorType.Data when gpu && (name.Contains("memory", StringComparison.OrdinalIgnoreCase) || name.Contains("vram", StringComparison.OrdinalIgnoreCase)) => "gpuMemoryUsage",
+            SensorType.Data or SensorType.SmallData when gpu &&
+                (name.Contains("memory", StringComparison.OrdinalIgnoreCase) || name.Contains("vram", StringComparison.OrdinalIgnoreCase))
+                && name.Contains("used", StringComparison.OrdinalIgnoreCase) => "gpuMemoryUsage",
             SensorType.Fan when gpu => "gpuFanRpm",
             SensorType.Fan when cpu || hardware == HardwareType.Motherboard => "cpuFanRpm",
             SensorType.Clock when gpu || cpu => "clockSpeed",
@@ -275,7 +277,8 @@ internal static class HardwareFeature
         SensorType.Fan => "RPM",
         SensorType.Clock => "MHz",
         SensorType.Power => "W",
-        SensorType.Data => "B",
+        SensorType.Data => "GiB",
+        SensorType.SmallData => "MiB",
         _ => string.Empty
     };
 }

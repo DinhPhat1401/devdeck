@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core'
 import { currentNativeRoute, nativeConnection, useConnection } from './features/connectivity/transport'
 import { acceptsTelemetryEvent } from './features/connectivity/transportLogic'
+import { parseTelemetryMetrics } from './features/monitor/telemetryContract'
 
 export type Metric<T> = { status: 'available' | 'unavailable'; value: T | null }
 export type Info = {
@@ -121,8 +122,11 @@ export async function streamTelemetry(
     const subscription = ++nextSubscription
     if (!route) throw new Error('No authenticated DEVDECK connection is ready.')
     const telemetry = await nativeConnection.addListener('telemetry', event => {
-      if (event.snapshot && acceptsTelemetryEvent(signal.aborted, event.generation ?? -1, clientGeneration))
-        onTelemetry(event.snapshot as Metrics, event.eventId ?? '')
+      if (acceptsTelemetryEvent(signal.aborted, event.generation ?? -1, clientGeneration)) {
+        const metrics = parseTelemetryMetrics(event.snapshot)
+        if (metrics) onTelemetry(metrics, event.eventId ?? '')
+        else onStale()
+      }
     })
     const stale = await nativeConnection.addListener('telemetryStale', event => {
       if (acceptsTelemetryEvent(signal.aborted, event.generation ?? -1, clientGeneration)) onStale()
@@ -183,7 +187,13 @@ export async function streamTelemetry(
               if (Number.isFinite(parsed)) retryMs = Math.max(1000, Math.min(30_000, parsed))
             } else if (line.startsWith('data:')) data += (data ? '\n' : '') + line.slice(5).replace(/^ /, '')
           }
-          if (event === 'telemetry' && data) onTelemetry(JSON.parse(data) as Metrics, lastEventId)
+          if (event === 'telemetry' && data) {
+            let payload: unknown
+            try { payload = JSON.parse(data) } catch { payload = null }
+            const metrics = parseTelemetryMetrics(payload)
+            if (metrics) onTelemetry(metrics, lastEventId)
+            else onStale()
+          }
           if (event === 'stale') onStale()
           split = buffer.search(/\r?\n\r?\n/)
         }

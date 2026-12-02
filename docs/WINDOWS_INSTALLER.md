@@ -1,5 +1,7 @@
 # Windows installer release candidate
 
+Phase 9.1 corrects the optional logon task to launch `DevDeck.Tray.exe --autostart --data-root ...` as the logged-in limited user. The tray delegates startup to the existing hidden supervisor; it does not implement a second process manager. Runtime status requires a recent heartbeat plus matching manager/backend/Agent PID, session, start time and executable path. Existing configured logon tasks must be explicitly reinstalled using `scripts/autostart.ps1 -Action Install` from the updated package; builds do not change Windows startup configuration. Validate real logon/crash/upgrade behavior in an isolated account before release.
+
 Build the full Windows ZIP, verify its SHA256SUMS manifest, extract it to a clean staging directory, then run scripts/build-installer.ps1 -ReleaseDirectory with your Inno Setup ISCC.exe on PATH or -IsccPath. The installer is per-user and requires PowerShell 7.4+, Java 21 x64, ASP.NET Core 10 and .NET Desktop Runtime 10. Obtain ADB Platform Tools from Android when USB is required. No shared runtimes or ADB package are redistributed.
 
 The installer includes a Start Menu tray shortcut, optional desktop shortcut and an unchecked optional at-logon task. It provisions the usual production data root and can open the native tray. Use the tray Pair Android Device item and the [production guide](PRODUCTION.md). The USB selection step remains explicit.

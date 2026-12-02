@@ -6,7 +6,7 @@ Push-Location $Frontend
 try {
     Invoke-Checked 'npx.cmd' @('--no-install','cap','sync','android')
     Push-Location android
-    try { Invoke-Checked '.\gradlew.bat' @('testDebugUnitTest','assembleDebug','assembleRelease','--no-daemon','--console=plain') }
+    try { Invoke-Checked '.\gradlew.bat' @('testDebugUnitTest',':app:testReleaseUnitTest','assembleDebug',':app:assembleDebugAndroidTest','assembleRelease','--no-daemon','--console=plain') }
     finally { Pop-Location }
 } finally { Pop-Location }
 $out = Join-Path $Root 'dist/android'

@@ -1,5 +1,7 @@
 # Phase 9 performance and reliability audit
 
+> Historical Phase9 measurement limits remain below. Phase9.1 adds a bounded before/after smoke observation, documented separately at the end and in [REMEDIATION_REPORT.md](REMEDIATION_REPORT.md).
+
 Date: 2026-12-03. Source/build evidence: [inventory](AUDIT_INVENTORY.md). This document distinguishes reviewed implementation, earlier measurements, current automated tests and missing performance measurements.
 
 ## Reviewed behavior
@@ -38,3 +40,9 @@ Phase8/8.5 BENCHMARK and PHASE_8_5_BASELINE documents retain historical short-wi
 6. Run at least15–30min smoke and a separate1–2h soak. Report exact duration and workload. Test battery and sleep/resume physically, keeping CPU budgets subordinate to truthful unsupported/unknown status. Record diagnostic overhead with and without the collector.
 
 No severe leak was confirmed by these short automated tests, and no long-duration stability claim is made. JVM tuning, runtime migration and aggressive GPU probing are not justified by the available Phase9 measurements.
+
+## Phase 9.1 before/after smoke — 2026-12-03
+
+Actual release-mode samples are retained in audit/phase91/evidence/benchmark-summary.json. Each build has one5second sample per forced STANDBY/ECO/ACTIVE mode,6seconds settling per mode and8seconds startup warm-up. Backend+Agent total machine-normalized CPU changed from0.08/0.54/0.62% to0.11/0.59/0.65%. Total working set changed from299.5/336.2/336.1MiB to288.7/317.4/327.3MiB; private committed bytes changed from329.9/355.8/354.7MiB to301.7/334.9/344.1MiB. These different memory measures are not private working set.
+
+Profiles/listeners were isolated, LAN and device mappings disabled, GPU policy conservative, and no hardware commands issued. Tray/supervisor CPU, Android rendering, long-term growth and real transport RTT are excluded. This tiny sample demonstrates neither an optimization nor a regression; GC/cache/system noise dominates. The later final-SSE-completion guard is outside this no-SSE workload. No JVM, power-plan or GPU tuning was performed. One physical Android14 cold launch took1629ms; no percentile/frame-rate conclusion is drawn from one observation. Full-process budgets, soak and dGPU residency remain unverified. See [report and methodology](REMEDIATION_REPORT.md).

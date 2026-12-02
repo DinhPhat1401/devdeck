@@ -14,6 +14,7 @@ class SystemController {
     private final TelemetryService service;
     private final TelemetryEvents events;
     private final ResourceModeManager modes;
+    private final dev.devdeck.connection.DeviceCredentialStore credentials;
 
     @GetMapping("/info")
     ApiResponse<Telemetry.Info> info(java.security.Principal principal) { modes.heartbeat(principal.getName(), null); return ApiResponse.ok("System information", service.latest().info()); }
@@ -33,13 +34,17 @@ class SystemController {
 
     @GetMapping(value = "/events", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     SseEmitter events(@RequestHeader(value = "Last-Event-ID", required = false) String lastEventId,
-                      @RequestParam(defaultValue = "active") String demand, java.security.Principal principal) {
+                      @RequestParam(defaultValue = "active") String demand, java.security.Principal principal,
+                      jakarta.servlet.http.HttpServletRequest request) {
         // Reconnection deliberately replays the latest full snapshot rather than retaining an unbounded event log.
         if (lastEventId != null && !lastEventId.isBlank() && !lastEventId.matches("[0-9]{1,20}"))
             throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST);
         if (!"active".equals(demand) && !"eco".equals(demand))
             throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST);
         modes.heartbeat(principal.getName(), null);
-        return events.connect(service.freshOrNull(), "eco".equals(demand));
+        var emitter = credentials.whileAuthorized(principal.getName(),
+                () -> events.connect(service.freshOrNull(), "eco".equals(demand), principal.getName()));
+        request.setAttribute(TelemetryEvents.AUTHENTICATED_STREAM_ATTRIBUTE, Boolean.TRUE);
+        return emitter;
     }
 }

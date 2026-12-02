@@ -84,6 +84,11 @@ function Stop-Child($Process, [int]$Port, [string]$Path, [string]$Token) {
     }
 }
 
+function Write-RunState([string]$Path, [hashtable]$Value) {
+    $Value.updatedAt = [DateTimeOffset]::UtcNow.ToString('O')
+    Write-JsonAtomic $Path $Value
+}
+
 try {
     $previous = Get-RunState $DataRoot
     if ($previous -and ((Get-OwnedProcess $previous.agent) -or (Get-OwnedProcess $previous.backend))) {
@@ -117,7 +122,7 @@ try {
     $run = @{ticket=$Ticket; id=[guid]::NewGuid().ToString('N'); state='starting'; manager=(Get-ProcessRecord ([Diagnostics.Process]::GetCurrentProcess()));
         httpPort=$config.httpPort; agentPort=$config.agentPort; agent=$null; backend=$null}
     $statePath = Join-Path $DataRoot 'runtime.json'
-    Write-JsonAtomic $statePath $run
+    Write-RunState $statePath $run
     $agentEnvironment = @{
         DEVDECK_AGENT_TOKEN=$secrets.agent; DEVDECK_AGENT_PORT=[string]$config.agentPort; DEVDECK_ADB_PATH=$config.adbPath
         DEVDECK_ADB_USB_PORT=[string]$config.usbPort; DEVDECK_ADB_SELECTION_FILE=(Join-Path $DataRoot "adb-device.json"); DEVDECK_TLS_KEYSTORE_PASSWORD=$null; DEVDECK_OPERATOR_TOKEN=$null; DEVDECK_DEVICE_TOKEN=$null
@@ -128,7 +133,7 @@ try {
     }
     $agentProcess = Start-SupervisedAgent
     $run.agent = Get-ProcessRecord $agentProcess
-    Write-JsonAtomic $statePath $run
+    Write-RunState $statePath $run
     try {
         Wait-Health $agentProcess $config.agentPort '/internal/health' $secrets.agent 15
         Write-ProductionEvent $DataRoot 'agent.health' 'ready'
@@ -156,11 +161,11 @@ try {
     }
     $backendProcess = Start-Process $java -ArgumentList ('-jar "{0}"' -f $jar) -WorkingDirectory $DataRoot -WindowStyle Hidden -PassThru -Environment $backendEnv -RedirectStandardOutput (Join-Path $log 'backend.stdout.log') -RedirectStandardError (Join-Path $log 'backend.stderr.log')
     $run.backend = Get-ProcessRecord $backendProcess
-    Write-JsonAtomic $statePath $run
+    Write-RunState $statePath $run
     Wait-Health $backendProcess $config.httpPort '/api/v1/health' $null 38
     Write-ProductionEvent $DataRoot 'backend.health' 'ready'
     $run.state = 'running'
-    Write-JsonAtomic $statePath $run
+    Write-RunState $statePath $run
     $stop = Join-Path $DataRoot ('stop-' + $run.id)
     $adbState = ''
     $misses = 0
@@ -178,7 +183,7 @@ try {
                 $agentProcess = Start-SupervisedAgent
                 $run.agent = Get-ProcessRecord $agentProcess
                 $run.agentRestarts = $recoveries
-                Write-JsonAtomic $statePath $run
+                Write-RunState $statePath $run
                 Write-ProductionEvent $DataRoot 'agent.restart' 'starting'
             } catch { Write-ProductionEvent $DataRoot 'agent.restart' 'failure' }
         }
@@ -194,12 +199,12 @@ try {
         try {
             $adb = Invoke-Local $config.agentPort '/internal/adb/status' $secrets.agent
             $agentFailures = 0
-            if ($run.state -ne 'running') { $run.state = 'running'; Write-JsonAtomic $statePath $run }
+            if ($run.state -ne 'running') { $run.state = 'running'; Write-RunState $statePath $run }
             if ([DateTime]::UtcNow -ge $resourceAt) {
                 $resource = (Invoke-Local $config.httpPort "/api/v1/local/monitor" $secrets.operator).data
                 $run.resourceMode = $resource.mode
                 $run.authenticatedTransport = $resource.authenticatedTransport
-                Write-JsonAtomic $statePath $run
+                Write-RunState $statePath $run
                 $resourceAt = [DateTime]::UtcNow.AddSeconds(8)
             }
             if ($adb.state -ne $adbState) {
@@ -207,13 +212,14 @@ try {
                 Write-ProductionEvent $DataRoot 'adb.status' ($adbState -replace '[^A-Za-z0-9_-]', '')
             }
         } catch {
-            if ($run.state -ne 'degraded') { $run.state = 'degraded'; Write-JsonAtomic $statePath $run }
+            if ($run.state -ne 'degraded') { $run.state = 'degraded'; Write-RunState $statePath $run }
             if (++$agentFailures -ge 4 -and $recoveries -lt 3 -and !$agentProcess.HasExited) {
                 Stop-Child $agentProcess $config.agentPort '/internal/shutdown' $secrets.agent
                 $retryAt = [DateTime]::UtcNow.AddSeconds([Math]::Pow(2, $recoveries + 1))
                 $agentFailures = 0
             }
         }
+        if (([DateTimeOffset]::UtcNow - [DateTimeOffset]::Parse($run.updatedAt)).TotalSeconds -ge 8) { Write-RunState $statePath $run }
         Start-Sleep -Seconds 2
     }
 } catch {
@@ -223,7 +229,7 @@ try {
 } finally {
     if ($run) {
         $run.state = 'stopping'
-        Write-JsonAtomic (Join-Path $DataRoot 'runtime.json') $run
+        Write-RunState (Join-Path $DataRoot 'runtime.json') $run
         try { Stop-Child $backendProcess $config.httpPort '/api/v1/local/shutdown' $secrets.operator } catch { $failure = $true }
         try { Stop-Child $agentProcess $config.agentPort '/internal/shutdown' $secrets.agent } catch { $failure = $true }
         if (!(Get-OwnedProcess $run.agent) -and !(Get-OwnedProcess $run.backend)) {

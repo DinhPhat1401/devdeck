@@ -7,8 +7,9 @@ $task = 'DEVDECK-' + $user.User.Value
 switch ($Action) {
     Install {
         $null = Get-ProductionConfig $DataRoot
-        $script = Join-Path $PSScriptRoot 'start.ps1'
-        $runner = New-ScheduledTaskAction -Execute (Join-Path $PSHOME 'pwsh.exe') -Argument ('-NoProfile -NonInteractive -WindowStyle Hidden -File "{0}" -Foreground -DataRoot "{1}"' -f $script,$DataRoot)
+        $tray = Join-Path $InstallRoot 'tray/DevDeck.Tray.exe'
+        if (!(Test-Path -LiteralPath $tray -PathType Leaf)) { throw 'Install the production tray before enabling autostart.' }
+        $runner = New-ScheduledTaskAction -Execute $tray -Argument ('--autostart --data-root "{0}"' -f $DataRoot)
         $trigger = New-ScheduledTaskTrigger -AtLogOn -User $user.Name
         $principal = New-ScheduledTaskPrincipal -UserId $user.Name -LogonType Interactive -RunLevel Limited
         $options = @{RestartCount=3; RestartInterval=(New-TimeSpan -Minutes 1); MultipleInstances='IgnoreNew'

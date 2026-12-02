@@ -33,3 +33,11 @@ No confirmed Critical security defect was found, so no invented Critical task is
 | V07 — Release gate re-evaluation | all above | rerun full unweakened suite and audit reproductions; record new failures/skips/unverified hardware; update traceability/gates with evidence; do not publish automatically |
 
 Each hardware/installer action needs the correct explicit test setup and user scope. An available connected personal phone is not blanket permission to overwrite its data during an audit. Keep unknown outcomes truthful throughout remediation and obtain release approval only against concrete, reviewed artifacts.
+
+## Phase 9.1 execution status — 2026-12-03
+
+All original findings were CONFIRMED from code. AUD-001/002/003/004/005/007/008/009/010/011 have VERIFIED software regressions with the limits in [REMEDIATION_REPORT](REMEDIATION_REPORT.md). AUD-006 is FIXED; mocked interactive task/bootstrap and build checks pass, but real logon remains NOT_PHYSICALLY_VERIFIED. No FALSE_POSITIVE finding, unresolved Critical or unresolved reported High software defect remains.
+
+V01 is partial/BLOCKED for full Java/Android advisory and licensing clearance; npm/NuGet current checks pass. V02 signing/distribution provenance remains BLOCKED by missing legitimate release signing credentials and unreleased dirty source; tested outputs remain separate RC artifacts. V03/V04 broad transport/hardware tests remain NOT_PHYSICALLY_VERIFIED, despite selected Android storage/startup smoke passing. V05 actual logon/VM installation/upgrade/uninstall remains NOT_PHYSICALLY_VERIFIED. V06 has only the documented tiny before/after smoke, not a soak. V07's scoped automated regression and production compilation are complete; release approval remains open.
+
+Do not silently reinstall user startup tasks, overwrite pairing, alter firewall/TLS verification or claim physical gates from mocks. Broader secure pairing/discovery/automatic USB enrollment belongs to Phase9.2 and was not implemented.

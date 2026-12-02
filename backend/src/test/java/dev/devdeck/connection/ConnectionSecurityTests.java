@@ -14,9 +14,72 @@ import org.springframework.web.server.ResponseStatusException;
 class ConnectionSecurityTests {
     @TempDir Path temp;
 
+    @Test void slowRevocationCleanupCannotBlockUnrelatedAuthentication() throws Exception {
+        var cleanupEntered = new java.util.concurrent.CountDownLatch(1);
+        var finishCleanup = new java.util.concurrent.CountDownLatch(1);
+        var devices = new DeviceCredentialStore(new ObjectMapper().findAndRegisterModules(),
+                temp.resolve("slow-cleanup.json").toString(), "", event -> {
+                    cleanupEntered.countDown();
+                    try { assertTrue(finishCleanup.await(3, java.util.concurrent.TimeUnit.SECONDS)); }
+                    catch (InterruptedException ex) { Thread.currentThread().interrupt(); throw new IllegalStateException(ex); }
+                });
+        var revoked = devices.issue();
+        var other = devices.issue();
+        try (var workers = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            var revoke = workers.submit(() -> devices.revoke(revoked.id()));
+            try {
+                assertTrue(cleanupEntered.await(1, java.util.concurrent.TimeUnit.SECONDS));
+                var authentication = workers.submit(() -> devices.authenticate("Bearer " + other.token()));
+                assertEquals(other.id(), authentication.get(1, java.util.concurrent.TimeUnit.SECONDS));
+                assertNull(devices.authenticate("Bearer " + revoked.token()));
+            } finally { finishCleanup.countDown(); }
+            assertTrue(revoke.get(1, java.util.concurrent.TimeUnit.SECONDS));
+        }
+    }
+
+    @Test void revocationFencesConcurrentStreamRegistration() throws Exception {
+        try (var streams = new dev.devdeck.system.TelemetryEvents()) {
+            var devices = new DeviceCredentialStore(new ObjectMapper().findAndRegisterModules(),
+                    temp.resolve("raced-devices.json").toString(), "",
+                    event -> streams.revoke((DeviceCredentialStore.DeviceRevoked) event));
+            var issued = devices.issue();
+            devices.whileAuthorized(issued.id(), () -> streams.connect(null, false, issued.id()));
+            assertEquals(1, streams.connectedClients());
+            assertTrue(devices.revoke(issued.id()));
+            assertEquals(0, streams.connectedClients());
+            assertThrows(ResponseStatusException.class, () -> devices.whileAuthorized(issued.id(),
+                    () -> streams.connect(null, false, issued.id())));
+            assertEquals(0, streams.connectedClients());
+        }
+    }
+
+    @Test void racingRevokeAndRegistrationNeverLeavesARevokedSubscriber() throws Exception {
+        try (var streams = new dev.devdeck.system.TelemetryEvents();
+             var workers = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            var devices = new DeviceCredentialStore(new ObjectMapper().findAndRegisterModules(),
+                    temp.resolve("concurrent-devices.json").toString(), "",
+                    event -> streams.revoke((DeviceCredentialStore.DeviceRevoked) event));
+            for (int i = 0; i < 20; i++) {
+                var issued = devices.issue();
+                var start = new java.util.concurrent.CountDownLatch(1);
+                var connect = workers.submit(() -> {
+                    start.await();
+                    try { devices.whileAuthorized(issued.id(), () -> streams.connect(null, false, issued.id())); }
+                    catch (ResponseStatusException ex) { assertEquals(401, ex.getStatusCode().value()); }
+                    return null;
+                });
+                var revoke = workers.submit(() -> { start.await(); assertTrue(devices.revoke(issued.id())); return null; });
+                start.countDown();
+                connect.get(3, java.util.concurrent.TimeUnit.SECONDS);
+                revoke.get(3, java.util.concurrent.TimeUnit.SECONDS);
+                assertEquals(0, streams.connectedClients());
+            }
+        }
+    }
+
     @Test void pairingIssuesHashedCredentialsOnceAndSupportsRevocation() throws Exception {
         var path = temp.resolve("paired-devices.json");
-        var devices = new DeviceCredentialStore(new ObjectMapper().findAndRegisterModules(), path.toString(), "");
+        var devices = new DeviceCredentialStore(new ObjectMapper().findAndRegisterModules(), path.toString(), "", event -> {});
         var identity = new ServerIdentityStore(temp.resolve("server-id").toString());
         var state = temp.resolve("pairing-state").toString();
         var code = "one-time-code-01234567890123456789";
@@ -41,7 +104,7 @@ class ConnectionSecurityTests {
 
     @Test void operatorInvitationsReplacePreviousCodeAndCannotBeReplayed() {
         var credentials = new DeviceCredentialStore(new ObjectMapper().findAndRegisterModules(),
-                temp.resolve("invited-devices.json").toString(), "");
+                temp.resolve("invited-devices.json").toString(), "", event -> {});
         var identity = new ServerIdentityStore(temp.resolve("invite-server-id").toString());
         var state = temp.resolve("invite-state").toString();
         var pairing = new PairingService(credentials, "", identity, state, "");

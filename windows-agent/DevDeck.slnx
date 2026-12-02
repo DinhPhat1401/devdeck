@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="src/DevDeck.Agent/DevDeck.Agent.csproj" />
   <Project Path="tests/DevDeck.Agent.Tests/DevDeck.Agent.Tests.csproj" />
+  <Project Path="tests/DevDeck.Tray.Tests/DevDeck.Tray.Tests.csproj" />
 </Solution>

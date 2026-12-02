@@ -40,3 +40,18 @@ Baseline: [inventory](AUDIT_INVENTORY.md). PASS here means the cited automated c
 - Physical sensor/transport/logon/installer claims in older documentation must retain their historical qualifiers. Current phase verification is shown above and in the matrix.
 - No test was found that would justify claiming exactly-once side effects across backend restart, dGPU sleep from zero load, real profile switching from sent hotkeys, or full old-Android compatibility from minSdk24.
 - Template Android arithmetic/package tests have no substantive native product requirement coverage. They must not inflate feature verification.
+
+## Phase 9.1 traceability delta — 2026-12-03
+
+| Original requirement IDs | Remediation / new evidence | Current scope |
+| --- | --- | --- |
+| R01,R07,R11 | AUD-001/005: Java/TS contract fixture, real authenticated SSE, revocation race/async completion/default-deny tests, real release HTTP/TLS smoke | Software VERIFIED; real phone transport/fallback pending |
+| R05,R14,R15,R16 | AUD-003/004: real DOM debounce scope cancellation, current-connection guard, typed unknown outcomes, lost-response HTTP mock and no replay/continuation | Software VERIFIED; disruptive hardware failure injection not run |
+| R06 | AUD-002: pinned LHM0.9.6 Data/SmallData used-memory taxonomy/units;5 adapter regressions | Adapter VERIFIED; native GPU readings/residency unverified |
+| R10,R19 | AUD-010/011: native policy tests in both variants,3 physical Keystore/ID tests, cold offline Home launch; HTTPS-only release defaults/asset scan | Defined tests VERIFIED; native routing/window lifecycle/old Android pending |
+| R20,R26 | AUD-008: patched pinned CLI dependency, actual extraction/cap sync, full production build/installer compile | Build VERIFIED; signing/clean install/upgrade/license gates pending |
+| R21,R23 | AUD-006/007: tray bootstrap delegates existing supervisor; PID/session/start/path+freshness checks; mock task and5 tray tests | Software fixed/tested; actual logon/task install NOT_PHYSICALLY_VERIFIED |
+| R24,R25 | Resource state/lease suites retained; isolated before/after sample and owned shutdown | No new severe resource defect confirmed; budgets/soak/dGPU still pending |
+| R00 | AUD-009 current API10000 examples; USB TLS8444 and optional LAN8443 remain separate | Documentation VERIFIED; no silent migration of private profiles |
+
+Original Phase9 status rows are retained as historical evidence, not current open-defect claims. See [detailed finding scope and test commands](REMEDIATION_REPORT.md).

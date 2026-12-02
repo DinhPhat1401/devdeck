@@ -33,7 +33,7 @@ class MacroActions {
                 var state = agent.audio();
                 require(state != null && state.defaultId() != null);
                 var result = agent.volume(new WindowsAgentClient.Volume(value));
-                require(result != null && java.util.Objects.equals(result.volume(), value));
+                verify(result != null && java.util.Objects.equals(result.volume(), value));
                 message = "Volume verified";
             }
             case SET_APP_VOLUME -> {
@@ -42,14 +42,14 @@ class MacroActions {
                 var sessions = agent.audioSessions();
                 require(sessions.capability().available() && sessions.sessions().stream().anyMatch(s -> s.id().equals(id)));
                 var result = agent.sessionVolume(id, new WindowsAgentClient.SessionVolume(value));
-                require(result.sessions().stream().anyMatch(s -> s.id().equals(id) && s.volume() == value));
+                verify(result != null && result.sessions().stream().anyMatch(s -> s.id().equals(id) && s.volume() == value));
                 message = "Session volume verified";
             }
             case SET_BRIGHTNESS -> {
                 var id = step.string("targetId");
                 int value = step.number("value");
                 require(java.util.Arrays.stream(agent.displays()).anyMatch(d -> d.id().equals(id) && d.writable() && value >= d.minimum()));
-                require(java.util.Arrays.stream(agent.brightness(id, new WindowsAgentClient.Brightness(value)))
+                verify(java.util.Arrays.stream(agent.brightness(id, new WindowsAgentClient.Brightness(value)))
                         .anyMatch(d -> d.id().equals(id) && java.util.Objects.equals(d.brightness(), value)));
                 message = "Brightness verified";
             }
@@ -57,7 +57,7 @@ class MacroActions {
                 boolean muted = step.parameters().get("muted").booleanValue();
                 require(agent.microphone().capability().available());
                 var result = agent.microphoneMute(new WindowsAgentClient.MicrophoneMute(muted));
-                require(java.util.Objects.equals(result.muted(), muted));
+                verify(result != null && java.util.Objects.equals(result.muted(), muted));
                 message = "Microphone mute verified";
             }
             case SET_PERFORMANCE_PROFILE -> {
@@ -93,5 +93,9 @@ class MacroActions {
 
     private static void require(boolean available) {
         if (!available) throw new ResponseStatusException(HttpStatus.CONFLICT, "Capability unavailable or state could not be verified");
+    }
+
+    private static void verify(boolean verified) {
+        if (!verified) throw new WindowsAgentClient.AgentOperationException(HttpStatus.SERVICE_UNAVAILABLE, true, null);
     }
 }

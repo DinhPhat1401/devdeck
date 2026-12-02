@@ -13,6 +13,14 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Component
 public class WindowsAgentClient {
+    public static class AgentOperationException extends ResponseStatusException {
+        private final boolean outcomeUnknown;
+        public AgentOperationException(HttpStatus status, boolean outcomeUnknown, Throwable cause) {
+            super(status, outcomeUnknown ? "Windows Agent command outcome is unknown" : "Windows Agent request was not completed", cause);
+            this.outcomeUnknown = outcomeUnknown;
+        }
+        public boolean outcomeUnknown() { return outcomeUnknown; }
+    }
     public record Playback(String id, String name) {}
     public record Audio(List<Playback> devices, String defaultId, Integer volume, Boolean muted) {}
     public record Panel(String id, Integer brightness, boolean writable, int minimum, String kind, String name, String reason) {
@@ -69,7 +77,7 @@ public class WindowsAgentClient {
                             .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + token).build();
                     client = current;
                 } catch (RuntimeException ex) {
-                    throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Windows Agent transport unavailable", ex);
+                    throw new AgentOperationException(HttpStatus.SERVICE_UNAVAILABLE, false, ex);
                 }
             }
         }
@@ -81,18 +89,22 @@ public class WindowsAgentClient {
             var request = client().method(method).uri(path);
             if (body != null) request.contentType(MediaType.APPLICATION_JSON).body(body);
             var result = request.retrieve().body(type);
-            if (result == null) throw new ResponseStatusException(HttpStatus.BAD_GATEWAY);
+            if (result == null) throw new AgentOperationException(HttpStatus.BAD_GATEWAY, method != HttpMethod.GET, null);
             return result;
         } catch (RestClientResponseException ex) {
             int code = ex.getStatusCode().value();
-            throw new ResponseStatusException(switch(code) {
+            throw new AgentOperationException(switch(code) {
                 case 400 -> HttpStatus.BAD_REQUEST;
                 case 404 -> HttpStatus.NOT_FOUND;
                 case 409 -> HttpStatus.CONFLICT;
                 default -> HttpStatus.SERVICE_UNAVAILABLE;
-            });
+            }, method != HttpMethod.GET && code >= 500, ex);
         } catch (RestClientException ex) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+            boolean beforeDispatch = false;
+            for (Throwable cause = ex; cause != null; cause = cause.getCause())
+                if (cause instanceof java.net.ConnectException || cause instanceof java.net.http.HttpConnectTimeoutException)
+                    beforeDispatch = true;
+            throw new AgentOperationException(HttpStatus.SERVICE_UNAVAILABLE, method != HttpMethod.GET && !beforeDispatch, ex);
         }
     }
     public Audio audio() { return call(HttpMethod.GET, "/audio", null, Audio.class); }

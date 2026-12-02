@@ -10,6 +10,7 @@ if (!$ReuseVerifiedBuild) {
     Invoke-Checked 'npm.cmd' @('--prefix',$Frontend,'run','e2e','--','--workers=1')
     Invoke-Checked (Get-Maven) @('-ntp','-f',"$Root/backend/pom.xml",'clean','verify')
     Invoke-Checked $dotnet @('test',$AgentProject,'-c','Release','--artifacts-path',$agentArtifacts,'-m:1')
+    & "$PSScriptRoot/tests/lifecycle.tests.ps1"
 }
 $release = Join-Path $Root 'dist/windows'
 $stage = Join-Path $release ('DEVDECK-1.8.5-rc-' + [guid]::NewGuid().ToString('N'))

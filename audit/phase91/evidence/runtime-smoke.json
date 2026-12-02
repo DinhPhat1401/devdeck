@@ -1,0 +1,11 @@
+{
+  "health": true,
+  "agentAuthenticated": true,
+  "denyAnonymous": true,
+  "flatSse": true,
+  "revokeClosesStream": true,
+  "revokedRequestRejected": true,
+  "trustedTls": true,
+  "rejectUntrustedTls": true,
+  "loopbackOnly": true
+}

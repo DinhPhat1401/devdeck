@@ -12,6 +12,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import lombok.extern.slf4j.Slf4j;
+import dev.devdeck.connection.DeviceCredentialStore.DeviceRevoked;
+import org.springframework.context.event.EventListener;
 import org.springframework.http.MediaType;
 import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -22,6 +24,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 @Component
 @Slf4j
 public class TelemetryEvents implements AutoCloseable {
+    public static final String AUTHENTICATED_STREAM_ATTRIBUTE = TelemetryEvents.class.getName() + ".authenticated";
     private static final int MAX_CLIENTS = 64;
     private static final Duration MAX_CLIENT_LAG = Duration.ofSeconds(30);
     private static final Duration MAX_SNAPSHOT_AGE = Duration.ofSeconds(10);
@@ -37,16 +40,16 @@ public class TelemetryEvents implements AutoCloseable {
             }, new ThreadPoolExecutor.AbortPolicy());
 
     public SseEmitter connect(Telemetry.Snapshot current) {
-        return connect(current, false);
+        return connect(current, false, "test");
     }
 
-    public SseEmitter connect(Telemetry.Snapshot current, boolean eco) {
+    public SseEmitter connect(Telemetry.Snapshot current, boolean eco, String deviceId) {
         if (clientCount.incrementAndGet() > MAX_CLIENTS) {
             clientCount.decrementAndGet();
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Telemetry client limit reached");
         }
         var emitter = new SseEmitter(120_000L);
-        var client = new Client(emitter, eco);
+        var client = new Client(emitter, eco, deviceId);
         clients.put(emitter, client);
         emitter.onCompletion(() -> disconnect(emitter));
         emitter.onTimeout(() -> disconnect(emitter));
@@ -76,15 +79,17 @@ public class TelemetryEvents implements AutoCloseable {
     }
 
     private void send(Client client, Telemetry.Snapshot snapshot, long id) {
-        if (client.closed.get()) return;
-        try {
-            client.emitter.send(SseEmitter.event().id(Long.toString(id)).name("telemetry")
-                    .reconnectTime(3000).data(snapshot, MediaType.APPLICATION_JSON));
-            client.lastDeliveredAt.set(System.currentTimeMillis());
-        } catch (IOException | IllegalStateException ex) {
-            remove(client);
-            try { client.emitter.completeWithError(ex); }
-            catch (IllegalStateException ignored) { }
+        synchronized (client) {
+            if (client.closed.get()) return;
+            try {
+                client.emitter.send(SseEmitter.event().id(Long.toString(id)).name("telemetry")
+                        .reconnectTime(3000).data(snapshot.metrics(), MediaType.APPLICATION_JSON));
+                client.lastDeliveredAt.set(System.currentTimeMillis());
+            } catch (IOException | IllegalStateException ex) {
+                remove(client);
+                try { client.emitter.completeWithError(ex); }
+                catch (IllegalStateException ignored) { }
+            }
         }
     }
 
@@ -107,13 +112,16 @@ public class TelemetryEvents implements AutoCloseable {
         if (client.closed.get()) return;
         try {
             sender.execute(() -> {
-                try {
-                    client.emitter.send(SseEmitter.event().name("stale").reconnectTime(3000)
-                            .data(Map.of("status", "unavailable", "reason", "Telemetry snapshot is stale.")));
-                    client.lastDeliveredAt.set(System.currentTimeMillis());
-                } catch (IOException | IllegalStateException ex) {
-                    log.debug("Telemetry client disconnected while receiving stale notification");
-                    remove(client);
+                synchronized (client) {
+                    if (client.closed.get()) return;
+                    try {
+                        client.emitter.send(SseEmitter.event().name("stale").reconnectTime(3000)
+                                .data(Map.of("status", "unavailable", "reason", "Telemetry snapshot is stale.")));
+                        client.lastDeliveredAt.set(System.currentTimeMillis());
+                    } catch (IOException | IllegalStateException ex) {
+                        log.debug("Telemetry client disconnected while receiving stale notification");
+                        remove(client);
+                    }
                 }
             });
         } catch (RuntimeException ex) {
@@ -131,6 +139,17 @@ public class TelemetryEvents implements AutoCloseable {
     void disconnect(SseEmitter emitter) {
         var client = clients.get(emitter);
         if (client != null) remove(client);
+    }
+
+    @EventListener
+    public void revoke(DeviceRevoked event) {
+        for (var client : clients.values()) {
+            if (client.deviceId.equals(event.deviceId())) {
+                // Fence queued work immediately; a frame already in flight cannot be recalled.
+                remove(client);
+                client.emitter.complete();
+            }
+        }
     }
 
     public int ecoClients() { return (int) clients.values().stream().filter(c -> c.eco).count(); }
@@ -152,6 +171,9 @@ public class TelemetryEvents implements AutoCloseable {
         private final AtomicBoolean closed = new AtomicBoolean();
         private final AtomicLong lastDeliveredAt = new AtomicLong(System.currentTimeMillis());
         private final boolean eco;
-        private Client(SseEmitter emitter, boolean eco) { this.emitter = emitter; this.eco = eco; }
+        private final String deviceId;
+        private Client(SseEmitter emitter, boolean eco, String deviceId) {
+            this.emitter = emitter; this.eco = eco; this.deviceId = deviceId;
+        }
     }
 }

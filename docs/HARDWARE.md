@@ -1,5 +1,9 @@
 # Hardware compatibility
 
+## Phase 9.1 sensor contract correction
+
+LibreHardwareMonitorLib remains pinned to 0.9.6. GPU memory-used sensors of both `Data` and `SmallData` types are supported; their unchanged numeric readings carry `GiB` and `MiB` respectively, matching that release's binary units. Total/free capacity is not mislabeled as used memory. Sensor/hardware IDs preserve multiple-GPU identity. Adapter regressions run without querying or waking a GPU. Real VRAM/reference-tool comparison, fan/temperature accuracy, dGPU residency and hardware writes still require physical validation; no such verification is inferred from these tests.
+
 Phase 5 targets the ASUS Vivobook Pro 15 OLED K6502VU, while keeping every control capability-based so docks, monitors and audio devices remain optional.
 
 The backend reads host and baseline telemetry with OSHI and enriches each shared one-second sample with the latest authenticated Windows Agent sensor snapshot. The Agent uses LibreHardwareMonitorLib 0.9.6. Every reported reading carries an LHM sensor identifier, hardware ID/name/type, category, unit, nullable value, availability and UTC sample timestamp. Capability entries explain when a requested sensor class was not found or did not return a value. Multiple hardware devices and sensors per category are retained; missing readings are not synthesized.

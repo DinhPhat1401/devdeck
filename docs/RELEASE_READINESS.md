@@ -1,5 +1,7 @@
 # Phase 9 release readiness
 
+> The Phase9 decision/artifacts below are historical. Consult the Phase9.1 gate update at the end and [REMEDIATION_REPORT.md](REMEDIATION_REPORT.md) for the corrected software baseline; no production release approval is implied.
+
 Date: 2026-12-03. **Final status: NOT READY.** Audited commit `7880e26b785acdcdcb387d1536fb38946bcf7332` plus pre-existing uncommitted changes. No production release was approved or published. Build success is verified; functional/security/physical gates remain open.
 
 ## Explicit release gates
@@ -54,3 +56,22 @@ Android minSdk24 is a packaging minimum, not verified compatibility with every A
 ## Conditions for reconsideration
 
 Resolve release-blocking AUD-001/002/003/004/005/008 or explicitly approve narrowly bounded policy exceptions with evidence, correct AUD-010, run all suites and native integration tests, complete the critical physical/Windows installer matrix, measure performance on an identified production build, sign legitimate artifacts and verify hashes/provenance. Apply the [Phase9.1 plan](REMEDIATION_PLAN.md). The final project status remains **NOT READY** until those gates are evaluated again.
+
+## Phase 9.1 current gate update — 2026-12-03
+
+Phase9.1: **PASSED WITH LIMITATIONS**. The original Phase9 NOT READY decision above is retained historically; its confirmed software blockers have subsequent scoped fixes. This is not approval to publish a production release.
+
+| Gate | Current evidence / open condition |
+| --- | --- |
+| A Build | PASS: full isolated pipeline, final45-test backend rebuild,32 frontend/18 E2E,20 Agent/5 tray, both Android variants and installer compile |
+| B Security | Fixed reported High build dependency; new requests default-deny; real TLS/SSE/revoke checks pass. Complete Java/Android advisory/license review still open |
+| C Core | SSE, sensor mapping, debounce and ambiguity regressions pass. Physical controls/sensor accuracy still pending |
+| D Connectivity | Central manager/selected-device boundaries preserved. Real phone USB/Wi-Fi/failover and sleep pending |
+| E Resources | Unit/lease tests and tiny before/after sample; no full-process budgets/soak/residency approval |
+| F Windows | Native tray builds; lifecycle/unit/task mocks and isolated owned start/stop pass; real logon/crash/sleep unverified |
+| G Android | Debug/release/test APKs build;7 native policy tests per variant,3 physical instrumentation tests, offline landscape Home launch pass. Release signing/old Android/full lifecycle pending |
+| H Installation | Installer compiles; unsigned Windows/Android release outputs. No clean VM upgrade/uninstall/current task installation |
+| I Physical | Defined Xiaomi storage/identity/startup smoke passes; broad hardware/transport matrix remains open |
+| J Documentation | Current API/production defaults corrected; report, scoped evidence, limitations and explicit task reinstall action documented |
+
+Current artifacts are isolated in P:/DevDeck/.tools/phase91-release/dist, preserving older dist files. They retain1.8.5-rc and are not a new published release. Final exact paths/SHA256/signing and manifest checks are recorded in audit/phase91/evidence/artifacts.json. Source revision is b9487d7 plus the uncommitted Phase9.1 fixes; no clean-commit or byte-identical reproducibility claim is made. Read [REMEDIATION_REPORT](REMEDIATION_REPORT.md) before interpreting historical artifact hashes above.

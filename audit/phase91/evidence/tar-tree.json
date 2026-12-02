@@ -1,0 +1,18 @@
+{
+  "version": "0.1.0",
+  "name": "devdeck-frontend",
+  "dependencies": {
+    "@capacitor/cli": {
+      "version": "8.6.3",
+      "resolved": "https://registry.npmjs.org/@capacitor/cli/-/cli-8.6.3.tgz",
+      "overridden": false,
+      "dependencies": {
+        "tar": {
+          "version": "8.0.5",
+          "resolved": "https://registry.npmjs.org/tar/-/tar-8.0.5.tgz",
+          "overridden": true
+        }
+      }
+    }
+  }
+}

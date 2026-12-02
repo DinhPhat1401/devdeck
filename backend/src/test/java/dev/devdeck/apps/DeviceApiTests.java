@@ -25,6 +25,48 @@ class DeviceApiTests {
     @Autowired MockMvc mvc;
     @MockitoBean AppLauncher launcher;
     @MockitoBean dev.devdeck.control.WindowsAgentClient agent;
+    @Autowired dev.devdeck.system.TelemetryEvents telemetryEvents;
+
+    @Test void sensitiveEndpointsDefaultDenyWithoutValidDeviceCredentials() throws Exception {
+        for (var path : java.util.List.of("system/info", "system/metrics", "system/events", "system/diagnostics",
+                "apps", "audio", "audio/sessions", "displays", "microphone", "performance", "media",
+                "controls/capabilities", "macros", "workspaces", "processes", "executions", "dashboard", "pairing/devices")) {
+            mvc.perform(get("/api/v1/" + path)).andExpect(status().isUnauthorized()).andExpect(jsonPath("$.success").value(false));
+            mvc.perform(get("/api/v1/" + path).header("Authorization", "Bearer invalid"))
+                    .andExpect(status().isUnauthorized());
+        }
+        for (var path : java.util.List.of("apps/editor/launch", "macros/test/execute", "processes/test/start", "pairing/devices/test/revoke"))
+            mvc.perform(post("/api/v1/" + path)).andExpect(status().isUnauthorized());
+        mvc.perform(put("/api/v1/audio/volume").contentType("application/json").content("{\"volume\":50}"))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(put("/api/v1/displays/test/brightness").contentType("application/json").content("{\"brightness\":50}"))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/system/events").requestAttr(
+                        dev.devdeck.system.TelemetryEvents.AUTHENTICATED_STREAM_ATTRIBUTE, true))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/system/events").with(req -> { req.setDispatcherType(jakarta.servlet.DispatcherType.ASYNC); return req; }))
+                .andExpect(status().is4xxClientError());
+    }
+
+    @Test void actualAuthenticatedSseUsesFlatMetricsAndCleansUp() throws Exception {
+        for (int i = 0; i < 50; i++) {
+            var metrics = mvc.perform(get("/api/v1/system/metrics").header("Authorization", bearer)).andReturn();
+            if (metrics.getResponse().getStatus() == 200) break;
+            Thread.sleep(100);
+        }
+        var result = mvc.perform(get("/api/v1/system/events").header("Authorization", bearer))
+                .andExpect(status().isOk()).andExpect(request().asyncStarted()).andReturn();
+        try {
+            String wire = result.getResponse().getContentAsString();
+            org.junit.jupiter.api.Assertions.assertTrue(wire.contains("event:telemetry"), wire);
+            String payload = wire.substring(wire.indexOf("data:") + 5).trim();
+            var json = new com.fasterxml.jackson.databind.ObjectMapper().readTree(payload);
+            org.junit.jupiter.api.Assertions.assertTrue(json.hasNonNull("sampledAt"));
+            org.junit.jupiter.api.Assertions.assertTrue(json.has("cpuPercent"));
+            org.junit.jupiter.api.Assertions.assertFalse(json.has("metrics"));
+        } finally { telemetryEvents.revoke(new dev.devdeck.connection.DeviceCredentialStore.DeviceRevoked("legacy")); }
+        mvc.perform(asyncDispatch(result)).andExpect(status().isOk());
+    }
 
     @Test void controlsValidateDeviceRequestsAndHandleMissingAgent() throws Exception {
         mvc.perform(put("/api/v1/audio/mute").contentType("application/json").content("{\"muted\":true}"))
@@ -220,8 +262,15 @@ class DeviceApiTests {
         mvc.perform(get("/api/v1/connection/status").header("Authorization", pairedBearer))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.authenticated").value(true))
                 .andExpect(jsonPath("$.data.transport").value("LOOPBACK"));
+        var stream = mvc.perform(get("/api/v1/system/events").header("Authorization", pairedBearer))
+                .andExpect(request().asyncStarted()).andReturn();
+        org.junit.jupiter.api.Assertions.assertTrue(telemetryEvents.connectedClients() > 0);
         mvc.perform(post("/api/v1/pairing/devices/{id}/revoke", deviceId).header("Authorization", pairedBearer))
                 .andExpect(status().isOk());
+        org.junit.jupiter.api.Assertions.assertEquals(0, telemetryEvents.connectedClients());
+        org.junit.jupiter.api.Assertions.assertNull(stream.getAsyncResult(1000)); // complete() resolves async with null.
+        mvc.perform(asyncDispatch(stream)).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/system/events").header("Authorization", pairedBearer)).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/v1/connection/status").header("Authorization", pairedBearer)).andExpect(status().isUnauthorized());
         mvc.perform(post("/api/v1/pairing/exchange").contentType("application/json")
                         .content("{\"pairingCode\":\"" + pairingCode + "\"}"))

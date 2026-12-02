@@ -1,0 +1,10 @@
+{
+  "sampledAt": "2026-12-03T00:00:00Z",
+  "cpuPercent": { "status": "available", "value": 23.0 },
+  "memory": { "status": "available", "value": { "totalBytes": 4096, "availableBytes": 1024 } },
+  "disks": { "status": "available", "value": [] },
+  "batteries": { "status": "unavailable", "value": null },
+  "networks": { "status": "available", "value": [] },
+  "uptimeSeconds": { "status": "available", "value": 100 },
+  "hardwareSensors": { "status": "unavailable", "value": null }
+}

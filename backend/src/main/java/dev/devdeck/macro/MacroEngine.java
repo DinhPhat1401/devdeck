@@ -201,6 +201,15 @@ public class MacroEngine {
                     return;
                 } catch (ExecutionException ex) {
                     var cause = ex.getCause();
+                    boolean uncertain = cause instanceof dev.devdeck.control.WindowsAgentClient.AgentOperationException agent
+                            ? agent.outcomeUnknown()
+                            : step.type() != Type.DELAY && step.type() != Type.CHECK_SERVICE_HEALTH
+                                && !(cause instanceof ResponseStatusException http && http.getStatusCode().is4xxClientError());
+                    if (uncertain) {
+                        results.add(new StepResult(step.id(), "UNKNOWN", "Action may have executed; acknowledgement was not verified"));
+                        update(id, State.UNKNOWN, index, results, "Stopped because the action outcome is unknown");
+                        return;
+                    }
                     String reason = cause instanceof ResponseStatusException http && http.getReason() != null
                             ? http.getReason() : "Action failed or its result could not be verified";
                     results.add(new StepResult(step.id(), "FAILED", reason));

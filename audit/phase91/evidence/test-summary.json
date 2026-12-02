@@ -1,0 +1,42 @@
+{
+  "backend": {
+    "passed": 45,
+    "failed": 0,
+    "skipped": 0
+  },
+  "agent": {
+    "passed": 20,
+    "failed": 0,
+    "skipped": 0
+  },
+  "tray": {
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0
+  },
+  "frontend": {
+    "passed": 32,
+    "failed": 0
+  },
+  "playwright": {
+    "passed": 18,
+    "viewports": [
+      "640x360",
+      "800x360",
+      "360x640"
+    ]
+  },
+  "android": {
+    "debugUnitPassed": 8,
+    "releaseUnitPassed": 8,
+    "nativePolicyCasesPerVariant": 7,
+    "retainedTemplateCasesPerVariant": 1,
+    "physicalInstrumentationPassed": 3,
+    "device": "Operator-selected Xiaomi 2109119DG, Android 14/API 34; serial omitted",
+    "coldLaunchMs": 1629
+  },
+  "lifecycleTaskMocks": "PASS; no real task registered",
+  "runtimeChecks": "9 true; real TLS and clean SSE revocation",
+  "signing": "unsigned release APK and unsigned Windows installer; debug APK used on device",
+  "coverage": "No numeric coverage claim"
+}

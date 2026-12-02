@@ -1,0 +1,120 @@
+{
+  "scope": "Backend + Agent only; release profiles, forced modes, no clients/tray, no GPU polling override or hardware commands",
+  "sampleSeconds": 5,
+  "samplesPerMode": 1,
+  "modeSettlingSeconds": 6,
+  "startupWarmupSeconds": 8,
+  "limits": "Not a soak, full-process private-working-set test, latency or proof of optimization. After sample precedes final SSE terminal-dispatch correction, outside this no-SSE workload.",
+  "before": [
+    {
+      "mode": "STANDBY",
+      "backend": {
+        "cpuPercentOfMachine": 0.05,
+        "privateBytes": 316071936,
+        "workingSetBytes": 248033280
+      },
+      "agent": {
+        "cpuPercentOfMachine": 0.03,
+        "privateBytes": 29831168,
+        "workingSetBytes": 66056192
+      },
+      "javaHeapUsedBytes": 54866688,
+      "javaHeapCommittedBytes": 88080384,
+      "garbageCollections": 16,
+      "samples": 0,
+      "power": "AC"
+    },
+    {
+      "mode": "ECO",
+      "backend": {
+        "cpuPercentOfMachine": 0.4,
+        "privateBytes": 340541440,
+        "workingSetBytes": 279515136
+      },
+      "agent": {
+        "cpuPercentOfMachine": 0.14,
+        "privateBytes": 32505856,
+        "workingSetBytes": 72974336
+      },
+      "javaHeapUsedBytes": 51201440,
+      "javaHeapCommittedBytes": 88080384,
+      "garbageCollections": 17,
+      "samples": 4,
+      "power": "AC"
+    },
+    {
+      "mode": "ACTIVE",
+      "backend": {
+        "cpuPercentOfMachine": 0.5,
+        "privateBytes": 341184512,
+        "workingSetBytes": 280162304
+      },
+      "agent": {
+        "cpuPercentOfMachine": 0.12,
+        "privateBytes": 30740480,
+        "workingSetBytes": 72261632
+      },
+      "javaHeapUsedBytes": 27824864,
+      "javaHeapCommittedBytes": 88080384,
+      "garbageCollections": 18,
+      "samples": 16,
+      "power": "AC"
+    }
+  ],
+  "after": [
+    {
+      "mode": "STANDBY",
+      "backend": {
+        "cpuPercentOfMachine": 0.09,
+        "privateBytes": 287580160,
+        "workingSetBytes": 237019136
+      },
+      "agent": {
+        "cpuPercentOfMachine": 0.02,
+        "privateBytes": 28762112,
+        "workingSetBytes": 65703936
+      },
+      "javaHeapUsedBytes": 35882944,
+      "javaHeapCommittedBytes": 77594624,
+      "garbageCollections": 16,
+      "samples": 0,
+      "power": "AC"
+    },
+    {
+      "mode": "ECO",
+      "backend": {
+        "cpuPercentOfMachine": 0.47,
+        "privateBytes": 317898752,
+        "workingSetBytes": 257351680
+      },
+      "agent": {
+        "cpuPercentOfMachine": 0.12,
+        "privateBytes": 33308672,
+        "workingSetBytes": 75452416
+      },
+      "javaHeapUsedBytes": 35806408,
+      "javaHeapCommittedBytes": 77594624,
+      "garbageCollections": 17,
+      "samples": 4,
+      "power": "AC"
+    },
+    {
+      "mode": "ACTIVE",
+      "backend": {
+        "cpuPercentOfMachine": 0.53,
+        "privateBytes": 325332992,
+        "workingSetBytes": 264757248
+      },
+      "agent": {
+        "cpuPercentOfMachine": 0.12,
+        "privateBytes": 35430400,
+        "workingSetBytes": 78479360
+      },
+      "javaHeapUsedBytes": 54680776,
+      "javaHeapCommittedBytes": 77594624,
+      "garbageCollections": 17,
+      "samples": 16,
+      "power": "AC"
+    }
+  ]
+}

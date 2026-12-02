@@ -7,12 +7,13 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.*;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.context.ApplicationEventPublisher;
 
 @Component
 public class DeviceCredentialStore {
+    public record DeviceRevoked(String deviceId) {}
     record Device(String id, String tokenHash, Instant createdAt) {}
     record Summary(String id, Instant createdAt) {}
     record Issued(String id, String token) {}
@@ -20,15 +21,17 @@ public class DeviceCredentialStore {
     private final ObjectMapper mapper;
     private final Path file;
     private final String legacyToken;
+    private final ApplicationEventPublisher events;
     private final SecureRandom random = new SecureRandom();
     private final Map<String, Device> devices = new LinkedHashMap<>();
 
     DeviceCredentialStore(ObjectMapper mapper,
                           @Value("${devdeck.devices-file:${user.home}/.devdeck/paired-devices.json}") String file,
-                          @Value("${devdeck.device-token:}") String legacyToken) {
+                          @Value("${devdeck.device-token:}") String legacyToken, ApplicationEventPublisher events) {
         this.mapper = mapper;
         this.file = Path.of(file);
         this.legacyToken = legacyToken;
+        this.events = events;
         load();
     }
 
@@ -58,10 +61,24 @@ public class DeviceCredentialStore {
         return devices.values().stream().map(d -> new Summary(d.id(), d.createdAt())).toList();
     }
 
-    synchronized boolean revoke(String id) {
-        var found = devices.entrySet().removeIf(entry -> entry.getValue().id().equals(id));
-        if (found) save();
-        return found;
+    boolean revoke(String id) {
+        synchronized (this) {
+            var previous = new LinkedHashMap<>(devices);
+            if (!devices.entrySet().removeIf(entry -> entry.getValue().id().equals(id))) return false;
+            try { save(); }
+            catch (RuntimeException ex) { devices.clear(); devices.putAll(previous); throw ex; }
+        }
+        // Listener cleanup must never hold the global credential lock while a client is slow.
+        events.publishEvent(new DeviceRevoked(id));
+        return true;
+    }
+
+    // Registration and revocation share this lock, closing the authenticate-to-subscribe race.
+    public synchronized <T> T whileAuthorized(String deviceId, java.util.function.Supplier<T> action) {
+        if (!("legacy".equals(deviceId) && !legacyToken.isBlank())
+                && devices.values().stream().noneMatch(device -> device.id().equals(deviceId)))
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.UNAUTHORIZED);
+        return action.get();
     }
 
     private void load() {

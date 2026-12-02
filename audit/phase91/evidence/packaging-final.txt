@@ -1,0 +1,12 @@
+  DevDeck.Agent -> P:\DevDeck\.tools\phase91-release\.tools\phase5-agent\bin\DevDeck.Agent\release\DevDeck.Agent.dll
+  DevDeck.Agent -> P:\DevDeck\.tools\phase91-release\dist\windows\DEVDECK-1.8.5-rc-edc669beb19541d1a8a235aacfdd3837\agent\
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  DevDeck.Tray -> P:\DevDeck\.tools\phase91-release\.tools\phase5-agent\bin\DevDeck.Tray\release\DevDeck.Tray.dll
+  DevDeck.Tray -> P:\DevDeck\.tools\phase91-release\dist\windows\DEVDECK-1.8.5-rc-edc669beb19541d1a8a235aacfdd3837\tray\
+Windows package: P:\DevDeck\.tools\phase91-release\dist\windows\DEVDECK-1.8.5-rc-windows.zip
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          BECE37D99141666EEAE6136DCD3E5BC3D54C39B3051E7995AE3AFE8DDBFE32F9       P:\DevDeck\.tools\phase91-releas…
+

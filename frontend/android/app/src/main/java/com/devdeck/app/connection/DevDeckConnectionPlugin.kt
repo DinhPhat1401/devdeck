@@ -33,7 +33,6 @@ import java.net.URI
 import java.net.InetAddress
 import java.nio.charset.StandardCharsets
 import java.security.KeyStore
-import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.concurrent.TimeUnit
 import javax.crypto.Cipher
@@ -41,9 +40,6 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import javax.net.ssl.SSLContext
-import javax.net.ssl.X509TrustManager
-import java.security.cert.CertificateException
-import java.security.cert.X509Certificate
 
 @CapacitorPlugin(name = "DevDeckConnection")
 class DevDeckConnectionPlugin : Plugin() {
@@ -51,7 +47,7 @@ class DevDeckConnectionPlugin : Plugin() {
     private val main = Handler(Looper.getMainLooper())
     private val secretBox by lazy { SecretBox(context) }
     private var telemetry: EventSource? = null
-    private var telemetryGeneration = 0L
+    private val streamGeneration = StreamGeneration()
     private var clientGeneration = 0L
     private var lastEventId = ""
     private var retryMs = 1_000L
@@ -72,6 +68,10 @@ class DevDeckConnectionPlugin : Plugin() {
 
     override fun handleOnDestroy() {
         stopStream()
+        synchronized(this) {
+            clients.values.forEach { it.dispatcher.cancelAll(); it.connectionPool.evictAll(); it.dispatcher.executorService.shutdown() }
+            clients.clear()
+        }
         networkCallback?.let { callback ->
             (context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager).unregisterNetworkCallback(callback)
         }
@@ -248,6 +248,7 @@ class DevDeckConnectionPlugin : Plugin() {
     }
 
     @PluginMethod
+    @Synchronized
     fun startTelemetry(call: PluginCall) {
         val route = call.getString("route") ?: return call.reject("Transport route required")
         if (route !in setOf("usb", "wifi")) return call.reject("Unsupported transport route")
@@ -257,11 +258,12 @@ class DevDeckConnectionPlugin : Plugin() {
         streamSubscription = call.getInt("subscription") ?: 0
         clientGeneration = call.getInt("generation")?.toLong() ?: 0L
         retryMs = 1_000L
-        openStream(++telemetryGeneration)
+        openStream(streamGeneration.advance())
         call.resolve()
     }
 
     @PluginMethod
+    @Synchronized
     fun stopTelemetry(call: PluginCall) {
         if (call.getInt("subscription") == null || call.getInt("subscription") == streamSubscription) stopStream()
         call.resolve()
@@ -269,7 +271,9 @@ class DevDeckConnectionPlugin : Plugin() {
 
     private var streamDemand = "active"
     private var streamSubscription = 0
+    @Synchronized
     private fun openStream(generation: Long) {
+        if (!streamGeneration.isCurrent(generation)) return
         val config = readConfig() ?: return
         try {
             val baseUrl = config.getString(if (streamRoute == "usb") "usbBaseUrl" else "wifiBaseUrl")
@@ -280,11 +284,12 @@ class DevDeckConnectionPlugin : Plugin() {
             val request = builder.build()
             val listener = object : EventSourceListener() {
                 override fun onOpen(eventSource: EventSource, response: Response) {
+                    if (!streamGeneration.isCurrent(generation)) return
                     retryMs = 1_000L
                     notifyListeners("streamStatus", JSObject().put("connected", true).put("generation", clientGeneration))
                 }
                 override fun onEvent(eventSource: EventSource, id: String?, type: String?, data: String) {
-                    if (generation != telemetryGeneration) return
+                    if (!streamGeneration.isCurrent(generation)) return
                     if (!id.isNullOrBlank()) lastEventId = id
                     if (type == "telemetry") {
                         try { notifyListeners("telemetry", JSObject().put("eventId", lastEventId).put("snapshot", JSONObject(data)).put("generation", clientGeneration)) }
@@ -292,13 +297,15 @@ class DevDeckConnectionPlugin : Plugin() {
                     } else if (type == "stale") notifyListeners("telemetryStale", JSObject().put("generation", clientGeneration))
                 }
                 override fun onClosed(eventSource: EventSource) {
-                    if (generation == telemetryGeneration) main.postDelayed({
-                        if (generation == telemetryGeneration) openStream(generation)
+                    if (streamGeneration.isCurrent(generation)) main.postDelayed({
+                        if (streamGeneration.isCurrent(generation)) openStream(generation)
                     }, 500)
                 }
                 override fun onFailure(eventSource: EventSource, t: Throwable?, response: Response?) {
-                    if (generation != telemetryGeneration) return
-                    telemetry = null
+                    synchronized(this@DevDeckConnectionPlugin) {
+                        if (!streamGeneration.isCurrent(generation)) return
+                        telemetry = null
+                    }
                     notifyListeners("streamStatus", JSObject().put("connected", false).put("generation", clientGeneration))
                     if (response?.code == 401) {
                         notifyListeners("authentication", JSObject().put("authorized", false))
@@ -307,7 +314,7 @@ class DevDeckConnectionPlugin : Plugin() {
                     notifyListeners("telemetryStale", JSObject().put("generation", clientGeneration))
                     val wait = retryMs
                     retryMs = (retryMs * 2).coerceAtMost(30_000L)
-                    main.postDelayed({ if (generation == telemetryGeneration) openStream(generation) }, wait)
+                    main.postDelayed({ if (streamGeneration.isCurrent(generation)) openStream(generation) }, wait)
                 }
             }
             telemetry = EventSources.createFactory(clientFor(baseUrl, config.optString("certificateSha256"), network, streaming = true))
@@ -316,12 +323,13 @@ class DevDeckConnectionPlugin : Plugin() {
             notifyListeners("streamError", JSObject().put("message", safeMessage(e)))
             val wait = retryMs
             retryMs = (retryMs * 2).coerceAtMost(30_000L)
-            main.postDelayed({ if (generation == telemetryGeneration) openStream(generation) }, wait)
+            main.postDelayed({ if (streamGeneration.isCurrent(generation)) openStream(generation) }, wait)
         }
     }
 
+    @Synchronized
     private fun stopStream() {
-        telemetryGeneration++
+        streamGeneration.advance()
         telemetry?.cancel()
         telemetry = null
         lastEventId = ""
@@ -344,6 +352,7 @@ class DevDeckConnectionPlugin : Plugin() {
         val key = "$baseUrl|$fingerprint|$network|$streaming"
         clients[key]?.let { return it }
         val builder = OkHttpClient.Builder().connectTimeout(2, TimeUnit.SECONDS)
+            .retryOnConnectionFailure(false)
             .readTimeout(if (streaming) 0 else 7, TimeUnit.SECONDS).writeTimeout(5, TimeUnit.SECONDS)
             .callTimeout(if (streaming) 0 else 8, TimeUnit.SECONDS).followRedirects(false).followSslRedirects(false)
         if (network != null) {
@@ -356,7 +365,7 @@ class DevDeckConnectionPlugin : Plugin() {
         if (uri.scheme == "https") {
             val normalized = normalizeFingerprint(fingerprint)
             if (normalized.isBlank()) throw IllegalStateException("Paired server certificate fingerprint missing")
-            val trust = PinnedTrustManager(normalized)
+            val trust = PairedServerTrustManager(normalized)
             val ssl = SSLContext.getInstance("TLS").apply { init(null, arrayOf(trust), SecureRandom()) }
             builder.sslSocketFactory(ssl.socketFactory, trust)
         } else if (!(BuildConfig.DEBUG && uri.scheme == "http" && (uri.host == "127.0.0.1" || uri.host == "localhost"))) {
@@ -371,44 +380,17 @@ class DevDeckConnectionPlugin : Plugin() {
         }
     }
 
-    private fun validateBaseUrl(value: String, allowDevLoopback: Boolean) {
-        val uri = URI(value)
-        if (uri.userInfo != null || uri.query != null || uri.fragment != null || uri.path.isNotEmpty())
-            throw IllegalArgumentException("Server address must be an origin URL")
-        if (uri.scheme == "https" && uri.host != null) return
-        if (allowDevLoopback && BuildConfig.DEBUG && uri.scheme == "http" && uri.host in setOf("127.0.0.1", "localhost")) return
-        throw IllegalArgumentException("Use HTTPS for server connections")
-    }
-
-    private fun validateFingerprint(value: String) {
-        if (!normalizeFingerprint(value).matches(Regex("[A-Fa-f0-9]{64}")))
-            throw IllegalArgumentException("Expected a SHA-256 certificate fingerprint")
-    }
-
-    private fun normalizeFingerprint(value: String): String = value.replace(Regex("[^A-Fa-f0-9]"), "").uppercase()
+    private fun validateBaseUrl(value: String, allowDevLoopback: Boolean) =
+        ConnectionSecurity.validateBaseUrl(value, allowDevLoopback, BuildConfig.DEBUG)
+    private fun validateFingerprint(value: String) = ConnectionSecurity.validateFingerprint(value)
+    private fun normalizeFingerprint(value: String): String = ConnectionSecurity.normalizeFingerprint(value)
     private fun readConfig(): JSONObject? = secretBox.read()?.let { JSONObject(it) }
     private fun writeConfig(config: JSONObject) = secretBox.write(config.toString())
     private fun safeMessage(error: Throwable): String = (error.message ?: "Connection unavailable").take(160)
 
-    private class PinnedTrustManager(private val expected: String) : X509TrustManager {
-        override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
-        override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) { }
-        override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {
-            if (chain.isEmpty()) throw CertificateException("Empty certificate chain")
-            chain.first().checkValidity()
-            val usage = chain.first().extendedKeyUsage
-            if (usage != null && "1.3.6.1.5.5.7.3.1" !in usage)
-                throw CertificateException("Certificate is not valid for TLS server authentication")
-            val actual = MessageDigest.getInstance("SHA-256").digest(chain.first().encoded)
-                .joinToString("") { "%02X".format(it) }
-            if (!MessageDigest.isEqual(actual.toByteArray(), expected.toByteArray()))
-                throw CertificateException("Server certificate fingerprint does not match the paired computer")
-        }
-    }
-
-    private class SecretBox(private val context: Context) {
-        private val prefs = context.getSharedPreferences("devdeck_secure", Context.MODE_PRIVATE)
-        private val alias = "devdeck.android.credentials.v1"
+    internal class SecretBox(private val context: Context, prefsName: String = "devdeck_secure",
+                             private val alias: String = "devdeck.android.credentials.v1") {
+        private val prefs = context.getSharedPreferences(prefsName, Context.MODE_PRIVATE)
 
         fun write(value: String) {
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")

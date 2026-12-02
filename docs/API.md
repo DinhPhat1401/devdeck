@@ -2,8 +2,8 @@
 
 | Method and path | Port | Access | Result |
 | --- | --- | --- | --- |
-| GET /api/v1/health | 8080 (also via 5173 in development) | Public on loopback | 200 with the public response envelope |
-| GET /actuator/health | 8080 | Public on loopback | Spring Actuator status without component details |
+| GET /api/v1/health | 10000 (also via 5173 in development) | Public on loopback | 200 with the public response envelope |
+| GET /actuator/health | 10000 | Public on loopback | Spring Actuator status without component details |
 | GET /internal/health | 8765 | Internal bearer token | 200 with `{"status":"UP"}` |
 
 ## Public response
@@ -23,6 +23,10 @@ Invoke-RestMethod http://127.0.0.1:8765/internal/health -Headers @{ Authorizatio
 ```
 
 ## Server-sent events
+
+Phase 9.1 contract: `telemetry` JSON data is the **flat Metrics v1 object**, matching `GET /api/v1/system/metrics` response `data`. Its top-level fields are `sampledAt`, `cpuPercent`, `memory`, `disks`, `batteries`, `networks`, `uptimeSeconds` and `hardwareSensors`. It has no ApiResponse envelope or `{info, metrics}` wrapper. The shared fixture is `contracts/telemetry-metrics-v1.json`; Java serialization and browser/native parser regressions consume it. Invalid stream payloads are rejected and mark telemetry stale.
+
+Streams belong to the authenticated device principal. Registration shares a lock with revocation; successful revocation closes that device's existing streams and fences queued delivery. Bytes already transmitted cannot be recalled. New/reconnecting requests authenticate again. The normal 120-second stream lifetime remains independent of revocation.
 
 `GET /api/v1/system/events` requires the device bearer token and returns `text/event-stream`. It publishes the same immutable snapshot as `GET /api/v1/system/metrics` about once per second. Use the `telemetry` event ID as a monotonically increasing reconnect cursor. The response advertises a 3-second retry. Reconnect requests may send `Last-Event-ID`; the backend resynchronizes with the newest complete snapshot instead of retaining an unbounded replay log. A `stale` event signals a stopped/stale collector and the connection closes so the client can reconnect. Disconnected senders are removed, the number of concurrent clients is bounded, and a saturated sender queue drops old snapshots in favor of newer ones.
 
@@ -46,7 +50,7 @@ Launch returns 400 for malformed IDs or extra input, 401 for missing/incorrect c
 
 ```powershell
 $headers = @{ Authorization = "Bearer $env:DEVDECK_DEVICE_TOKEN" }
-$api = 'http://127.0.0.1:8080/api/v1'
+$api = 'http://127.0.0.1:10000/api/v1'
 Invoke-RestMethod "$api/system/metrics" -Headers $headers
 Invoke-RestMethod "$api/apps" -Headers $headers
 $commandId = [Guid]::NewGuid().ToString()
@@ -119,7 +123,7 @@ The status endpoint derives USB only from a loopback request, a non-legacy paire
 
 ## Optional TLS listeners
 
-The default backend stays on `127.0.0.1:8080`. Set `DEVDECK_NETWORK_ENABLED=true`, `DEVDECK_WIFI_BIND_ADDRESS` to an assigned private LAN address, and `DEVDECK_TLS_KEYSTORE`, `DEVDECK_TLS_KEYSTORE_PASSWORD` and optional `DEVDECK_TLS_KEYSTORE_TYPE` to enable two additional TLS listeners: Wi-Fi HTTPS on `DEVDECK_WIFI_PORT` (default 8443) and loopback USB HTTPS on `DEVDECK_USB_PORT` (default 8444). The configured certificate SAN must include the Wi-Fi address/name and `127.0.0.1`. `DEVDECK_CERTIFICATE_SHA256` is included in diagnostics; verify the certificate's actual SHA-256 leaf fingerprint with `scripts/get-cert-fingerprint.ps1` and enter that fingerprint during Android pairing. Never use a public/wildcard bind address.
+The default backend stays on `127.0.0.1:10000`. Set `DEVDECK_NETWORK_ENABLED=true`, `DEVDECK_WIFI_BIND_ADDRESS` to an assigned private LAN address, and `DEVDECK_TLS_KEYSTORE`, `DEVDECK_TLS_KEYSTORE_PASSWORD` and optional `DEVDECK_TLS_KEYSTORE_TYPE` to enable two additional TLS listeners: Wi-Fi HTTPS on `DEVDECK_WIFI_PORT` (default 8443) and loopback USB HTTPS on `DEVDECK_USB_PORT` (default 8444). The configured certificate SAN must include the Wi-Fi address/name and `127.0.0.1`. `DEVDECK_CERTIFICATE_SHA256` is included in diagnostics; verify the certificate's actual SHA-256 leaf fingerprint with `scripts/get-cert-fingerprint.ps1` and enter that fingerprint during Android pairing. Never use a public/wildcard bind address.
 
 ## Idempotent side effects
 
