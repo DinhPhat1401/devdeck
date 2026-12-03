@@ -19,7 +19,7 @@ const mib = (value?: number | null) => value == null ? 'Unavailable' : (value / 
 const cpu = (value?: number | null) => value == null ? 'Unavailable' : value.toFixed(2) + '%'
 export function RuntimeDiagnostics() {
   const token = useSession(s => s.token)
-  const ready = useControlAccess()
+  const ready = useControlAccess('FULL_CONTROL')
   const connection = useConnection()
   const query = useQuery({
     queryKey: ['runtime-diagnostics', connection.generation], enabled: ready,

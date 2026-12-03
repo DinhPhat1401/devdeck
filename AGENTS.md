@@ -245,3 +245,14 @@ Respond to the user in Vietnamese while keeping source code, identifiers, commen
 - Keep one sampler per provider, cache readings on REST, and use bounded authenticated demand.
 - Standby and pause release expensive hardware resources while leaving ordinary authenticated controls available.
 - Keep discrete GPU sleep unknown unless verified by a reliable low-impact method. Do not change Windows power plans automatically.
+
+## Phase 9.2 pairing and lifecycle rules
+
+- Pairing opens only through the separately authenticated local owner boundary. A QR secret creates a pending request; no controller credential is issued before explicit Windows approval.
+- Provision protocol-v2 SPKI trust through a trusted local QR. Preserve the stable logical hostname SAN, certificate hostname checks and Wi-Fi Network binding across DHCP changes. DNS-SD records and manual addresses are untrusted hints.
+- Preserve opaque short-lived access, rotating refresh verification hashes, native Keystore storage and owner-assigned permission profiles. FULL_CONTROL never grants pairing administration.
+- Production browser sessions are short-lived and loopback-only; never restore a production static controller token. Never retry ambiguous dispatched credential rotation automatically.
+- The C# AdbTunnelManager is the only mapping mutation owner. Scripts and tray delegate; persist intent before mapping creation and fail closed on uncertain ownership. Verify the selected physical USB transport, never infer it from serial syntax alone.
+- Expose the limitation that a global reverse mapping cannot attribute an exact HTTP client to a physical phone. Keep tunnel, TLS identity and controller authentication distinct.
+- Persist explicit private adapter approval; public/unknown network classification or unavailable Agent disables optional LAN. Keep USB TLS independent.
+- Phase 9.2 changes require independent security re-audit before release. Physical instrumentation must preserve real app data and use isolated credentials, ports and storage.

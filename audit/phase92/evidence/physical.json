@@ -1,0 +1,9 @@
+{
+  "fixture": "Phase 9.2 isolated physical Android",
+  "installedWithDataRetained": true,
+  "ownerApproval": true,
+  "instrumentation": "5 passed: storage, QR validation, real TLS/hostname, owner approval, rotation/revocation",
+  "usbRestoration": "physical USB mapping restored after owned Agent restart without prompts",
+  "cleanup": "Verified dedicated reverse mapping absent and all fixture listener ports closed; real app data/pairing retained; no firewall/autostart changes.",
+  "finalPackageLifecycle": "PASS: strict selected USB restore before/after noninteractive restart, bundled assets, seven harmless TLS/API/SSE/revoke checks"
+}

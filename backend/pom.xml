@@ -14,6 +14,7 @@
     <project.build.outputTimestamp>2026-01-01T00:00:00Z</project.build.outputTimestamp>
   </properties>
   <dependencies>
+    <dependency><groupId>org.jmdns</groupId><artifactId>jmdns</artifactId><version>3.6.5</version></dependency>
     <dependency>
       <groupId>com.github.oshi</groupId>
       <artifactId>oshi-core</artifactId>

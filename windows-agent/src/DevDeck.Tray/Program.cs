@@ -40,7 +40,10 @@ internal sealed class HostTray : ApplicationContext
         Add(menu, "Stop DEVDECK", () => Run("stop", false));
         Add(menu, "Restart DEVDECK", () => Run("restart", false));
         Add(menu, "Open Dashboard", () => OpenPage("/"));
-        Add(menu, "Pair Android Device", () => Run("status", true, "-PairDevice"));
+        Add(menu, "Pair Android Device", () => ShowOwnerWindow(true));
+        Add(menu, "Trusted Devices", () => ShowOwnerWindow(false));
+        Add(menu, "Register USB Phone", () => ShowConnectivityWindow(false));
+        Add(menu, "Private LAN / USB Only", () => ShowConnectivityWindow(true));
         Add(menu, "Connection Status", () => Run("status", true));
         Add(menu, "Resource Usage", () => Run("diagnostics", true));
         var monitoring = new ToolStripMenuItem("Monitoring Mode");
@@ -76,6 +79,16 @@ internal sealed class HostTray : ApplicationContext
         }
     }
 
+    private Task ShowConnectivityWindow(bool lan) {
+        try { using Form window = lan ? new LanConfigurationWindow(_data) : new UsbRegistrationWindow(_data); window.ShowDialog(); }
+        catch (Exception) { MessageBox.Show("Start DEVDECK as this Windows user and verify setup.", "DEVDECK"); }
+        return Task.CompletedTask;
+    }
+    private Task ShowOwnerWindow(bool pair) {
+        try { using Form window = pair ? new PairingWindow(_data) : new TrustedDevicesWindow(_data); window.ShowDialog(); }
+        catch (Exception) { MessageBox.Show("Owner management unavailable. Run setup as this Windows user first.", "DEVDECK"); }
+        return Task.CompletedTask;
+    }
     private static void Add(ToolStripDropDown menu, string label, Func<Task> action) =>
         menu.Items.Add(label, null, async (_, _) => await action());
 
@@ -112,7 +125,8 @@ internal sealed class HostTray : ApplicationContext
             if (show) MessageBox.Show(message.Length > 0 ? message : "Done.", "DEVDECK");
             return true;
         }
-        catch (Exception) { MessageBox.Show("DEVDECK could not run the operation.", "DEVDECK"); return false; }
+        catch (System.ComponentModel.Win32Exception) { MessageBox.Show("Install PowerShell 7.4 or later (pwsh.exe), then retry. Windows PowerShell 5.1 is not supported.", "DEVDECK"); return false; }
+        catch (Exception) { MessageBox.Show("DEVDECK could not run the operation. Verify PowerShell 7.4+ and inspect the startup logs.", "DEVDECK"); return false; }
         finally { _busy = false; Refresh(); }
     }
 

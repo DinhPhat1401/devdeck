@@ -1,20 +1,9 @@
 package dev.devdeck.connection;
 
-import java.net.InetAddress;
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.Base64;
-import java.util.Map;
-import java.util.TreeMap;
-import java.util.concurrent.ConcurrentHashMap;
+import java.security.*;
+import java.time.*;
+import java.util.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -22,163 +11,89 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 class PairingService {
-    record Paired(String deviceId, String token, String serverId, String serverName) {}
-    private record Rate(int attempts, Instant windowStarted, Instant blockedUntil) {}
-    private record PairingRecord(Instant expiresAt, boolean used) {}
-
-    private static final Duration VALID_FOR = Duration.ofMinutes(10);
-    private static final Duration RATE_WINDOW = Duration.ofMinutes(10);
-    private static final int MAX_RATE_ENTRIES = 2_048;
+    record Invitation(int version, String sessionId, String code, Instant expiresAt, String serverId) {}
+    record Negotiation(String requestId, String ticket, String verification, Instant expiresAt, String state) {}
+    record Pending(String requestId, String deviceName, PermissionProfile requestedProfile, String verification, Instant requestedAt, Instant expiresAt, String state) {}
+    record Paired(String deviceId, String token, Instant expiresAt, String refreshToken, Instant refreshExpiresAt,
+                  PermissionProfile profile, String serverId, String serverName) {}
+    private static final SecureRandom RANDOM = new SecureRandom();
     private final DeviceCredentialStore credentials;
-    private final ConcurrentHashMap<String, Rate> rates = new ConcurrentHashMap<>();
-    record Invitation(String code, Instant expiresAt, String serverId) {}
-    private static final java.security.SecureRandom RANDOM = new java.security.SecureRandom();
-    private byte[] configuredCodeDigest;
-    private final ServerIdentityStore serverIdentity;
-    private final Path stateFile;
-    private final Map<String, PairingRecord> pairingHistory;
-    private Instant expiresAt;
-    private boolean used;
-
-    PairingService(DeviceCredentialStore credentials,
-                   @Value("${devdeck.pairing-code:}") String configuredCode,
-                   ServerIdentityStore serverIdentity,
-                   @Value("${devdeck.pairing-state-file:${user.home}/.devdeck/pairing-state}") String stateFile,
-                   @Value("${devdeck.pairing-expires-at:}") String configuredExpiry) {
-        this.credentials = credentials;
-
-        this.configuredCodeDigest = configuredCode.isBlank() ? null : digest(configuredCode);
-        this.serverIdentity = serverIdentity;
-        this.stateFile = Path.of(stateFile).toAbsolutePath().normalize();
-        this.pairingHistory = loadHistory(this.stateFile);
-        String codeKey = configuredCodeDigest == null ? null : encode(configuredCodeDigest);
-        PairingRecord existing = codeKey == null ? null : pairingHistory.get(codeKey);
-        if (existing != null) {
-            this.expiresAt = existing.expiresAt();
-            this.used = existing.used();
-        } else {
-            this.expiresAt = parseExpiry(configuredExpiry);
-            if (!configuredCode.isBlank()) {
-                pairingHistory.put(codeKey, new PairingRecord(this.expiresAt, false));
-                persistHistory(this.stateFile, pairingHistory);
-            }
-        }
+    private final ServerIdentityStore identity;
+    private final Map<String, Attempt> attempts = new HashMap<>();
+    private Session session;
+    private Request pending;
+    private Clock clock = Clock.systemUTC();
+    private record Session(String id, String hash, Instant expires) {}
+    private record Attempt(int count, Instant reset) {}
+    private static final class Request {
+        String id, ticketHash, name, verification, state = "PENDING";
+        PermissionProfile requested, approved;
+        Instant created, expires;
     }
-
+    // Old environment invitations are deliberately ignored. Every session needs a fresh owner action.
+    PairingService(DeviceCredentialStore credentials, @Value("${devdeck.pairing-code:}") String unusedCode,
+                   ServerIdentityStore identity, @Value("${devdeck.pairing-state-file:${user.home}/.devdeck/pairing-state}") String unusedFile,
+                   @Value("${devdeck.pairing-expires-at:}") String unusedExpiry) {
+        this.credentials = credentials; this.identity = identity;
+    }
+    void clock(Clock value) { clock = value; }
     synchronized Invitation invite() {
-        var now = Instant.now();
-        pairingHistory.entrySet().removeIf(entry -> entry.getValue().expiresAt().plus(Duration.ofDays(1)).isBefore(now));
-        if (pairingHistory.size() >= 256)
-            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Pairing issuance limit reached");
-        byte[] entropy = new byte[24];
-        RANDOM.nextBytes(entropy);
-        String code = encode(entropy);
-        var secret = digest(code);
-        var deadline = now.plus(Duration.ofMinutes(5));
-        pairingHistory.put(encode(secret), new PairingRecord(deadline, false));
-        persistHistory(stateFile, pairingHistory);
-        configuredCodeDigest = secret;
-        expiresAt = deadline;
-        used = false;
-        return new Invitation(code, deadline, serverIdentity.id());
+        String code = secret(); Instant expiry = clock.instant().plusSeconds(120);
+        session = new Session(UUID.randomUUID().toString(), hash(code), expiry);
+        pending = null;
+        return new Invitation(2, session.id(), code, expiry, identity.id());
     }
-
-    synchronized Paired exchange(String suppliedCode, String remoteAddress) {
-        var key = safeAddress(remoteAddress);
-        var now = Instant.now();
-        var current = rateFor(key, now);
-        if (now.isBefore(current.blockedUntil())) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
-        boolean matches = suppliedCode != null && configuredCodeDigest != null
-                && MessageDigest.isEqual(configuredCodeDigest, digest(suppliedCode));
-        if (!matches || now.isAfter(expiresAt) || used) {
-            var attempts = current.attempts() + 1;
-            rates.put(key, new Rate(attempts, current.windowStarted(), attempts >= 5 ? now.plus(RATE_WINDOW) : Instant.EPOCH));
-            throw new ResponseStatusException(used || now.isAfter(expiresAt) ? HttpStatus.GONE : HttpStatus.UNAUTHORIZED,
-                    "Pairing code invalid, expired or already used");
-        }
-        String codeKey = encode(configuredCodeDigest);
-        pairingHistory.put(codeKey, new PairingRecord(expiresAt, true));
-        persistHistory(stateFile, pairingHistory);
-        used = true;
-        rates.remove(key);
-        var issued = credentials.issue();
-        String serverName;
-        try { serverName = java.net.InetAddress.getLocalHost().getHostName(); }
-        catch (java.net.UnknownHostException e) { serverName = "DEVDECK computer"; }
-        return new Paired(issued.id(), issued.token(), serverIdentity.id(), serverName);
+    synchronized boolean available() { return session != null && clock.instant().isBefore(session.expires()); }
+    synchronized void cancel() { session = null; pending = null; }
+    synchronized Negotiation begin(String sessionId, String code, String name, PermissionProfile profile, String remote) {
+        budget(remote);
+        if (!available() || !session.id().equals(sessionId) || !equal(session.hash(), hash(code)))
+            throw new ResponseStatusException(HttpStatus.GONE, "Pairing unavailable, expired or consumed");
+        var request = new Request(); request.id = UUID.randomUUID().toString();
+        String ticket = secret(); request.ticketHash = hash(ticket); request.name = name; request.requested = profile;
+        request.created = clock.instant(); request.expires = session.expires();
+        // Both devices compare this value; it is not an authentication PIN.
+        request.verification = hash(session.id() + ":" + code + ":" + request.id).substring(0, 12).toUpperCase(Locale.ROOT);
+        pending = request; session = null;
+        return new Negotiation(request.id, ticket, request.verification, request.expires, request.state);
     }
-
-    private Rate rateFor(String key, Instant now) {
-        var current = rates.get(key);
-        if (current != null && now.isBefore(current.windowStarted().plus(RATE_WINDOW))) return current;
-        if (current != null) rates.remove(key, current);
-        if (rates.size() >= MAX_RATE_ENTRIES) {
-            rates.entrySet().removeIf(entry -> now.isAfter(entry.getValue().windowStarted().plus(RATE_WINDOW))
-                    && now.isAfter(entry.getValue().blockedUntil()));
-            if (rates.size() >= MAX_RATE_ENTRIES)
-                throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Pairing rate limit is full");
-        }
-        return new Rate(0, now, Instant.EPOCH);
+    synchronized Pending pending() {
+        if (pending == null || !clock.instant().isBefore(pending.expires)) return null;
+        return new Pending(pending.id, pending.name, pending.requested, pending.verification, pending.created, pending.expires, pending.state);
     }
-
-    private String safeAddress(String value) {
-        try {
-            var address = InetAddress.getByName(value);
-            if (address.isLoopbackAddress()) return "loopback";
-            return address.getHostAddress();
-        } catch (Exception e) { return "unknown"; }
+    synchronized void decide(String id, boolean approve, PermissionProfile profile) {
+        if (pending() == null || !pending.id.equals(id) || !"PENDING".equals(pending.state))
+            throw new ResponseStatusException(HttpStatus.GONE, "Pairing request no longer pending");
+        pending.approved = Objects.requireNonNull(profile);
+        pending.state = approve ? "APPROVED" : "REJECTED";
     }
-
-    private Instant parseExpiry(String value) {
-        if (value == null || value.isBlank()) return Instant.now().plus(VALID_FOR);
-        try { return Instant.parse(value); }
-        catch (Exception e) { throw new IllegalStateException("Invalid DEVDECK_PAIRING_EXPIRES_AT value", e); }
+    synchronized Object claim(String id, String ticket, String remote) {
+        budget(remote);
+        if (pending() == null || !pending.id.equals(id) || !equal(pending.ticketHash, hash(ticket)))
+            throw new ResponseStatusException(HttpStatus.GONE, "Pairing request unavailable");
+        if ("PENDING".equals(pending.state)) return Map.of("state", "PENDING", "verification", pending.verification);
+        if (!"APPROVED".equals(pending.state)) throw new ResponseStatusException(HttpStatus.GONE, "Pairing request closed");
+        var grant = credentials.issue(pending.name, pending.approved); pending.state = "CLAIMED";
+        return new Paired(grant.id(), grant.token(), grant.expiresAt(), grant.refreshToken(), grant.refreshExpiresAt(),
+                grant.profile(), identity.id(), localName());
     }
-
-    private static byte[] digest(String value) {
-        try { return MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)); }
-        catch (NoSuchAlgorithmException e) { throw new IllegalStateException("SHA-256 is unavailable", e); }
+    static String localName() {
+        try { return java.net.InetAddress.getLocalHost().getHostName(); } catch (Exception ex) { return "DEVDECK Host"; }
     }
-
-    private static String encode(byte[] digest) { return Base64.getUrlEncoder().withoutPadding().encodeToString(digest); }
-
-    private static Map<String, PairingRecord> loadHistory(Path file) {
-        var history = new TreeMap<String, PairingRecord>();
-        try {
-            if (!Files.exists(file)) return history;
-            for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
-                String[] parts = line.split("\\t", -1);
-                if (parts.length != 3 || parts[0].length() != 43) throw new IllegalStateException("Invalid pairing state record");
-                Base64.getUrlDecoder().decode(parts[0]);
-                boolean used;
-                if ("true".equals(parts[2])) used = true;
-                else if ("false".equals(parts[2])) used = false;
-                else throw new IllegalStateException("Invalid pairing state flag");
-                if (history.put(parts[0], new PairingRecord(Instant.parse(parts[1]), used)) != null)
-                    throw new IllegalStateException("Duplicate pairing state record");
-            }
-            return history;
-        } catch (IOException | IllegalArgumentException e) {
-            throw new IllegalStateException("Unable to read pairing state safely", e);
-        }
+    synchronized void rateLimit(String remote) { budget(remote); }
+    private void budget(String remote) {
+        var now = clock.instant(); attempts.entrySet().removeIf(e -> !now.isBefore(e.getValue().reset()));
+        String key = remote == null ? "unknown" : remote;
+        if (attempts.size() >= 2048 && !attempts.containsKey(key)) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
+        var attempt = attempts.getOrDefault(key, new Attempt(0, now.plusSeconds(120)));
+        if (attempt.count() >= 80) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
+        attempts.put(key, new Attempt(attempt.count() + 1, attempt.reset()));
     }
-
-    private static void persistHistory(Path file, Map<String, PairingRecord> history) {
-        Path parent = file.getParent();
-        Path temporary = null;
-        try {
-            if (parent != null) Files.createDirectories(parent);
-            temporary = Files.createTempFile(parent, "pairing-state-", ".tmp");
-            var content = new StringBuilder();
-            history.forEach((hash, record) -> content.append(hash).append('\t').append(record.expiresAt())
-                    .append('\t').append(record.used()).append('\n'));
-            Files.writeString(temporary, content, StandardCharsets.UTF_8);
-            try { Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING); }
-            catch (AtomicMoveNotSupportedException e) { Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING); }
-        } catch (IOException e) {
-            throw new IllegalStateException("Unable to persist pairing state safely", e);
-        } finally {
-            if (temporary != null) try { Files.deleteIfExists(temporary); } catch (IOException ignored) { }
-        }
+    private static String secret() { byte[] value = new byte[32]; RANDOM.nextBytes(value); return Base64.getUrlEncoder().withoutPadding().encodeToString(value); }
+    private static String hash(String value) {
+        if (value == null || value.length() > 256) return "";
+        try { return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8))); }
+        catch (NoSuchAlgorithmException ex) { throw new IllegalStateException(ex); }
     }
+    private static boolean equal(String a, String b) { return MessageDigest.isEqual(a.getBytes(StandardCharsets.UTF_8), b.getBytes(StandardCharsets.UTF_8)); }
 }

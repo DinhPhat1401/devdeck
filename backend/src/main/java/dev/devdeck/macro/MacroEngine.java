@@ -138,6 +138,14 @@ public class MacroEngine {
         return entry.execution();
     }
 
+    @org.springframework.context.event.EventListener
+    public synchronized void revoked(dev.devdeck.connection.DeviceCredentialStore.DeviceRevoked event) {
+        for (var item : new java.util.ArrayList<>(executions.entrySet())) {
+            if (item.getValue().owner().equals(event.deviceId()) && active(item.getValue().execution().state()))
+                cancel(event.deviceId(), item.getKey());
+        }
+    }
+
     synchronized Execution cancel(String owner, UUID id) {
         var run = get(owner, id);
         if (run.state() == State.PENDING) {
@@ -169,7 +177,10 @@ public class MacroEngine {
                 }
 
                 Future<StepResult> task;
-                try { task = stepWorker.submit(() -> actions.run(step)); }
+                try { task = stepWorker.submit(() -> {
+                    synchronized (this) { if (cancelled.contains(id) || !active(executions.get(id).execution().state())) return new StepResult(step.id(), "SKIPPED", "Authorization revoked or execution cancelled before dispatch"); }
+                    return actions.run(step);
+                }); }
                 catch (RejectedExecutionException ex) {
                     update(id, failureState(results), index, results, "Previous action is still stopping");
                     return;

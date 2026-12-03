@@ -37,6 +37,7 @@ public class ControlTests {
         var token = Guid.NewGuid().ToString();
         using var app = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
             b.UseSetting("DEVDECK_AGENT_TOKEN", token).UseSetting("DEVDECK_AGENT_PORT", "0")
+                .UseSetting("DEVDECK_ADB_SELECTION_FILE", Path.Combine(Path.GetTempPath(), "devdeck-agent-test-" + Guid.NewGuid().ToString("N"), "selection.json"))
                 .UseSetting("DEVDECK_MIN_BRIGHTNESS","15").ConfigureServices(s => {
                 s.AddSingleton<IAudioProvider>(new FakeHardware());
                 s.AddSingleton<IDisplayProvider>(new FakeHardware());
@@ -60,6 +61,7 @@ public class ControlTests {
         var token = Guid.NewGuid().ToString();
         using var app = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
             b.UseSetting("DEVDECK_AGENT_TOKEN", token).UseSetting("DEVDECK_AGENT_PORT", "0")
+                .UseSetting("DEVDECK_ADB_SELECTION_FILE", Path.Combine(Path.GetTempPath(), "devdeck-agent-test-" + Guid.NewGuid().ToString("N"), "selection.json"))
                 .ConfigureServices(s => {
                     s.AddSingleton<IAudioSessionProvider>(new FakeHardware());
                     s.AddSingleton<IMicrophoneProvider>(new FakeHardware());

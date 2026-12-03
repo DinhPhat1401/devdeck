@@ -11,19 +11,18 @@ $secrets = Get-ProductionSecrets $DataRoot
 $cert = Get-Content -LiteralPath (Join-Path $DataRoot 'certificate.json') -Raw | ConvertFrom-Json
 if ($ShowBrowserToken) {
     if (!$config.web) { throw 'The browser dashboard is disabled.' }
-    Write-Host "Enter this bearer token in the dashboard Settings: $($secrets.browser)"
+    $session = (Invoke-Local $config.httpPort "/api/v1/local/browser-session" $secrets.operator "POST").data
+    Write-Host "Enter this local-only access token in dashboard Settings (expires $($session.expiresAt)): $($session.token)"
     return
 }
-$wifiHost = if ($config.wifiAddress.Contains(':')) { '['+$config.wifiAddress+']' } else { $config.wifiAddress }
-$lan = if ($config.wifiEnabled) { "https://${wifiHost}:$($config.wifiPort)" } else { 'Disabled' }
-if ($PairDevice) {
-    if (!$backend) { throw 'DEVDECK backend is not running.' }
-    $invite = (Invoke-Local $run.httpPort '/api/v1/local/pair' $secrets.operator 'POST').data
-    Write-Host "Pairing code: $($invite.code) (expires $($invite.expiresAt))"
-    Write-Host "USB: https://127.0.0.1:$($config.usbPort)   Wi-Fi: $lan"
-    Write-Host "Trust via this local SHA-256 fingerprint: $($cert.fingerprint)"
-    return
-}
+$lan = 'Disabled or unavailable'
+try {
+    if ($backend) {
+        $actual = (Invoke-Local $config.httpPort '/api/v1/local/lan' $secrets.operator).data.status
+        if ($actual.enabled) { $lan = "https://$($actual.hostname):$($actual.port)" }
+    }
+} catch {}
+if ($PairDevice) { throw 'Open Pair Android Device from the DEVDECK Windows tray. Pairing now requires QR trust provisioning and explicit local approval.' }
 $health = 'Unavailable'
 $usb = 'Unavailable'
 try { if ($backend) { $health = (Invoke-Local $run.httpPort '/api/v1/health' $null).data.status } } catch {}

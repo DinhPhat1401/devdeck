@@ -45,6 +45,7 @@ import javax.net.ssl.SSLContext
 class DevDeckConnectionPlugin : Plugin() {
     private val jsonType = "application/json; charset=utf-8".toMediaType()
     private val main = Handler(Looper.getMainLooper())
+    private val discovery by lazy { HostDiscovery(context) }
     private val secretBox by lazy { SecretBox(context) }
     private var telemetry: EventSource? = null
     private val streamGeneration = StreamGeneration()
@@ -66,8 +67,16 @@ class DevDeckConnectionPlugin : Plugin() {
         manager.registerNetworkCallback(NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build(), callback)
     }
 
+    override fun handleOnPause() {
+        activeCommandRoute = ""; commandEpoch += 1
+        stopStream(); discovery.stop()
+        super.handleOnPause()
+    }
+
     override fun handleOnDestroy() {
         stopStream()
+        workers.shutdownNow()
+        discovery.stop()
         synchronized(this) {
             clients.values.forEach { it.dispatcher.cancelAll(); it.connectionPool.evictAll(); it.dispatcher.executorService.shutdown() }
             clients.clear()
@@ -80,11 +89,35 @@ class DevDeckConnectionPlugin : Plugin() {
     }
 
     @PluginMethod
+    fun discover(call: PluginCall) {
+        if (wifiNetwork() == null) return call.reject("Wi-Fi unavailable")
+        discovery.start()
+        main.postDelayed({ call.resolve(JSObject().put("hosts", discovery.snapshot())) }, 8200)
+    }
+    @PluginMethod
+    fun scanQr(call: PluginCall) {
+        val options = com.journeyapps.barcodescanner.ScanOptions().setDesiredBarcodeFormats(com.journeyapps.barcodescanner.ScanOptions.QR_CODE)
+            .setPrompt("Scan the QR displayed by DEVDECK on your Windows computer").setBeepEnabled(false).setOrientationLocked(false)
+        startActivityForResult(call, options.createScanIntent(context), "qrResult")
+    }
+    @com.getcapacitor.annotation.ActivityCallback
+    private fun qrResult(call: PluginCall?, result: androidx.activity.result.ActivityResult) {
+        if (call == null) return
+        val scanned = com.journeyapps.barcodescanner.ScanIntentResult.parseActivityResult(result.resultCode, result.data).contents
+        try {
+            if (scanned == null) return call.reject("Scan cancelled")
+            PairingPayload.parse(scanned)
+            call.resolve(JSObject().put("payload", scanned))
+        } catch (_: Exception) { call.reject("Invalid or expired DEVDECK QR") }
+    }
+    @PluginMethod
     fun inspect(call: PluginCall) {
         val saved = readConfig()
         val wifi = wifiNetwork()
+        if (wifi != null && saved != null) discovery.start()
         val result = JSObject()
         result.put("paired", saved?.optString("token")?.isNotBlank() == true)
+        result.put("permissionProfile", saved?.optString("permissionProfile"))
         result.put("serverId", saved?.optString("serverId"))
         result.put("serverName", saved?.optString("serverName"))
         result.put("wifiBaseUrl", saved?.optString("wifiBaseUrl"))
@@ -105,146 +138,163 @@ class DevDeckConnectionPlugin : Plugin() {
         call.resolve(JSObject().put("preference", preference))
     }
 
+    private val pairingEpoch = java.util.concurrent.atomic.AtomicLong()
+    private val pairingBusy = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val authLock = Any()
+    private val workers = java.util.concurrent.ThreadPoolExecutor(2, 2, 0, TimeUnit.SECONDS,
+        java.util.concurrent.ArrayBlockingQueue(32), java.util.concurrent.ThreadPoolExecutor.AbortPolicy())
+    @Volatile private var commandEpoch = 0L
+    @Volatile private var activeCommandRoute = ""
+
+    @PluginMethod
+    fun activate(call: PluginCall) {
+        commandEpoch = call.getInt("generation")?.toLong() ?: -1
+        activeCommandRoute = call.getString("route") ?: ""
+        call.resolve()
+    }
     @PluginMethod
     fun pair(call: PluginCall) {
-        val pluginCall = call
-        val pairingUrl = call.getString("pairingBaseUrl") ?: return call.reject("Pairing address required")
-        val wifiUrl = call.getString("wifiBaseUrl") ?: ""
-        val usbUrl = call.getString("usbBaseUrl") ?: return call.reject("USB server address required")
-        val pairingCode = call.getString("pairingCode") ?: return call.reject("Pairing code required")
-        val fingerprint = call.getString("certificateSha256") ?: ""
-        try {
-            validateBaseUrl(pairingUrl, allowDevLoopback = true)
-            if (wifiUrl.isNotBlank()) validateBaseUrl(wifiUrl, allowDevLoopback = false)
-            validateBaseUrl(usbUrl, allowDevLoopback = true)
-            val pairing = URI(pairingUrl)
-            val onUsbLoopback = pairing.host == "127.0.0.1" || pairing.host == "localhost"
-            if (!onUsbLoopback && fingerprint.isBlank()) throw IllegalArgumentException("Server certificate fingerprint is required")
-            if (pairing.scheme == "https") validateFingerprint(fingerprint)
-            val body = JSONObject().put("pairingCode", pairingCode).toString().toRequestBody(jsonType)
-            val request = Request.Builder().url("${pairingUrl.trimEnd('/')}/api/v1/pairing/exchange")
-                .post(body).build()
-            val client = clientFor(pairingUrl, fingerprint, null)
-            client.newCall(request).enqueue(object : Callback {
-                override fun onFailure(call: Call, e: IOException) { pluginCall.reject("Pairing failed: ${safeMessage(e)}") }
-                override fun onResponse(call: Call, response: Response) {
-                    response.use {
-                        if (!it.isSuccessful) return pluginCall.reject("Pairing rejected (HTTP ${it.code})")
-                        try {
-                            val envelope = JSONObject(it.body?.string() ?: "{}")
-                            if (!envelope.optBoolean("success")) throw IllegalStateException("Unexpected pairing response")
-                            val data = envelope.getJSONObject("data")
-                            val token = data.getString("token")
-                            val serverId = data.getString("serverId")
-                            val deviceId = data.getString("deviceId")
-                            if (token.length < 32 || serverId.isBlank() || !deviceId.matches(Regex("[0-9a-fA-F-]{36}")))
-                                throw IllegalStateException("Invalid pairing response")
-                            val config = JSONObject()
-                                .put("token", token)
-                                .put("deviceId", deviceId)
-                                .put("serverId", serverId)
-                                .put("serverName", data.optString("serverName"))
-                                .put("wifiBaseUrl", wifiUrl.trimEnd('/'))
-                                .put("usbBaseUrl", usbUrl.trimEnd('/'))
-                                .put("certificateSha256", normalizeFingerprint(fingerprint))
-                                .put("preference", "AUTO_USB_FIRST")
-                            writeConfig(config)
-                            pluginCall.resolve(JSObject().put("serverId", serverId).put("serverName", config.optString("serverName")))
-                        } catch (e: Exception) { pluginCall.reject("Pairing response was invalid") }
+        if (!pairingBusy.compareAndSet(false, true)) return call.reject("Pairing already in progress")
+        val pairEpoch = pairingEpoch.incrementAndGet()
+        try { workers.execute {
+            try {
+                val qr = PairingPayload.parse(call.getString("payload") ?: throw IllegalArgumentException("Trusted Windows QR payload required"))
+                val route = call.getString("route") ?: "usb"
+                require(route in setOf("usb", "wifi"))
+                val profile = call.getString("requestedProfile") ?: "MONITOR_ONLY"
+                require(profile in setOf("MONITOR_ONLY", "BASIC_CONTROL", "FULL_CONTROL"))
+                val usbUrl = "https://127.0.0.1:" + qr.getInt("usbPort")
+                val wifiUrl = "https://" + qr.getString("hostname") + ":" + qr.getInt("wifiPort")
+                val hint = call.getString("address")?.trim().orEmpty().ifBlank { qr.getString("wifiAddress") }
+                val address = if (hint.isEmpty() || PairingPayload.privateAddress(hint)) hint else {
+                    require(hint.length <= 253 && hint.matches(Regex("[A-Za-z0-9.-]+")))
+                    val wifi = wifiNetwork() ?: throw IllegalStateException("Wi-Fi unavailable")
+                    wifi.getAllByName(hint).mapNotNull { it.hostAddress }.firstOrNull { PairingPayload.privateAddress(it) }
+                        ?: throw IllegalArgumentException("Hostname has no private LAN address")
+                }
+                require(address.isEmpty() || PairingPayload.privateAddress(address))
+                val config = JSONObject().put("serverId", qr.getString("serverId")).put("serverName", qr.getString("serverName"))
+                    .put("usbBaseUrl", usbUrl).put("wifiBaseUrl", wifiUrl)
+                    .put("wifiAddress", address).put("certificateSha256", qr.getString("certificateSha256"))
+                    .put("preference", "AUTO_USB_FIRST")
+                val base = if (route == "usb") usbUrl else wifiUrl
+                val network = if (route == "wifi") wifiNetwork() ?: throw IllegalStateException("Wi-Fi unavailable") else null
+                val client = clientFor(base, config.getString("certificateSha256"), network, resolvedAddress = address)
+                fun post(path: String, body: JSONObject): JSONObject {
+                    val request = Request.Builder().url(base + path).post(body.toString().toRequestBody(jsonType)).build()
+                    client.newCall(request).execute().use {
+                        check(it.isSuccessful) { "Pairing unavailable or rejected (HTTP ${it.code})" }
+                        return JSONObject(it.body?.string().orEmpty()).getJSONObject("data")
                     }
                 }
-            })
-        } catch (e: Exception) { call.reject("Pairing configuration is invalid: ${safeMessage(e)}") }
+                val negotiation = post("/api/v1/pairing/exchange", JSONObject().put("sessionId", qr.getString("sessionId"))
+                    .put("pairingCode", qr.getString("pairingCode")).put("deviceName", android.os.Build.MODEL.take(64))
+                    .put("requestedProfile", profile))
+                notifyListeners("pairingProgress", JSObject().put("state", "AWAITING_OWNER").put("verification", negotiation.getString("verification")))
+                val deadline = PairingPayload.expiry(qr.getString("expiresAt"))
+                while (System.currentTimeMillis() < deadline && !workers.isShutdown && pairingEpoch.get() == pairEpoch) {
+                    Thread.sleep(2000)
+                    val grant = post("/api/v1/pairing/claim", JSONObject().put("requestId", negotiation.getString("requestId")).put("ticket", negotiation.getString("ticket")))
+                    if (grant.optString("state") == "PENDING") continue
+                    check(grant.getString("serverId") == config.getString("serverId")) { "Unexpected Host identity" }
+                    config.put("deviceId", grant.getString("deviceId")).put("token", grant.getString("token"))
+                        .put("expiresAt", grant.getString("expiresAt")).put("refreshToken", grant.getString("refreshToken"))
+                        .put("refreshExpiresAt", grant.getString("refreshExpiresAt")).put("permissionProfile", grant.getString("profile"))
+                    synchronized(authLock) { check(pairingEpoch.get() == pairEpoch); writeConfig(config) }
+                    call.resolve(JSObject().put("serverId", config.getString("serverId")).put("serverName", config.getString("serverName")))
+                    return@execute
+                }
+                call.reject("Pairing expired; open a new session on Windows")
+            } catch (_: Exception) { call.reject("Pairing failed. Verify the Windows QR, TLS identity, route and owner approval.") }
+            finally { pairingBusy.set(false) }
+        } } catch (_: java.util.concurrent.RejectedExecutionException) { pairingBusy.set(false); call.reject("Connection queue full") }
+    }
+
+    private fun expireAccess(token: String) = synchronized(authLock) {
+        val config = readConfig()
+        if (config?.optString("token") == token) { config.put("expiresAt", "1970-01-01T00:00:00Z"); writeConfig(config) }
+    }
+    private fun authorizedConfig(route: String): JSONObject = synchronized(authLock) {
+        val config = readConfig() ?: throw IllegalStateException("Pairing required")
+        if (config.optBoolean("renewalUncertain")) throw SecurityException("Refresh acknowledgement lost; securely re-pair this controller")
+        if (config.optString("refreshToken").isBlank()) throw SecurityException("Secure re-pairing required after upgrade")
+        if (PairingPayload.expiry(config.getString("expiresAt")) > System.currentTimeMillis() + 20_000) return@synchronized config
+        val base = config.getString(if (route == "usb") "usbBaseUrl" else "wifiBaseUrl")
+        val network = if (route == "wifi") wifiNetwork() ?: throw IllegalStateException("Wi-Fi unavailable") else null
+        val body = JSONObject().put("deviceId", config.getString("deviceId")).put("refreshToken", config.getString("refreshToken"))
+        val request = Request.Builder().url(base + "/api/v1/pairing/refresh").post(body.toString().toRequestBody(jsonType)).build()
+        // A lost rotation acknowledgement requires secure re-pairing; never retry an ambiguous refresh.
+        val dispatched = java.util.concurrent.atomic.AtomicBoolean(false)
+        val refreshClient = clientFor(base, config.getString("certificateSha256"), network, resolvedAddress = config.optString("wifiAddress")).newBuilder()
+            .eventListener(object : okhttp3.EventListener() { override fun requestHeadersStart(call: Call) { dispatched.set(true) } }).build()
+        try { refreshClient.newCall(request).execute().use {
+            if (it.code == 401 || it.code == 403) throw SecurityException("Credential expired or revoked")
+            if (it.code >= 500) { config.put("renewalUncertain", true); writeConfig(config) }
+            check(it.isSuccessful) { "Credential renewal unavailable" }
+            val data = JSONObject(it.body?.string().orEmpty()).getJSONObject("data")
+            config.put("token", data.getString("token")).put("expiresAt", data.getString("expiresAt"))
+                .put("refreshToken", data.getString("refreshToken")).put("refreshExpiresAt", data.getString("refreshExpiresAt"))
+                .put("permissionProfile", data.getString("profile"))
+            writeConfig(config)
+        }
+        } catch (ex: IOException) { if (dispatched.get()) { config.put("renewalUncertain", true); writeConfig(config) }; throw ex }
+        config
     }
 
     @PluginMethod
     fun unpair(call: PluginCall) {
-        stopStream()
-        val config = readConfig()
-        if (config == null) {
-            secretBox.clear()
-            call.resolve(JSObject().put("serverRevoked", false))
-            return
-        }
-        val deviceId = config.optString("deviceId")
-        val token = config.optString("token")
-        if (!deviceId.matches(Regex("[0-9a-fA-F-]{36}")) || token.isBlank()) {
-            secretBox.clear()
-            call.resolve(JSObject().put("serverRevoked", false))
-            return
-        }
-        val routes = listOf("usb", "wifi")
-        fun finish(revoked: Boolean) {
-            secretBox.clear()
-            call.resolve(JSObject().put("serverRevoked", revoked))
-        }
-        fun tryRevoke(index: Int) {
-            if (index >= routes.size) { finish(false); return }
-            val route = routes[index]
-            val baseUrl = config.optString(if (route == "usb") "usbBaseUrl" else "wifiBaseUrl")
+        pairingEpoch.incrementAndGet(); activeCommandRoute = ""; commandEpoch += 1; stopStream()
+        try { workers.execute {
+            var revoked = false
             try {
-                if (baseUrl.isBlank()) { tryRevoke(index + 1); return }
-                validateBaseUrl(baseUrl, allowDevLoopback = route == "usb")
-                val network = if (route == "wifi") wifiNetwork() ?: run { tryRevoke(index + 1); return } else null
-                val request = Request.Builder().url("${baseUrl.trimEnd('/')}/api/v1/pairing/devices/$deviceId/revoke")
-                    .header("Authorization", "Bearer $token").post(ByteArray(0).toRequestBody(jsonType)).build()
-                clientFor(baseUrl, config.optString("certificateSha256"), network).newCall(request)
-                    .enqueue(object : Callback {
-                        override fun onFailure(call: Call, e: IOException) { tryRevoke(index + 1) }
-                        override fun onResponse(call: Call, response: Response) {
-                            response.use {
-                                if (it.isSuccessful || it.code == 401 || it.code == 404) finish(true)
-                                else tryRevoke(index + 1)
-                            }
-                        }
-                    })
-            } catch (_: Exception) { tryRevoke(index + 1) }
-        }
-        tryRevoke(0)
+                val saved = readConfig()
+                if (saved != null) {
+                    val route = if (saved.optString("preference") == "WIFI_ONLY") "wifi" else "usb"
+                    val config = authorizedConfig(route)
+                    val base = config.getString(if (route == "usb") "usbBaseUrl" else "wifiBaseUrl")
+                    val network = if (route == "wifi") wifiNetwork() ?: throw IllegalStateException("Wi-Fi unavailable") else null
+                    val request = Request.Builder().url(base + "/api/v1/pairing/self/revoke").header("Authorization", "Bearer ${config.getString("token")}")
+                        .post(ByteArray(0).toRequestBody(jsonType)).build()
+                    clientFor(base, config.getString("certificateSha256"), network, resolvedAddress = config.optString("wifiAddress")).newCall(request).execute().use { revoked = it.isSuccessful }
+                }
+            } catch (_: Exception) { /* Local forgetting is safe; owner revocation must be confirmed separately. */ }
+            finally { synchronized(authLock) { secretBox.clear() } }
+            call.resolve(JSObject().put("serverRevoked", revoked))
+        } } catch (_: java.util.concurrent.RejectedExecutionException) { call.reject("Connection queue full; retry forgetting after pending requests finish") }
     }
 
     @PluginMethod
     fun request(call: PluginCall) {
-        val pluginCall = call
-        val route = call.getString("route") ?: return call.reject("Transport route required")
-        val path = call.getString("path") ?: return call.reject("API path required")
+        val route = call.getString("route") ?: return call.reject("Transport required")
+        val path = call.getString("path") ?: return call.reject("Path required")
         val method = call.getString("method") ?: "GET"
-        try {
-            if (route !in setOf("usb", "wifi")) throw IllegalArgumentException("Unsupported transport route")
-            if (!path.matches(Regex("^/api/v1/[A-Za-z0-9_./{}%?=&-]{1,240}$")) || path.contains(".."))
-                throw IllegalArgumentException("Invalid API path")
-            if (method !in setOf("GET", "POST", "PUT", "DELETE")) throw IllegalArgumentException("Unsupported method")
-            val config = readConfig() ?: throw IllegalStateException("Pair this phone with the computer first")
-            val baseUrl = config.getString(if (route == "usb") "usbBaseUrl" else "wifiBaseUrl")
-            validateBaseUrl(baseUrl, allowDevLoopback = route == "usb")
-            val body = call.data.opt("body")?.let { it.toString().toRequestBody(jsonType) }
-            val builder = Request.Builder().url(baseUrl.trimEnd('/') + path)
-                .header("Authorization", "Bearer ${config.getString("token")}")
-                .header("Accept", "application/json")
-            call.getString("idempotencyKey")?.let { builder.header("Idempotency-Key", it) }
-            when (method) {
-                "GET" -> builder.get()
-                "DELETE" -> builder.delete()
-                "POST" -> builder.post(body ?: ByteArray(0).toRequestBody(jsonType))
-                "PUT" -> builder.put(body ?: ByteArray(0).toRequestBody(jsonType))
-            }
-            val network = if (route == "wifi") wifiNetwork() ?: throw IllegalStateException("Connect to the paired Wi-Fi network") else null
-            clientFor(baseUrl, config.optString("certificateSha256"), network)
-                .newCall(builder.build()).enqueue(object : Callback {
-                    override fun onFailure(call: Call, e: IOException) { pluginCall.reject("Request failed: ${safeMessage(e)}") }
-                    override fun onResponse(call: Call, response: Response) {
-                        response.use {
-                            val raw = it.body?.string().orEmpty()
-                            if (!it.isSuccessful) {
-                                val error = JSObject().put("status", it.code).put("body", raw)
-                                return pluginCall.reject("Request failed (HTTP ${it.code})", it.code.toString(), null, error)
-                            }
-                            try { pluginCall.resolve(JSObject.fromJSONObject(JSONObject(raw))) }
-                            catch (e: Exception) { pluginCall.reject("Unexpected API response") }
-                        }
-                    }
-                })
-        } catch (e: Exception) { call.reject("Request failed: ${safeMessage(e)}") }
+        val generation = call.getInt("generation")?.toLong()
+        val deadline = System.currentTimeMillis() + 4500
+        try { workers.execute {
+            try {
+                require(route in setOf("usb", "wifi") && method in setOf("GET", "POST", "PUT", "DELETE"))
+                require(path.matches(Regex("^/api/v1/[A-Za-z0-9_./{}%?=&-]{1,240}$")) && !path.contains(".."))
+                val config = authorizedConfig(route)
+                check(System.currentTimeMillis() < deadline) { "Request expired before dispatch" }
+                if (method != "GET") check(generation != null && generation == commandEpoch && activeCommandRoute == route) { "Transport changed before dispatch" }
+                val base = config.getString(if (route == "usb") "usbBaseUrl" else "wifiBaseUrl")
+                validateBaseUrl(base, route == "usb")
+                val network = if (route == "wifi") wifiNetwork() ?: throw IllegalStateException("Wi-Fi unavailable") else null
+                val builder = Request.Builder().url(base + path).header("Authorization", "Bearer ${config.getString("token")}")
+                call.getString("idempotencyKey")?.let { builder.header("Idempotency-Key", it) }
+                val body = call.data.opt("body")?.toString().orEmpty().toRequestBody(jsonType)
+                when (method) { "GET" -> builder.get(); "POST" -> builder.post(body); "PUT" -> builder.put(body); "DELETE" -> builder.delete() }
+                clientFor(base, config.getString("certificateSha256"), network, resolvedAddress = config.optString("wifiAddress")).newCall(builder.build()).execute().use {
+                    if (it.code == 401) expireAccess(config.getString("token"))
+                    if (!it.isSuccessful) return@execute call.reject("Request rejected (HTTP ${it.code})", it.code.toString(), null, JSObject().put("status", it.code))
+                    val envelope = JSONObject(it.body?.string().orEmpty())
+                    if (path == "/api/v1/connection/status") check(envelope.getJSONObject("data").getString("serverId") == config.getString("serverId"))
+                    call.resolve(JSObject.fromJSONObject(envelope))
+                }
+            } catch (_: SecurityException) { call.reject("Authentication required; securely re-pair expired or revoked credentials", "401", null, JSObject().put("status", 401)) }
+            catch (_: javax.net.ssl.SSLException) { call.reject("TLS identity or hostname validation failed; verify this Windows Host again") }
+            catch (_: Exception) { call.reject("Connection unavailable: check Host, Wi-Fi, firewall and request age") }
+        } } catch (_: java.util.concurrent.RejectedExecutionException) { call.reject("Connection queue full") }
     }
 
     @PluginMethod
@@ -271,10 +321,22 @@ class DevDeckConnectionPlugin : Plugin() {
 
     private var streamDemand = "active"
     private var streamSubscription = 0
-    @Synchronized
     private fun openStream(generation: Long) {
         if (!streamGeneration.isCurrent(generation)) return
-        val config = readConfig() ?: return
+        val route = streamRoute
+        try { workers.execute {
+            try {
+                val config = authorizedConfig(route)
+                main.post { if (streamGeneration.isCurrent(generation)) attachStream(generation, config) }
+            } catch (_: Exception) {
+                if (streamGeneration.isCurrent(generation)) main.postDelayed({ openStream(generation) }, 5000)
+            }
+        } } catch (_: java.util.concurrent.RejectedExecutionException) { }
+    }
+    @Synchronized
+    private fun attachStream(generation: Long, config: JSONObject) {
+        if (!streamGeneration.isCurrent(generation)) return
+        val eventGeneration = clientGeneration
         try {
             val baseUrl = config.getString(if (streamRoute == "usb") "usbBaseUrl" else "wifiBaseUrl")
             val network = if (streamRoute == "wifi") wifiNetwork() ?: throw IllegalStateException("Wi-Fi unavailable") else null
@@ -286,15 +348,15 @@ class DevDeckConnectionPlugin : Plugin() {
                 override fun onOpen(eventSource: EventSource, response: Response) {
                     if (!streamGeneration.isCurrent(generation)) return
                     retryMs = 1_000L
-                    notifyListeners("streamStatus", JSObject().put("connected", true).put("generation", clientGeneration))
+                    notifyListeners("streamStatus", JSObject().put("connected", true).put("generation", eventGeneration))
                 }
                 override fun onEvent(eventSource: EventSource, id: String?, type: String?, data: String) {
                     if (!streamGeneration.isCurrent(generation)) return
                     if (!id.isNullOrBlank()) lastEventId = id
                     if (type == "telemetry") {
-                        try { notifyListeners("telemetry", JSObject().put("eventId", lastEventId).put("snapshot", JSONObject(data)).put("generation", clientGeneration)) }
+                        try { notifyListeners("telemetry", JSObject().put("eventId", lastEventId).put("snapshot", JSONObject(data)).put("generation", eventGeneration)) }
                         catch (_: Exception) { notifyListeners("streamError", JSObject().put("message", "Invalid telemetry event")) }
-                    } else if (type == "stale") notifyListeners("telemetryStale", JSObject().put("generation", clientGeneration))
+                    } else if (type == "stale") notifyListeners("telemetryStale", JSObject().put("generation", eventGeneration))
                 }
                 override fun onClosed(eventSource: EventSource) {
                     if (streamGeneration.isCurrent(generation)) main.postDelayed({
@@ -306,12 +368,14 @@ class DevDeckConnectionPlugin : Plugin() {
                         if (!streamGeneration.isCurrent(generation)) return
                         telemetry = null
                     }
-                    notifyListeners("streamStatus", JSObject().put("connected", false).put("generation", clientGeneration))
+                    notifyListeners("streamStatus", JSObject().put("connected", false).put("generation", eventGeneration))
                     if (response?.code == 401) {
+                        expireAccess(config.getString("token"))
                         notifyListeners("authentication", JSObject().put("authorized", false))
+                        main.postDelayed({ if (streamGeneration.isCurrent(generation)) openStream(generation) }, 1000)
                         return
                     }
-                    notifyListeners("telemetryStale", JSObject().put("generation", clientGeneration))
+                    notifyListeners("telemetryStale", JSObject().put("generation", eventGeneration))
                     val wait = retryMs
                     retryMs = (retryMs * 2).coerceAtMost(30_000L)
                     main.postDelayed({ if (streamGeneration.isCurrent(generation)) openStream(generation) }, wait)
@@ -348,17 +412,24 @@ class DevDeckConnectionPlugin : Plugin() {
 
     private val clients = LinkedHashMap<String, OkHttpClient>()
     @Synchronized
-    private fun clientFor(baseUrl: String, fingerprint: String, network: Network?, streaming: Boolean = false): OkHttpClient {
-        val key = "$baseUrl|$fingerprint|$network|$streaming"
+    private fun clientFor(baseUrl: String, fingerprint: String, network: Network?, streaming: Boolean = false, resolvedAddress: String = ""): OkHttpClient {
+        val key = "$baseUrl|$fingerprint|$network|$streaming|$resolvedAddress"
         clients[key]?.let { return it }
-        val builder = OkHttpClient.Builder().connectTimeout(2, TimeUnit.SECONDS)
+        val builder = OkHttpClient.Builder().proxy(java.net.Proxy.NO_PROXY).connectTimeout(2, TimeUnit.SECONDS)
             .retryOnConnectionFailure(false)
             .readTimeout(if (streaming) 0 else 7, TimeUnit.SECONDS).writeTimeout(5, TimeUnit.SECONDS)
             .callTimeout(if (streaming) 0 else 8, TimeUnit.SECONDS).followRedirects(false).followSslRedirects(false)
         if (network != null) {
             builder.socketFactory(network.socketFactory)
             builder.dns(object : Dns {
-                override fun lookup(hostname: String): List<InetAddress> = network.getAllByName(hostname).toList()
+                override fun lookup(hostname: String): List<InetAddress> {
+                    val saved = readConfig()
+                    val hint = discovery.address(saved?.optString("serverId").orEmpty()) ?: resolvedAddress.ifBlank { saved?.optString("wifiAddress").orEmpty() }
+                    if (hostname == URI(baseUrl).host && hint.isNotBlank() && PairingPayload.privateAddress(hint))
+                        return listOf(InetAddress.getByName(hint))
+                    return network.getAllByName(hostname).filter { it.hostAddress?.let(PairingPayload::privateAddress) == true }
+                        .ifEmpty { throw java.net.UnknownHostException("No private LAN endpoint for the paired Host") }
+                }
             })
         }
         val uri = URI(baseUrl)

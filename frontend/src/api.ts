@@ -71,7 +71,7 @@ export async function request<T>(path: string, token: string, signal?: AbortSign
       const route = currentNativeRoute()
       if (!route || !useConnection.getState().authenticated) throw new Error('No authenticated DEVDECK connection is ready.')
       try {
-        const nativeRequest = nativeConnection.request({ route, path: '/api/v1/' + path, method, body,
+        const nativeRequest = nativeConnection.request({ route, path: '/api/v1/' + path, method, body, generation: useConnection.getState().generation,
           ...(method === 'POST' && { idempotencyKey: idempotencyKey ?? commandId ?? crypto.randomUUID() }) })
         const aborted = new Promise<never>((_, reject) => timeout.signal.addEventListener('abort', () => reject(new DOMException('Request timed out.', 'AbortError')), { once: true }))
         envelope = await Promise.race([nativeRequest, aborted])

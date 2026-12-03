@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "independentPublicKeys": true,
+  "renewalPreservesProtectedSecrets": true,
+  "privateAclUserAndSystemOnly": true,
+  "independentServerIds": true,
+  "renewalPreservesKeyAndId": true
+}

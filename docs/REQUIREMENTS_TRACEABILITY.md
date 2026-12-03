@@ -1,3 +1,20 @@
+## Phase 9.2 implementation mapping
+
+| Requirement | Implementation | Evidence / limit |
+| --- | --- | --- |
+| Independent installation identity | setup.ps1, ServerIdentityStore, private per-user data | identity.tests.ps1; independent UUID/key, same-key renewal and DACL checks |
+| QR trust before secrets and explicit approval | PairingService, OwnerDevicesController, OwnerAuthorization, PairingPayload, PairedServerTrustManager | Backend/controller and physical native protocol checks; camera/human UI pending |
+| Expiry, rotation, permission and revoke | DeviceCredentialStore, DeviceSecurity, PermissionProfile, TelemetryEvents, MacroEngine | 52 backend tests and real TLS/SSE/revoke smoke |
+| Discovery and DHCP-safe identity | LanLifecycle/JmDNS, WindowsNetworkPolicy, HostDiscovery, controlled Wi-Fi DNS | Compiled/tested validators; physical LAN matrix open |
+| Single USB owner and automatic restoration | AdbTunnelManager/IAdbCommands, delegated scripts and tray | 38 Agent tests; real selected-phone Agent restart restore |
+| Connection/lifecycle preservation | Existing React manager and Kotlin native transport, queued-command generation/age gates | 34 frontend tests, 21 browser cases; live Wi-Fi switching pending |
+| Ordinary Windows startup | Existing supervisor and native tray; explicit Interactive/Limited task actions | Lifecycle contracts and packaged start/restart/stop pass; real logon pending |
+| Release gate | RELEASE_READINESS.md, THREAT_MODEL.md, PHASE92_REPORT.md | Independent re-audit and unresolved physical/signing gates remain required |
+
+## Phase 9.2 validation update
+
+The current connection security contract is [PAIRING.md](PAIRING.md). Automated evidence and unverified physical scenarios are recorded in [PHASE92_REPORT.md](PHASE92_REPORT.md). Previous phase results remain historical and do not verify the new protocol. Independent re-audit is required.
+
 # Phase 0–8.5 requirements traceability — Phase 9 evidence
 
 Baseline: [inventory](AUDIT_INVENTORY.md). PASS here means the cited automated check, not the entire feature on hardware. Physical scenario IDs refer to [TEST_MATRIX](TEST_MATRIX.md). No previous phase completion statement substitutes for this evidence.

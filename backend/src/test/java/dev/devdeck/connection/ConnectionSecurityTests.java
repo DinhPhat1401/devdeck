@@ -77,46 +77,68 @@ class ConnectionSecurityTests {
         }
     }
 
-    @Test void pairingIssuesHashedCredentialsOnceAndSupportsRevocation() throws Exception {
-        var path = temp.resolve("paired-devices.json");
+    @Test void ownerApprovalIsMandatoryAndRefreshRotatesAcrossRestarts() throws Exception {
+        var path = temp.resolve("devices.json");
         var devices = new DeviceCredentialStore(new ObjectMapper().findAndRegisterModules(), path.toString(), "", event -> {});
-        var identity = new ServerIdentityStore(temp.resolve("server-id").toString());
-        var state = temp.resolve("pairing-state").toString();
-        var code = "one-time-code-01234567890123456789";
-        var expires = java.time.Instant.now().plusSeconds(300).toString();
-        var pairing = new PairingService(devices, code, identity, state, expires);
-        var paired = pairing.exchange(code, "127.0.0.1");
-
-        assertEquals(identity.id(), paired.serverId());
-        assertEquals(paired.deviceId(), devices.authenticate("Bearer " + paired.token()));
-        assertFalse(Files.readString(path).contains(paired.token()));
-        assertFalse(Files.readString(Path.of(state)).contains(code));
-        assertTrue(devices.revoke(paired.deviceId()));
-        assertNull(devices.authenticate("Bearer " + paired.token()));
-        var repeated = assertThrows(ResponseStatusException.class,
-                () -> pairing.exchange(code, "127.0.0.1"));
-        assertEquals(410, repeated.getStatusCode().value());
-        var restarted = new PairingService(devices, code, identity, state, java.time.Instant.now().plusSeconds(600).toString());
-        var afterRestart = assertThrows(ResponseStatusException.class,
-                () -> restarted.exchange(code, "127.0.0.1"));
-        assertEquals(410, afterRestart.getStatusCode().value());
+        var identity = new ServerIdentityStore(temp.resolve("host").toString());
+        var pairing = new PairingService(devices, "ignored-environment-secret", identity, temp.resolve("state").toString(), "");
+        assertFalse(pairing.available());
+        var invite = pairing.invite();
+        var request = pairing.begin(invite.sessionId(), invite.code(), "Phone", PermissionProfile.BASIC_CONTROL, "loopback");
+        assertTrue(devices.list().isEmpty());
+        assertTrue(pairing.claim(request.requestId(), request.ticket(), "loopback") instanceof java.util.Map);
+        assertThrows(ResponseStatusException.class, () -> pairing.begin(invite.sessionId(), invite.code(), "Other", PermissionProfile.FULL_CONTROL, "loopback"));
+        pairing.decide(request.requestId(), true, PermissionProfile.MONITOR_ONLY);
+        var grant = (PairingService.Paired) pairing.claim(request.requestId(), request.ticket(), "loopback");
+        assertEquals(PermissionProfile.MONITOR_ONLY, grant.profile());
+        assertEquals(grant.deviceId(), devices.authenticate("Bearer " + grant.token()));
+        assertFalse(Files.readString(path).contains(grant.token()));
+        assertFalse(Files.readString(path).contains(grant.refreshToken()));
+        assertThrows(ResponseStatusException.class, () -> pairing.claim(request.requestId(), request.ticket(), "loopback"));
+        var restarted = new DeviceCredentialStore(new ObjectMapper().findAndRegisterModules(), path.toString(), "", event -> {});
+        assertNull(restarted.authenticate("Bearer " + grant.token()));
+        var rotated = restarted.refresh(grant.deviceId(), grant.refreshToken());
+        assertThrows(ResponseStatusException.class, () -> restarted.refresh(grant.deviceId(), grant.refreshToken()));
+        restarted.setProfile(grant.deviceId(), PermissionProfile.BASIC_CONTROL);
+        assertNull(restarted.authenticate("Bearer " + rotated.token()));
+        var changed = restarted.refresh(grant.deviceId(), rotated.refreshToken());
+        assertEquals(PermissionProfile.BASIC_CONTROL, changed.profile());
+        assertTrue(restarted.revoke(grant.deviceId()));
+        assertNull(restarted.authenticate("Bearer " + changed.token()));
+        assertThrows(ResponseStatusException.class, () -> restarted.refresh(grant.deviceId(), changed.refreshToken()));
     }
-
-    @Test void operatorInvitationsReplacePreviousCodeAndCannotBeReplayed() {
-        var credentials = new DeviceCredentialStore(new ObjectMapper().findAndRegisterModules(),
-                temp.resolve("invited-devices.json").toString(), "", event -> {});
-        var identity = new ServerIdentityStore(temp.resolve("invite-server-id").toString());
-        var state = temp.resolve("invite-state").toString();
-        var pairing = new PairingService(credentials, "", identity, state, "");
-        var previous = pairing.invite();
-        var current = pairing.invite();
-        assertEquals(identity.id(), current.serverId());
-        assertThrows(ResponseStatusException.class, () -> pairing.exchange(previous.code(), "127.0.0.1"));
-        assertNotNull(pairing.exchange(current.code(), "127.0.0.1").token());
-        assertEquals(410, assertThrows(ResponseStatusException.class,
-                () -> pairing.exchange(current.code(), "127.0.0.1")).getStatusCode().value());
-        var restarted = new PairingService(credentials, "", identity, state, "");
-        assertThrows(ResponseStatusException.class, () -> restarted.exchange(current.code(), "127.0.0.1"));
+    @Test void expiredAccessPairingAndRefreshAreDenied() {
+        var devices = new DeviceCredentialStore(new ObjectMapper().findAndRegisterModules(), temp.resolve("expiry.json").toString(), "", event -> {});
+        var issued = devices.issue();
+        devices.clock(java.time.Clock.offset(java.time.Clock.systemUTC(), java.time.Duration.ofMinutes(6)));
+        assertNull(devices.authenticate("Bearer " + issued.token()));
+        devices.clock(java.time.Clock.offset(java.time.Clock.systemUTC(), java.time.Duration.ofDays(31)));
+        assertThrows(ResponseStatusException.class, () -> devices.refresh(issued.id(), issued.refreshToken()));
+        var pairing = new PairingService(devices, "", new ServerIdentityStore(temp.resolve("expiry-host").toString()), "", "");
+        var invitation = pairing.invite();
+        pairing.clock(java.time.Clock.offset(java.time.Clock.systemUTC(), java.time.Duration.ofMinutes(3)));
+        assertThrows(ResponseStatusException.class, () -> pairing.begin(invitation.sessionId(), invitation.code(), "Phone", PermissionProfile.FULL_CONTROL, "loopback"));
+    }
+    @Test void onlyOneConcurrentNegotiationConsumesInvitation() throws Exception {
+        var devices = new DeviceCredentialStore(new ObjectMapper().findAndRegisterModules(), temp.resolve("parallel.json").toString(), "", event -> {});
+        var pairing = new PairingService(devices, "", new ServerIdentityStore(temp.resolve("parallel-host").toString()), "", "");
+        var invitation = pairing.invite(); var successes = new AtomicInteger();
+        try (var pool = java.util.concurrent.Executors.newFixedThreadPool(8)) {
+            var tasks = new java.util.ArrayList<java.util.concurrent.Future<?>>();
+            for (int i=0;i<8;i++) tasks.add(pool.submit(() -> {
+                try { pairing.begin(invitation.sessionId(), invitation.code(), "Phone", PermissionProfile.FULL_CONTROL, "loopback"); successes.incrementAndGet(); }
+                catch (ResponseStatusException expected) { assertEquals(410, expected.getStatusCode().value()); }
+            }));
+            for (var task : tasks) task.get();
+        }
+        assertEquals(1, successes.get()); assertTrue(devices.list().isEmpty());
+    }
+    @Test void permissionProfilesNeverGrantOwnerAccess() {
+        for (var profile : PermissionProfile.values()) assertFalse(profile.permits("POST", "/api/v1/local/pairing/open"));
+        assertFalse(PermissionProfile.MONITOR_ONLY.permits("PUT", "/api/v1/audio/volume"));
+        assertTrue(PermissionProfile.BASIC_CONTROL.permits("PUT", "/api/v1/audio/volume"));
+        assertFalse(PermissionProfile.BASIC_CONTROL.permits("POST", "/api/v1/apps/editor/launch"));
+        assertTrue(PermissionProfile.FULL_CONTROL.permits("POST", "/api/v1/apps/editor/launch"));
     }
 
     @Test void serverIdentitySurvivesStoreRecreation() {
@@ -125,6 +147,22 @@ class ConnectionSecurityTests {
         assertEquals(first, new ServerIdentityStore(path).id());
     }
 
+    @Test void independentInstallationsNeverShareIdentityAndCorruptionFailsClosed() throws Exception {
+        var first = new ServerIdentityStore(temp.resolve("first-host").toString()).id();
+        assertNotEquals(first, new ServerIdentityStore(temp.resolve("second-host").toString()).id());
+        Files.writeString(temp.resolve("first-host"), "corrupted");
+        assertThrows(IllegalStateException.class, () -> new ServerIdentityStore(temp.resolve("first-host").toString()));
+    }
+    @Test void pairingAttemptsAreBoundedAndRejectedRequestsNeverIssueCredentials() {
+        var devices = new DeviceCredentialStore(new ObjectMapper().findAndRegisterModules(), temp.resolve("limited.json").toString(), "", event -> {});
+        var pairing = new PairingService(devices, "", new ServerIdentityStore(temp.resolve("limited-host").toString()), "", "");
+        for (int i=0;i<80;i++) assertThrows(ResponseStatusException.class, () -> pairing.begin("unknown", "A".repeat(43), "Phone", PermissionProfile.FULL_CONTROL, "same-address"));
+        assertEquals(429, assertThrows(ResponseStatusException.class, () -> pairing.begin("unknown", "A".repeat(43), "Phone", PermissionProfile.FULL_CONTROL, "same-address")).getStatusCode().value());
+        var invite = pairing.invite(); var request = pairing.begin(invite.sessionId(), invite.code(), "Phone", PermissionProfile.FULL_CONTROL, "other-address");
+        pairing.decide(request.requestId(), false, PermissionProfile.MONITOR_ONLY);
+        assertEquals(410, assertThrows(ResponseStatusException.class, () -> pairing.claim(request.requestId(), request.ticket(), "other-address")).getStatusCode().value());
+        assertTrue(devices.list().isEmpty());
+    }
     @Test void commandIdsAreScopedBoundedAndPayloadSafe() {
         var store = new IdempotencyStore();
         var id = UUID.randomUUID();

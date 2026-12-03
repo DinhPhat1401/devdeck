@@ -30,6 +30,7 @@ public class HardwareTelemetryTests
         var token = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N");
         using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
             builder.UseSetting("DEVDECK_AGENT_TOKEN", token).UseSetting("DEVDECK_AGENT_PORT", "0")
+                .UseSetting("DEVDECK_ADB_SELECTION_FILE", Path.Combine(Path.GetTempPath(), "devdeck-agent-test-" + Guid.NewGuid().ToString("N"), "selection.json"))
                 .ConfigureServices(services => services.AddSingleton<IHardwareTelemetryProvider, FakeTelemetry>()));
         using var client = factory.CreateClient();
 

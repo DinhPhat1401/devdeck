@@ -2,182 +2,180 @@ using System.Diagnostics;
 using System.Net;
 using System.Text.Json;
 
-public sealed record AdbDeviceEntry(string Serial, string State);
+public sealed record AdbDeviceEntry(string Serial, string State, string Model = "Android device");
 public sealed record AdbTunnelStatus(string state, bool available, bool deviceSelected, int devicePort, int hostPort,
     DateTimeOffset checkedAt, string? reason);
+public sealed record AdbRegistration(string Serial, int DevicePort, int HostPort);
+public sealed record AdbSelection(string Serial, int DevicePort, int HostPort, bool MappingOwned,
+    bool Approved = true, bool Intent = false, int Version = 2);
+public sealed record AdbResult(int ExitCode, string Stdout, string Stderr);
 
-public static partial class AdbDevicesParser
+public static class AdbDevicesParser
 {
-    public static IReadOnlyList<AdbDeviceEntry> Parse(string output)
-    {
-        var result = new List<AdbDeviceEntry>();
-        foreach (var line in output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-        {
-            if (line.StartsWith("List of devices", StringComparison.OrdinalIgnoreCase) || line.StartsWith('*')) continue;
-            var columns = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            if (columns.Length >= 2) result.Add(new AdbDeviceEntry(columns[0], columns[1]));
-        }
-        return result;
-    }
-
-    public static bool IsUsbCandidate(string serial)
-    {
-        if (string.IsNullOrWhiteSpace(serial) || serial.StartsWith("emulator-", StringComparison.OrdinalIgnoreCase)) return false;
-        if (serial.Contains(':')) return false;
-        return !IPAddress.TryParse(serial, out _);
-    }
+    public static IReadOnlyList<AdbDeviceEntry> Parse(string output) => output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Where(line => !line.StartsWith("List of devices") && !line.StartsWith('*'))
+        .Select(line => line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+        .Where(parts => parts.Length >= 2)
+        .Select(parts => new AdbDeviceEntry(parts[0], parts[1], parts.FirstOrDefault(p => p.StartsWith("model:"))?[6..] ?? "Android device")).ToList();
+    // This is only a lexical prefilter. The runtime also verifies ADB's selected USB transport.
+    public static bool IsUsbCandidate(string serial) => !string.IsNullOrWhiteSpace(serial) && serial.Length <= 128
+        && serial.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.')
+        && !serial.StartsWith("emulator-", StringComparison.OrdinalIgnoreCase) && !IPAddress.TryParse(serial, out _);
 }
 
+public interface IAdbCommands { Task<AdbResult> Run(IReadOnlyList<string> args, CancellationToken cancellationToken); }
 public sealed class AdbTunnelManager : BackgroundService
 {
     private readonly IConfiguration _configuration;
     private readonly ILogger<AdbTunnelManager> _logger;
+    private readonly IAdbCommands _commands;
     private readonly string _selectionPath;
-    private volatile AdbTunnelStatus _status = new("NotConfigured", false, false, 8444, 8444, DateTimeOffset.UtcNow,
-        "Select an authorized USB Android device with scripts/connect-usb.ps1.");
-
-    public AdbTunnelManager(IConfiguration configuration, ILogger<AdbTunnelManager> logger)
+    private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly FileStream _ownerLease;
+    private volatile AdbTunnelStatus _status = new("NotConfigured", false, false, 8444, 8444, DateTimeOffset.UtcNow, "Register an authorized physical USB phone from the Windows tray.");
+    public AdbTunnelManager(IConfiguration configuration, ILogger<AdbTunnelManager> logger, IAdbCommands commands)
     {
-        _configuration = configuration;
-        _logger = logger;
-        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        _selectionPath = configuration["DEVDECK_ADB_SELECTION_FILE"] ?? Path.Combine(local, "DEVDECK", "adb-device.json");
+        _configuration = configuration; _logger = logger; _commands = commands;
+        _selectionPath = configuration["DEVDECK_ADB_SELECTION_FILE"] ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DEVDECK", "adb-device.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_selectionPath))!);
+        // Hold ownership for the complete runtime, including shutdown cleanup; the OS releases it after a crash.
+        _ownerLease = File.Open(_selectionPath + ".owner.lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
     }
-
+    public override void Dispose() { base.Dispose(); _ownerLease.Dispose(); }
     public AdbTunnelStatus Status() => _status;
-
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-    {
-        while (!stoppingToken.IsCancellationRequested)
-        {
-            try { await CheckAndRestoreAsync(stoppingToken); }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { break; }
-            catch (Exception ex)
-            {
-                _logger.LogWarning("ADB tunnel check failed: {Reason}", ex.GetType().Name);
-                _status = new("Error", false, false, _status.devicePort, _status.hostPort,
-                    DateTimeOffset.UtcNow, "ADB tunnel check failed. Review the Windows Agent log.");
+    private void Status(string state, AdbSelection? selection, string? reason = null) => _status = new(state, state == "TunnelReady", selection?.Approved == true,
+        selection?.DevicePort ?? 8444, selection?.HostPort ?? 8444, DateTimeOffset.UtcNow, reason);
+    private FileStream Lease() { Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_selectionPath))!); return File.Open(_selectionPath + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+    private AdbSelection? Read() {
+        if (!File.Exists(_selectionPath)) return null;
+        if (new FileInfo(_selectionPath).Length > 4096) throw new InvalidDataException("USB selection oversized");
+        var selection = JsonSerializer.Deserialize<AdbSelection>(File.ReadAllText(_selectionPath), new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        if (selection == null || !AdbDevicesParser.IsUsbCandidate(selection.Serial) || selection.DevicePort is < 1024 or > 65535 || selection.HostPort is < 1024 or > 65535
+            || selection.Version != 2 || (_configuration.GetValue<int?>("DEVDECK_ADB_USB_PORT") is int port && (selection.DevicePort != port || selection.HostPort != port)))
+            throw new InvalidDataException("Invalid USB registration");
+        return selection;
+    }
+    private void Save(AdbSelection selection) {
+        string temp = _selectionPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try {
+            using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough)) {
+                JsonSerializer.Serialize(stream, selection, new JsonSerializerOptions(JsonSerializerDefaults.Web)); stream.Flush(true);
             }
-            int seconds = _status.state == "NotConfigured" ? 10 : _status.available ? 4 : 3;
-            await Task.Delay(TimeSpan.FromSeconds(seconds), stoppingToken);
+            File.Move(temp, _selectionPath, true);
+        } finally { if (File.Exists(temp)) File.Delete(temp); }
+    }
+    public async Task<IReadOnlyList<AdbDeviceEntry>> Candidates(CancellationToken token) {
+        var listed = await _commands.Run(["devices", "-l"], token);
+        if (listed.ExitCode != 0) throw new InvalidOperationException("ADB unavailable");
+        var candidates = new List<AdbDeviceEntry>();
+        foreach (var item in AdbDevicesParser.Parse(listed.Stdout).Where(d => AdbDevicesParser.IsUsbCandidate(d.Serial)).Take(16)) {
+            if (item.State != "device") { candidates.Add(item); continue; }
+            if (await IsPhysical(item.Serial, token)) candidates.Add(item);
+        }
+        return candidates;
+    }
+    private async Task<bool> IsPhysical(string serial, CancellationToken token) =>
+        (await _commands.Run(["-s", serial, "wait-for-usb-device"], token)).ExitCode == 0;
+    public async Task Register(AdbRegistration registration, CancellationToken token) {
+        if (!AdbDevicesParser.IsUsbCandidate(registration.Serial) || registration.DevicePort is < 1024 or > 65535 || registration.HostPort is < 1024 or > 65535)
+            throw new ArgumentException("Invalid explicit USB registration");
+        int expected = _configuration.GetValue("DEVDECK_ADB_USB_PORT", 8444);
+        if (registration.DevicePort != expected || registration.HostPort != expected) throw new ArgumentException("Use the configured dedicated USB TLS port");
+        await _gate.WaitAsync(token);
+        try {
+            using var lease = Lease(); var previous = Read();
+            if (previous != null && previous.Serial != registration.Serial && (previous.Approved || previous.MappingOwned || previous.Intent)) throw new InvalidOperationException("Reconnect and clean up the previous owned mapping before replacing its registration");
+            if (!await IsPhysical(registration.Serial, token)) throw new InvalidOperationException("Selected device is not an authorized physical USB transport");
+            var selection = previous?.Serial == registration.Serial ? previous with { Approved = true } : new AdbSelection(registration.Serial, registration.DevicePort, registration.HostPort, false);
+            Save(selection); await Restore(selection, token);
+        } finally { _gate.Release(); }
+    }
+    public async Task Disconnect(CancellationToken token) {
+        await _gate.WaitAsync(token);
+        try {
+            using var lease = Lease(); var selection = Read(); if (selection == null) return;
+            // Disable restoration durably before attempting cleanup.
+            selection = selection with { Approved = false }; Save(selection);
+            await RemoveOwned(selection, token); Status("Disabled", selection);
+        } finally { _gate.Release(); }
+    }
+    public async Task Check(CancellationToken token) {
+        await _gate.WaitAsync(token);
+        try {
+            using var lease = Lease(); var selection = Read();
+            if (selection == null || !selection.Approved) { Status(selection == null ? "NotConfigured" : "Disabled", selection); return; }
+            await Restore(selection, token);
+        } finally { _gate.Release(); }
+    }
+    private static string[]? Mapping(string output, int port) => output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Select(line => line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+        .FirstOrDefault(parts => parts.Length is 2 or 3 && parts[^2] == $"tcp:{port}");
+    private async Task Restore(AdbSelection selection, CancellationToken token) {
+        // Healthy path performs one scoped mapping query; full USB validation is repeated on loss/registration.
+        if (!_status.available && !await IsPhysical(selection.Serial, token)) {
+            var listed = await _commands.Run(["devices", "-l"], token);
+            var device = AdbDevicesParser.Parse(listed.Stdout).FirstOrDefault(d => d.Serial == selection.Serial);
+            Status(device?.State switch { "unauthorized" => "Unauthorized", "offline" => "Offline", "device" => "NotPhysicalUsb", _ => "Disconnected" }, selection, "Check the registered phone and USB debugging authorization."); return;
+        }
+        var maps = await _commands.Run(["-s", selection.Serial, "reverse", "--list"], token);
+        if (maps.ExitCode != 0) { Status("AdbUnavailable", selection); return; }
+        var mapping = Mapping(maps.Stdout, selection.DevicePort);
+        if (mapping != null) {
+            if (!selection.MappingOwned || selection.Intent || mapping[^1] != $"tcp:{selection.HostPort}") {
+                Status("OwnershipConflict", selection, "Existing mapping ownership is uncertain. No mapping was changed; resolve the dedicated port explicitly."); return;
+            }
+            Status("TunnelReady", selection, "Tunnel ready; backend TLS authentication is verified separately. Exact HTTP client attribution is unavailable."); return;
+        }
+        if (_status.available && !await IsPhysical(selection.Serial, token)) { Status("Disconnected", selection); return; }
+        // Write intent first. After a crash, an existing mapping with this intent is never automatically claimed or removed.
+        var intent = selection with { MappingOwned = false, Intent = true }; Save(intent);
+        var mapped = await _commands.Run(["-s", selection.Serial, "reverse", "--no-rebind", $"tcp:{selection.DevicePort}", $"tcp:{selection.HostPort}"], token);
+        if (mapped.ExitCode != 0) { Status("MappingUnconfirmed", selection, "Mapping result unknown. Inspect the dedicated port; automatic replay is suspended if a mapping exists."); return; }
+        var confirmed = await _commands.Run(["-s", selection.Serial, "reverse", "--list"], token);
+        if (confirmed.ExitCode != 0 || Mapping(confirmed.Stdout, selection.DevicePort)?[^1] != $"tcp:{selection.HostPort}") { Status("MappingUnconfirmed", selection); return; }
+        var owned = selection with { MappingOwned = true, Intent = false };
+        try { Save(owned); }
+        catch {
+            // Creation succeeded in this process and was verified. Remove only that exact fresh mapping.
+            var current = await _commands.Run(["-s", selection.Serial, "reverse", "--list"], CancellationToken.None);
+            if (current.ExitCode == 0 && Mapping(current.Stdout, selection.DevicePort)?[^1] == $"tcp:{selection.HostPort}")
+                await _commands.Run(["-s", selection.Serial, "reverse", "--remove", $"tcp:{selection.DevicePort}"], CancellationToken.None);
+            throw;
+        }
+        Status("TunnelReady", owned, "Backend identity and controller authorization must still be verified.");
+        _logger.LogInformation("USB mapping restored and ownership persisted");
+    }
+    private async Task RemoveOwned(AdbSelection selection, CancellationToken token) {
+        if (!selection.MappingOwned || selection.Intent || !await IsPhysical(selection.Serial, token)) return;
+        var maps = await _commands.Run(["-s", selection.Serial, "reverse", "--list"], token);
+        if (maps.ExitCode != 0 || Mapping(maps.Stdout, selection.DevicePort)?[^1] != $"tcp:{selection.HostPort}") return;
+        if ((await _commands.Run(["-s", selection.Serial, "reverse", "--remove", $"tcp:{selection.DevicePort}"], token)).ExitCode == 0)
+            Save(selection with { MappingOwned = false, Intent = false });
+    }
+    protected override async Task ExecuteAsync(CancellationToken token) {
+        int failures = 0;
+        while (!token.IsCancellationRequested) {
+            try { await Check(token); failures = _status.available ? 0 : Math.Min(failures + 1, 4); }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { break; }
+            catch (Exception ex) { Status("Error", null, "USB configuration or ADB unavailable. Review owner diagnostics."); _logger.LogWarning("USB lifecycle error: {Type}", ex.GetType().Name); failures = Math.Min(failures + 1, 4); }
+            await Task.Delay(TimeSpan.FromSeconds(_status.available ? 5 : Math.Min(30, 2 << failures)), token);
         }
     }
-
-    public override async Task StopAsync(CancellationToken cancellationToken)
-    {
-        await base.StopAsync(cancellationToken);
-        try
-        {
-            if (!File.Exists(_selectionPath) || FindAdb() is not string adb) return;
-            await using var file = File.OpenRead(_selectionPath);
-            var selection = await JsonSerializer.DeserializeAsync<AdbSelection>(file,
-                new JsonSerializerOptions(JsonSerializerDefaults.Web), cancellationToken);
-            if (selection is not { MappingOwned: true } || !AdbDevicesParser.IsUsbCandidate(selection.Serial)
-                || selection.DevicePort is < 1 or > 65535 || selection.HostPort is < 1 or > 65535) return;
-            var maps = await RunAsync(adb, ["-s", selection.Serial, "reverse", "--list"], cancellationToken);
-            if (maps.ExitCode == 0 && HasOwnedMapping(maps.Stdout, selection))
-            {
-                var removed = await RunAsync(adb, ["-s", selection.Serial, "reverse", "--remove",
-                    $"tcp:{selection.DevicePort}"], cancellationToken);
-                _logger.LogInformation("USB shutdown cleanup: {Result}", removed.ExitCode == 0 ? "removed" : "unavailable");
-            }
-        }
-        catch (Exception ex) { _logger.LogWarning("USB shutdown cleanup unavailable: {ExceptionType}", ex.GetType().Name); }
+    public override async Task StopAsync(CancellationToken token) {
+        await base.StopAsync(token); await _gate.WaitAsync(token);
+        try { using var lease = Lease(); var selection = Read(); if (selection != null) await RemoveOwned(selection, token); }
+        catch (Exception ex) { _logger.LogWarning("USB shutdown cleanup unavailable: {Type}", ex.GetType().Name); }
+        finally { _gate.Release(); }
     }
+}
 
-    private static bool HasOwnedMapping(string output, AdbSelection selection) =>
-        output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-            .Any(parts => parts.Length is 2 or 3 && parts[^2] == $"tcp:{selection.DevicePort}" &&
-                parts[^1] == $"tcp:{selection.HostPort}");
-
-    private async Task CheckAndRestoreAsync(CancellationToken cancellationToken)
-    {
-        if (!File.Exists(_selectionPath))
-        {
-            _status = new("NotConfigured", false, false, _status.devicePort, _status.hostPort,
-                DateTimeOffset.UtcNow, "Select a USB phone with scripts/connect-usb.ps1.");
-            return;
-        }
-
-        await using var selectionFile = File.OpenRead(_selectionPath);
-        var selection = await JsonSerializer.DeserializeAsync<AdbSelection>(selectionFile,
-            new JsonSerializerOptions(JsonSerializerDefaults.Web), cancellationToken);
-        if (selection is null || !AdbDevicesParser.IsUsbCandidate(selection.Serial)
-            || (_configuration.GetValue<int?>("DEVDECK_ADB_USB_PORT") is int expectedPort &&
-                (selection.DevicePort != expectedPort || selection.HostPort != expectedPort))
-            || selection.DevicePort is < 1 or > 65535 || selection.HostPort is < 1 or > 65535 || !selection.MappingOwned)
-        {
-            _status = new("InvalidSelection", false, false, _status.devicePort, _status.hostPort,
-                DateTimeOffset.UtcNow, "USB selection is invalid. Re-run scripts/connect-usb.ps1.");
-            return;
-        }
-
-        var adb = FindAdb();
-        if (adb is null)
-        {
-            _status = new("AdbUnavailable", false, true, selection.DevicePort, selection.HostPort,
-                DateTimeOffset.UtcNow, "Android platform-tools adb.exe was not found.");
-            return;
-        }
-
-        if (_status.available)
-        {
-            var current = await RunAsync(adb, ["-s", selection.Serial, "reverse", "--list"], cancellationToken);
-            if (current.ExitCode == 0 && HasOwnedMapping(current.Stdout, selection))
-            {
-                _status = new("Connected", true, true, selection.DevicePort, selection.HostPort, DateTimeOffset.UtcNow, null);
-                return;
-            }
-        }
-        var listed = await RunAsync(adb, ["devices", "-l"], cancellationToken);
-        if (listed.ExitCode != 0)
-        {
-            _status = new("AdbUnavailable", false, true, selection.DevicePort, selection.HostPort,
-                DateTimeOffset.UtcNow, "ADB server is unavailable.");
-            return;
-        }
-        var device = AdbDevicesParser.Parse(listed.Stdout).FirstOrDefault(item => item.Serial == selection.Serial);
-        if (device is null || device.State != "device")
-        {
-            var state = device?.State switch { "unauthorized" => "Unauthorized", "offline" => "Offline", _ => "Disconnected" };
-            _status = new(state, false, true, selection.DevicePort, selection.HostPort, DateTimeOffset.UtcNow,
-                state == "Unauthorized" ? "Authorize USB debugging on the selected phone." : "The selected USB phone is not connected.");
-            return;
-        }
-
-        var maps = await RunAsync(adb, ["-s", selection.Serial, "reverse", "--list"], cancellationToken);
-        if (maps.ExitCode != 0)
-        {
-            _status = new("AdbUnavailable", false, true, selection.DevicePort, selection.HostPort,
-                DateTimeOffset.UtcNow, "Unable to inspect the selected device's reverse mappings.");
-            return;
-        }
-        var existing = maps.Stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-            .Select(parts => parts.Length == 3 ? parts[1..] : parts)
-            .FirstOrDefault(parts => parts.Length >= 2 && parts[0] == $"tcp:{selection.DevicePort}");
-        var expectedMapping = existing is { Length: >= 2 } && existing[1] == $"tcp:{selection.HostPort}";
-        if (!expectedMapping && existing is not null)
-        {
-            _status = new("PortConflict", false, true, selection.DevicePort, selection.HostPort,
-                DateTimeOffset.UtcNow, "The dedicated DEVDECK port is mapped to a different host target.");
-            return;
-        }
-        if (!expectedMapping)
-        {
-            var mapped = await RunAsync(adb, ["-s", selection.Serial, "reverse", "--no-rebind",
-                $"tcp:{selection.DevicePort}", $"tcp:{selection.HostPort}"], cancellationToken);
-            if (mapped.ExitCode != 0)
-            {
-                _status = new("MappingFailed", false, true, selection.DevicePort, selection.HostPort,
-                    DateTimeOffset.UtcNow, "ADB could not restore the DEVDECK reverse port mapping.");
-                return;
-            }
-        }
-        _status = new("Connected", true, true, selection.DevicePort, selection.HostPort, DateTimeOffset.UtcNow, null);
+public sealed class AdbCommands(IConfiguration configuration) : IAdbCommands
+{
+    private readonly IConfiguration _configuration = configuration;
+    public async Task<AdbResult> Run(IReadOnlyList<string> args, CancellationToken token) {
+        string? adb = FindAdb();
+        return adb == null ? new(-1, "", "Platform Tools unavailable") : await RunAsync(adb, args, token);
     }
-
     private string? FindAdb()
     {
         var configured = _configuration["DEVDECK_ADB_PATH"];
@@ -201,6 +199,7 @@ public sealed class AdbTunnelManager : BackgroundService
             RedirectStandardError = true,
             CreateNoWindow = true,
         };
+        start.Environment["ADB_MDNS_AUTO_CONNECT"] = "";
         start.Environment.Remove("ADB_SERVER_SOCKET");
         start.Environment.Remove("ANDROID_ADB_SERVER_ADDRESS");
         start.Environment.Remove("ANDROID_ADB_SERVER_PORT");
@@ -224,6 +223,4 @@ public sealed class AdbTunnelManager : BackgroundService
         return new(process.ExitCode, await stdout, await stderr);
     }
 
-    private sealed record AdbSelection(string Serial, int DevicePort, int HostPort, bool MappingOwned);
-    private sealed record AdbResult(int ExitCode, string Stdout, string Stderr);
 }

@@ -39,22 +39,9 @@ class NetworkTlsConfiguration {
             throw new IllegalArgumentException("TLS listener ports must be valid, unique and separate from the development and Agent ports");
         var certificateFile = Path.of(keystore);
         if (!Files.isRegularFile(certificateFile)) throw new IllegalArgumentException("Configured TLS keystore is unavailable");
-        final String lanAddress;
-        try {
-            if (!wifiEnabled) return factory -> factory.addAdditionalTomcatConnectors(
-                    tlsConnector("127.0.0.1", usbPort, certificateFile, password, keystoreType));
-            var address = InetAddress.getByName(bindAddress);
-            if (address.isLoopbackAddress() || address.isAnyLocalAddress() || !isPrivateLanAddress(address)
-                    || NetworkInterface.getByInetAddress(address) == null)
-                throw new IllegalArgumentException("Wi-Fi listener must bind to an assigned private LAN address");
-            lanAddress = address.getHostAddress();
-        } catch (java.net.UnknownHostException | java.net.SocketException e) {
-            throw new IllegalArgumentException("Wi-Fi listener address is invalid", e);
-        }
         return factory -> {
-            factory.addAdditionalTomcatConnectors(
-                    tlsConnector(lanAddress, wifiPort, certificateFile, password, keystoreType),
-                    tlsConnector("127.0.0.1", usbPort, certificateFile, password, keystoreType));
+            if (usbEnabled) factory.addAdditionalTomcatConnectors(tlsConnector("127.0.0.1", usbPort, certificateFile, password, keystoreType));
+            // LAN is owned by LanLifecycle and requires a separately approved private adapter.
         };
     }
 
@@ -69,7 +56,7 @@ class NetworkTlsConfiguration {
         return false;
     }
 
-    private Connector tlsConnector(String address, int port, Path keystore, String password, String type) {
+    static Connector tlsConnector(String address, int port, Path keystore, String password, String type) {
         var connector = new Connector(TomcatServletWebServerFactory.DEFAULT_PROTOCOL);
         connector.setScheme("https");
         connector.setSecure(true);

@@ -95,8 +95,7 @@ try {
         throw 'A previously supervised child is still active. Run stop.ps1 to request its authenticated shutdown.'
     }
     $certificate = Get-Content -LiteralPath (Join-Path $DataRoot 'certificate.json') -Raw | ConvertFrom-Json
-    if ([DateTimeOffset]::Parse($certificate.expires) -le [DateTimeOffset]::UtcNow.AddHours(12) -or
-        ($config.wifiEnabled -and $certificate.wifiAddress -ne $config.wifiAddress)) {
+    if ([DateTimeOffset]::Parse($certificate.expires) -le [DateTimeOffset]::UtcNow.AddHours(12)) {
         throw 'Renew the certificate with setup.ps1 -Production -RenewCertificate before starting.'
     }
     $secrets = Get-ProductionSecrets $DataRoot
@@ -109,7 +108,6 @@ try {
     $agent = Join-Path $InstallRoot 'agent/DevDeck.Agent.dll'
     if (!(Test-Path -LiteralPath $jar) -or !(Test-Path -LiteralPath $agent)) { throw 'Run start from the prepared Windows release.' }
     $ports = @($config.httpPort, $config.agentPort, $config.usbPort)
-    if ($config.wifiEnabled) { $ports += $config.wifiPort }
     foreach ($listener in [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners()) {
         if ($listener.Port -in $ports) { throw "Production port $($listener.Port) is already in use." }
     }
@@ -144,9 +142,9 @@ try {
     $backendEnv = @{
         SPRING_PROFILES_ACTIVE='prod'; SERVER_ADDRESS='127.0.0.1'; SERVER_PORT=[string]$config.httpPort
         DEVDECK_AGENT_PORT=[string]$config.agentPort; DEVDECK_AGENT_TOKEN=$secrets.agent
-        DEVDECK_OPERATOR_TOKEN=$secrets.operator; DEVDECK_DEVICE_TOKEN=$(if ($config.web) {$secrets.browser} else {$null})
+        DEVDECK_OPERATOR_TOKEN=$secrets.operator; DEVDECK_DEVICE_TOKEN=$null
         DEVDECK_PAIRING_CODE=$null; DEVDECK_PAIRING_EXPIRES_AT=$null
-        DEVDECK_NETWORK_ENABLED=$config.wifiEnabled.ToString().ToLowerInvariant()
+        DEVDECK_NETWORK_ENABLED='false'; DEVDECK_LAN_POLICY_FILE=(Join-Path $DataRoot 'lan-policy.json')
         DEVDECK_WIFI_BIND_ADDRESS=$config.wifiAddress; DEVDECK_USB_PORT=[string]$config.usbPort; DEVDECK_WIFI_PORT=[string]$config.wifiPort
         DEVDECK_USB_TLS_ENABLED='true'; DEVDECK_TLS_KEYSTORE=(Join-Path $DataRoot 'server.p12')
         DEVDECK_TLS_KEYSTORE_PASSWORD=$secrets.tls; DEVDECK_TLS_KEYSTORE_TYPE='PKCS12'

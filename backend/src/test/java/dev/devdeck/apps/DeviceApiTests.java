@@ -250,30 +250,15 @@ class DeviceApiTests {
         org.mockito.Mockito.verifyNoInteractions(launcher);
     }
 
-    @Test void pairingIsSingleUseAndDeviceCredentialsCanBeRevoked() throws Exception {
-        var response = mvc.perform(post("/api/v1/pairing/exchange").contentType("application/json")
-                        .content("{\"pairingCode\":\"" + pairingCode + "\"}"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.data.serverId").isString())
-                .andExpect(jsonPath("$.data.deviceId").isString()).andReturn();
-        var json = com.fasterxml.jackson.databind.json.JsonMapper.builder().build()
-                .readTree(response.getResponse().getContentAsString()).get("data");
-        var deviceId = json.get("deviceId").asText();
-        var pairedBearer = "Bearer " + json.get("token").asText();
-        mvc.perform(get("/api/v1/connection/status").header("Authorization", pairedBearer))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.data.authenticated").value(true))
-                .andExpect(jsonPath("$.data.transport").value("LOOPBACK"));
-        var stream = mvc.perform(get("/api/v1/system/events").header("Authorization", pairedBearer))
-                .andExpect(request().asyncStarted()).andReturn();
-        org.junit.jupiter.api.Assertions.assertTrue(telemetryEvents.connectedClients() > 0);
-        mvc.perform(post("/api/v1/pairing/devices/{id}/revoke", deviceId).header("Authorization", pairedBearer))
-                .andExpect(status().isOk());
-        org.junit.jupiter.api.Assertions.assertEquals(0, telemetryEvents.connectedClients());
-        org.junit.jupiter.api.Assertions.assertNull(stream.getAsyncResult(1000)); // complete() resolves async with null.
-        mvc.perform(asyncDispatch(stream)).andExpect(status().isOk());
-        mvc.perform(get("/api/v1/system/events").header("Authorization", pairedBearer)).andExpect(status().isUnauthorized());
-        mvc.perform(get("/api/v1/connection/status").header("Authorization", pairedBearer)).andExpect(status().isUnauthorized());
-        mvc.perform(post("/api/v1/pairing/exchange").contentType("application/json")
-                        .content("{\"pairingCode\":\"" + pairingCode + "\"}"))
-                .andExpect(status().isGone());
+    @Test void legacyPairingCannotIssueCredentialsAndControllersCannotAdministerDevices() throws Exception {
+        mvc.perform(post("/api/v1/pairing/exchange").contentType("application/json").content("{}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/api/v1/pairing/devices").header("Authorization", bearer)).andExpect(status().isForbidden());
+        for (String path : java.util.List.of("pairing/open", "pairing/cancel", "devices/test/revoke"))
+            mvc.perform(post("/api/v1/local/" + path).header("Authorization", bearer)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/local/devices").header("Authorization", bearer)).andExpect(status().isForbidden());
+        mvc.perform(post("/api/v1/pairing/refresh").contentType("application/json")
+                .content("{\"deviceId\":\"00000000-0000-0000-0000-000000000000\",\"refreshToken\":\"" + "0".repeat(64) + "\"}"))
+                .andExpect(status().isUnauthorized());
     }
 }

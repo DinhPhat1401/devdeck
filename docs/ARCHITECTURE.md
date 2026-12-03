@@ -1,5 +1,12 @@
 # Architecture
 
+## Phase 9.2 boundaries and ownership
+
+The existing layered Spring/React/Capacitor/C# architecture is extended in place. DeviceCredentialStore remains the single opaque authentication/registry authority; PairingService adds a pending owner-approval state. OwnerAuthorization reuses the independent operator secret. LanLifecycle owns one optional dynamic Tomcat TLS connector and one JmDNS advertisement; it consumes cached Windows network classification through the existing authenticated WindowsAgentClient. AdbTunnelManager is the single mapping mutation authority, with IAdbCommands as the test boundary. Native Android networking, Keystore protection and the React connection manager remain shared; no second connection/auth/ADB manager is introduced.
+
+See [THREAT_MODEL.md](THREAT_MODEL.md) and [PAIRING.md](PAIRING.md) for identity, trust, device permission and revocation boundaries. Native WinForms windows add owner QR approval, trusted devices, USB registration and LAN selection without duplicating the supervisor.
+
+
 DEVDECK preserves the Java 21 Spring Boot backend, React/TypeScript dashboard and interactive .NET 10 Windows Agent. The Android APK packages the existing React app with Capacitor and adds a Kotlin native transport plugin. The browser remains a supported development client.
 
 ```mermaid

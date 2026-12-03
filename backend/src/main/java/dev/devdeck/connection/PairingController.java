@@ -3,40 +3,47 @@ package dev.devdeck.connection;
 import dev.devdeck.api.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
+import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequiredArgsConstructor
 class PairingController {
-    record ExchangeRequest(@NotBlank @Size(min = 24, max = 128) String pairingCode) {}
-    record PairingData(String deviceId, String token, String serverId, String serverName) {}
-
+    record Begin(@NotBlank @Pattern(regexp="[0-9a-f-]{36}") String sessionId,
+                 @NotBlank @Pattern(regexp="[A-Za-z0-9_-]{43}") String pairingCode,
+                 @NotBlank @Size(max=64) @Pattern(regexp="[^\\p{Cntrl}]+") String deviceName,
+                 @NotNull PermissionProfile requestedProfile) {}
+    record Claim(@NotBlank @Pattern(regexp="[0-9a-f-]{36}") String requestId,
+                 @NotBlank @Pattern(regexp="[A-Za-z0-9_-]{43}") String ticket) {}
+    record Refresh(@NotBlank @Pattern(regexp="[0-9a-f-]{36}") String deviceId,
+                   @NotBlank @Pattern(regexp="[0-9a-f]{64}") String refreshToken) {}
     private final PairingService pairing;
-    @org.springframework.beans.factory.annotation.Value("${devdeck.production:false}") private boolean production;
     private final DeviceCredentialStore credentials;
-
+    @org.springframework.beans.factory.annotation.Value("${devdeck.production:false}") private boolean production;
+    private void secure(HttpServletRequest request) {
+        if (production && !request.isSecure() || request.getHeader("Origin") != null)
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+    }
     @PostMapping("/api/v1/pairing/exchange")
-    ApiResponse<PairingData> exchange(@Valid @RequestBody ExchangeRequest body, HttpServletRequest request) {
-        if (production && !request.isSecure())
-            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN);
-        var result = pairing.exchange(body.pairingCode(), request.getRemoteAddr());
-        return ApiResponse.ok("Device paired", new PairingData(result.deviceId(), result.token(), result.serverId(), result.serverName()));
+    ApiResponse<PairingService.Negotiation> begin(@Valid @RequestBody Begin body, HttpServletRequest request) {
+        secure(request);
+        return ApiResponse.ok("Windows owner approval required", pairing.begin(body.sessionId(), body.pairingCode(), body.deviceName(), body.requestedProfile(), request.getRemoteAddr()));
     }
-
-    @GetMapping("/api/v1/pairing/devices")
-    ApiResponse<List<DeviceCredentialStore.Summary>> devices() {
-        return ApiResponse.ok("Paired devices", credentials.list());
+    @PostMapping("/api/v1/pairing/claim")
+    ApiResponse<Object> claim(@Valid @RequestBody Claim body, HttpServletRequest request) {
+        secure(request); return ApiResponse.ok("Pairing state", pairing.claim(body.requestId(), body.ticket(), request.getRemoteAddr()));
     }
-
-    @PostMapping("/api/v1/pairing/devices/{id}/revoke")
-    ApiResponse<Void> revoke(@PathVariable String id) {
-        if (!credentials.revoke(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Paired device not found");
-        return ApiResponse.ok("Device revoked", null);
+    @PostMapping("/api/v1/pairing/refresh")
+    ApiResponse<DeviceCredentialStore.Issued> refresh(@Valid @RequestBody Refresh body, HttpServletRequest request) {
+        secure(request); pairing.rateLimit(request.getRemoteAddr()); return ApiResponse.ok("Credentials rotated", credentials.refresh(body.deviceId(), body.refreshToken()));
+    }
+    @PostMapping("/api/v1/pairing/self/revoke")
+    ApiResponse<Void> self(java.security.Principal principal) {
+        if ("legacy".equals(principal.getName())) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        credentials.revoke(principal.getName()); return ApiResponse.ok("Device revoked", null);
     }
 }

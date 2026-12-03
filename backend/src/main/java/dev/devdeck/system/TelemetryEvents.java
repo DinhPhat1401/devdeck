@@ -44,12 +44,16 @@ public class TelemetryEvents implements AutoCloseable {
     }
 
     public SseEmitter connect(Telemetry.Snapshot current, boolean eco, String deviceId) {
+        return connect(current, eco, deviceId, Instant.now().plusSeconds(120));
+    }
+    public SseEmitter connect(Telemetry.Snapshot current, boolean eco, String deviceId, Instant expiresAt) {
+        if (!Instant.now().isBefore(expiresAt)) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         if (clientCount.incrementAndGet() > MAX_CLIENTS) {
             clientCount.decrementAndGet();
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Telemetry client limit reached");
         }
-        var emitter = new SseEmitter(120_000L);
-        var client = new Client(emitter, eco, deviceId);
+        var emitter = new SseEmitter(Math.max(1L, Math.min(120_000L, expiresAt.toEpochMilli() - System.currentTimeMillis())));
+        var client = new Client(emitter, eco, deviceId, expiresAt);
         clients.put(emitter, client);
         emitter.onCompletion(() -> disconnect(emitter));
         emitter.onTimeout(() -> disconnect(emitter));
@@ -81,6 +85,7 @@ public class TelemetryEvents implements AutoCloseable {
     private void send(Client client, Telemetry.Snapshot snapshot, long id) {
         synchronized (client) {
             if (client.closed.get()) return;
+            if (!Instant.now().isBefore(client.expiresAt)) { remove(client); client.emitter.complete(); return; }
             try {
                 client.emitter.send(SseEmitter.event().id(Long.toString(id)).name("telemetry")
                         .reconnectTime(3000).data(snapshot.metrics(), MediaType.APPLICATION_JSON));
@@ -99,7 +104,8 @@ public class TelemetryEvents implements AutoCloseable {
         long last = lastPublishedAt.get();
         boolean stale = last == 0 || now - last > MAX_SNAPSHOT_AGE.toMillis();
         for (var client : clients.values()) {
-            if (stale && now - client.lastDeliveredAt.get() >= 4000) {
+            if (now >= client.expiresAt.toEpochMilli()) { remove(client); client.emitter.complete(); }
+            else if (stale && now - client.lastDeliveredAt.get() >= 4000) {
                 dispatchStale(client);
             } else if (now - client.lastDeliveredAt.get() > MAX_CLIENT_LAG.toMillis()) {
                 remove(client);
@@ -110,10 +116,12 @@ public class TelemetryEvents implements AutoCloseable {
 
     private void dispatchStale(Client client) {
         if (client.closed.get()) return;
+            if (!Instant.now().isBefore(client.expiresAt)) { remove(client); client.emitter.complete(); return; }
         try {
             sender.execute(() -> {
                 synchronized (client) {
                     if (client.closed.get()) return;
+            if (!Instant.now().isBefore(client.expiresAt)) { remove(client); client.emitter.complete(); return; }
                     try {
                         client.emitter.send(SseEmitter.event().name("stale").reconnectTime(3000)
                                 .data(Map.of("status", "unavailable", "reason", "Telemetry snapshot is stale.")));
@@ -172,7 +180,9 @@ public class TelemetryEvents implements AutoCloseable {
         private final AtomicLong lastDeliveredAt = new AtomicLong(System.currentTimeMillis());
         private final boolean eco;
         private final String deviceId;
-        private Client(SseEmitter emitter, boolean eco, String deviceId) {
+        private final Instant expiresAt;
+        private Client(SseEmitter emitter, boolean eco, String deviceId, Instant expiresAt) {
+            this.expiresAt = expiresAt;
             this.emitter = emitter; this.eco = eco; this.deviceId = deviceId;
         }
     }

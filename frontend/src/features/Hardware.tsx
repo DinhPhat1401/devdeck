@@ -48,13 +48,13 @@ export function Hardware({ compact }: { compact: boolean }) {
   const scope = `${sessionVersion}:${generation}`
   const canControl = useControlAccess()
   const cache = useQueryClient()
-  const audio = useQuery({ queryKey: ['audio'], enabled: !!token, refetchInterval: 2000,
+  const audio = useQuery({ queryKey: ['audio'], enabled: !!token && canControl, refetchInterval: 2000,
     queryFn: ({ signal }) => api.audio(token, signal) })
-  const displays = useQuery({ queryKey: ['displays'], enabled: !!token, refetchInterval: 3000,
+  const displays = useQuery({ queryKey: ['displays'], enabled: !!token && canControl, refetchInterval: 3000,
     queryFn: ({ signal }) => api.displays(token, signal) })
-  const sessions = useQuery({ queryKey: ['audio-sessions'], enabled: !!token, refetchInterval: 2500,
+  const sessions = useQuery({ queryKey: ['audio-sessions'], enabled: !!token && canControl, refetchInterval: 2500,
     queryFn: ({ signal }) => api.audioSessions(token, signal) })
-  const microphone = useQuery({ queryKey: ['microphone'], enabled: !!token, refetchInterval: 2500,
+  const microphone = useQuery({ queryKey: ['microphone'], enabled: !!token && canControl, refetchInterval: 2500,
     queryFn: ({ signal }) => api.microphone(token, signal) })
   function canDispatch() {
     const connection = useConnection.getState()

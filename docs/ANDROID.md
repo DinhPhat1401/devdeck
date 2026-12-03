@@ -1,5 +1,12 @@
 # Android application
 
+## Phase 9.2 Controller onboarding
+
+Use Connection → Scan Windows QR, select the route and requested profile, compare the shared value and approve in the Windows tray. Discovery/manual addresses alone never pair. See [PAIRING.md](PAIRING.md) for secure provisioning, renewal, migration and forgetting. Capacitor assets remain bundled; production has no remote server.url or cleartext exception. Android 7.0/API 24 remains the minimum. The offline ZXing scanner requests camera access; denial leaves the trusted payload alternative available. NSD discovery is bounded, and its records remain untrusted. Stored credentials never enter React or localStorage.
+
+USB-only provisioning still stores the stable optional Wi-Fi URL, so an owner-enabled private LAN can be discovered later. Native DNS maintains the logical TLS hostname across endpoint changes. Wi-Fi requests bind to the actual Android Wi-Fi Network; Internet validation is not required. Dispatch age and connection generation fences discard queued controls after transport changes. An ambiguous refresh acknowledgement requires secure re-pairing.
+
+
 The Android application packages the existing React dashboard with Capacitor 8. Bundled Vite assets load locally, so the shell works offline before pairing. The app uses a Kotlin native plugin for authenticated HTTP, SSE, Wi-Fi network routing and encrypted pairing. The minimum SDK is API 24 (Android 7.0); Android API 36 is the configured target. This compatibility assumption has not been checked against the physical target phone.
 
 ## Build

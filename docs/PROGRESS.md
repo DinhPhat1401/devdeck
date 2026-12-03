@@ -1,5 +1,14 @@
 # DEVDECK progress
 
+## Phase 9.2 — owner-approved pairing and connection lifecycle
+
+Status: developer validation completed; **independent security re-audit required before release**. The initial isolated baseline passed before code changes. Existing authentication, native transport/Keystore, connection manager, collector, tray, idempotency and supervisor were extended without architecture migration. Implemented versioned owner-approved QR provisioning, SPKI/hostname identity, rotating opaque credentials, permission profiles/revocation, native NSD/private endpoint routing, approved dynamic private LAN and serialized journaled C# USB ownership. Legacy permanent controller tokens need secure re-pairing; PowerShell 7.4+ remains the existing supervisor dependency.
+
+Verified component runs: backend52, Agent38, tray5, frontend34 and browser21; lint/strict TS/Vite; Android10 JVM tests per variant and both APK variants. Five physical Xiaomi instrumentation tests and real automatic mapping restoration after Agent restart passed with retained data and isolated credentials. An extracted production package passed noninteractive start/restart/stop, bundled assets, trusted TLS, loopback-only browser grants, pending approval, real SSE and revocation. Independent installation/renewal/private DACL checks passed without elevation. Final artifact refresh and sanitized evidence are tracked in [PHASE92_REPORT.md](PHASE92_REPORT.md).
+
+Actual Wi-Fi/NSD/DHCP/failover, camera/human owner UI, multiple devices/hubs, logon/sleep, signed releases, old Android, clean VM lifecycle and resource soak remain unverified. No real installed identity, startup task or firewall rule was changed, and no commit/push/deployment occurred. Historical phase statements below do not certify this protocol.
+
+
 ## Phase 8 — Production packaging and security hardening
 
 The Windows bundle includes the Spring JAR, prebuilt dashboard, portable Agent binaries, configuration examples, lifecycle scripts, USB manager and documentation. The React dashboard is served on Windows loopback by Spring. The interactive supervisor verifies Agent and backend health, tracks process identity and shuts down owned children. Task Scheduler is optional and changes only through explicit operator actions. USB-only TLS is independent of LAN access. Pairing uses PC-issued five-minute invitations, persistent replay rejection and native certificate identity checks. Startup logs and sanitized diagnostics avoid credentials and raw device identifiers.

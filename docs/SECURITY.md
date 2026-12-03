@@ -1,5 +1,12 @@
 # Security
 
+## Phase 9.2 security model supersedes legacy pairing
+
+Read [THREAT_MODEL.md](THREAT_MODEL.md) and [PAIRING.md](PAIRING.md). Owner-approved QR provisioning, SPKI TLS identity, expiring opaque access and rotating refresh credentials replace immediate permanent token issuance. Permission profiles are enforced at the backend; controller credentials never authorize owner administration. Production controller APIs require TLS. Browser access is a short-lived, non-renewable loopback grant issued by the owner. Paired credentials remain native-only in Keystore storage.
+
+Private Windows configuration is DPAPI protected where applicable and ACL restricted to the interactive user and SYSTEM. Installation artifacts contain templates, not runtime identity. No firewall/startup changes occur without an explicit setup action. Compromise of the Windows account or an approved controller remains a residual risk; see the threat model. Substantial protocol changes require independent re-audit before release.
+
+
 ## Listener boundaries
 
 The normal Spring development API, Vite development server and Windows Agent bind to IPv4 loopback by default: ports 8080, 5173 and 8765. The Agent rejects non-Windows, non-interactive and session-0 startup. It always binds its single Kestrel listener to `127.0.0.1`; it is never exposed directly to Wi-Fi.

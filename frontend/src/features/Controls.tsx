@@ -41,7 +41,7 @@ export function Media() {
 
 function PerformanceControls() {
   const token = useSession(s => s.token)
-  const canControl = useControlAccess()
+  const canControl = useControlAccess('FULL_CONTROL')
   const cache = useQueryClient()
   const state = useQuery({ queryKey: ['performance'], enabled: !!token, queryFn: ({ signal }) => api.performance(token, signal) })
   const change = useMutation({ mutationFn: (profile: string) => api.setPerformance(profile, token),

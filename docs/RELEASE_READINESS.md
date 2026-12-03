@@ -1,3 +1,7 @@
+# Current release gate — Phase 9.2
+
+**NOT READY FOR PRODUCTION. Independent security re-audit required after the new pairing, credential, permission, discovery and USB lifecycle changes.** Build/test results are evidence for software checks only. Physical LAN/DHCP/failover, sleep/logon, clean installation and signed release gates require separate verification. Historical decisions below do not approve this working tree. See [PAIRING.md](PAIRING.md), [THREAT_MODEL.md](THREAT_MODEL.md) and [PROGRESS.md](PROGRESS.md).
+
 # Phase 9 release readiness
 
 > The Phase9 decision/artifacts below are historical. Consult the Phase9.1 gate update at the end and [REMEDIATION_REPORT.md](REMEDIATION_REPORT.md) for the corrected software baseline; no production release approval is implied.

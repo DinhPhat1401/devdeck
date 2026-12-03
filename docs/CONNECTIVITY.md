@@ -1,5 +1,14 @@
 # Android connectivity and pairing
 
+## Phase 9.2 current connection contract
+
+See [PAIRING.md](PAIRING.md) for protocol v2 and migration. One C# Agent owns ADB mutations. Scripts delegate registration/disconnection to its authenticated loopback API; normal restoration never prompts. The Agent validates the selected serial with ADB's USB transport filter, writes an intent before creation, verifies exact mappings and commits ownership atomically. Unowned, conflicting or crash-ambiguous existing mappings fail closed; never run global reverse removal or kill the shared ADB server. Healthy checks use one scoped reverse query every five seconds; disconnected checks back off to at most 30 seconds. Registration and shutdown share serialized operations and an exclusive profile lease. A changed mapping is left untouched.
+
+LAN is disabled until a local owner selects a Windows PRIVATE adapter in the tray. The saved adapter identity survives DHCP; a separate background worker rebinds only the LAN TLS connector and DNS-SD advertisement. USB TLS remains independent. The Agent checks Windows network classification every three seconds; the backend reconciles every three seconds plus bounded internal request time. This is bounded polling, not an instantaneous profile-change guarantee. Public/unknown/unavailable adapters and Agent failures disable LAN. Discovery advertises only public metadata under _devdeck._tcp.local.; it does not authorize controllers.
+
+Native Android sockets/DNS stay on its Wi-Fi Network without requiring Internet validation or silently changing Wi-Fi/cellular settings. AUTO_USB_FIRST, USB_ONLY, WIFI_ONLY, hysteresis, generation fences and one active telemetry stream remain. Pending requests have a dispatch age limit and check the active route generation after refresh; commands are not replayed on reconnection. A global ADB mapping cannot prove the identity of an exact HTTP client: API field usbClientAttribution explicitly reports UNAVAILABLE_GLOBAL_TUNNEL_ONLY.
+
+
 ## Topology and ports
 
 | Route | Android destination | Windows endpoint | Default use |

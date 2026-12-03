@@ -1,5 +1,10 @@
 # DEVDECK
 
+## Phase 9.2 connection update
+
+Start the existing Windows Host, then use its native tray to register your explicit USB phone, enable an optional private LAN adapter, open a short-lived QR and approve the Android request. No fixed LAN IP/source editing is required. Read [PAIRING.md](docs/PAIRING.md) before upgrading: old permanent controller tokens require secure re-pairing, while normal certificate renewal preserves the Host key. Java 21, ASP.NET Core Runtime 10, .NET Desktop Runtime 10 for the tray and PowerShell 7.4+ remain required; Node.js is not a production runtime dependency. This working tree requires independent re-audit before release.
+
+
 DEVDECK is a local control center for a Windows workstation. The primary client is an installable Android APK with USB-first ADB Reverse connectivity and authenticated Wi-Fi fallback. The React dashboard also runs in a desktop browser for development. Windows hardware features are capability-gated and unavailable readings remain explicit.
 
 ## Prerequisites

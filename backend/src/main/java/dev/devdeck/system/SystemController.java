@@ -43,7 +43,7 @@ class SystemController {
             throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST);
         modes.heartbeat(principal.getName(), null);
         var emitter = credentials.whileAuthorized(principal.getName(),
-                () -> events.connect(service.freshOrNull(), "eco".equals(demand), principal.getName()));
+                () -> events.connect(service.freshOrNull(), "eco".equals(demand), principal.getName(), (java.time.Instant) request.getAttribute("devdeck.accessExpiry")));
         request.setAttribute(TelemetryEvents.AUTHENTICATED_STREAM_ATTRIBUTE, Boolean.TRUE);
         return emitter;
     }

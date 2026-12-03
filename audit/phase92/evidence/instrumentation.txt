@@ -1,0 +1,8 @@
+
+com.devdeck.app.connection.CredentialStorageTest:..
+com.devdeck.app.connection.PairingProtocolTest:..
+com.getcapacitor.myapp.ExampleInstrumentedTest:.
+
+Time: 3,627
+
+OK (5 tests)

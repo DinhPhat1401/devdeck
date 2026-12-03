@@ -10,4 +10,4 @@ $device = $devices | Where-Object Serial -eq $selected.serial | Select-Object -F
 if (!$device -or $device.State -ne 'device') { Write-Host 'Selected USB phone is disconnected, offline, or unauthorized.'; exit 1 }
 $mapping = Get-DevDeckReverseMapping $adb $selected.serial $selected.devicePort
 if (!$mapping -or $mapping.Remote -ne "tcp:$($selected.hostPort)") { Write-Host 'DEVDECK ADB reverse mapping is not active.'; exit 1 }
-Write-Host "USB phone connected; DEVDECK reverse mapping tcp:$($selected.devicePort) → tcp:$($selected.hostPort) is verified."
+Write-Host "Selected phone has a matching reverse mapping. Ownership, TLS identity, controller authentication and exact physical client attribution are separate checks; use Windows tray status."

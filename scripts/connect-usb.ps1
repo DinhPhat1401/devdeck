@@ -1,48 +1,32 @@
 #Requires -Version 7.4
-param([int]$DevicePort=10000,[int]$HostPort=10000,[string]$AdbPath,[string]$Serial,[string]$DataRoot)
-. "$PSScriptRoot/adb-common.ps1"
-if ($DataRoot -or (Test-Path -LiteralPath (Join-Path $PSScriptRoot '../backend/devdeck.jar'))) {
-    . "$PSScriptRoot/production-common.ps1"
+param([int]$DevicePort=8444,[int]$HostPort=8444,[string]$AdbPath,[string]$Serial,[string]$DataRoot)
+. "$PSScriptRoot/production-common.ps1"
+if ($DataRoot -or (Test-Path -LiteralPath (Join-Path $InstallRoot 'backend/devdeck.jar'))) {
     $DataRoot = Get-ProductionRoot $DataRoot
     $config = Get-ProductionConfig $DataRoot
-    $DevicePort = $config.usbPort
-    $HostPort = $config.usbPort
-    if (!$AdbPath) { $AdbPath = $config.adbPath }
-}
-foreach ($port in $DevicePort,$HostPort) { if ($port -lt 1 -or $port -gt 65535) { throw 'USB ports must be between 1 and 65535.' } }
-$adb = Get-DevDeckAdb $AdbPath
-$candidates = @(Get-DevDeckCandidates (Invoke-DevDeckAdb $adb @('devices','-l')))
-$authorized = @($candidates | Where-Object State -eq 'device')
-if (!$authorized.Count) {
-    if ($candidates | Where-Object State -eq 'unauthorized') { throw 'Unlock the phone and approve USB debugging.' }
-    throw 'No authorized Android device is connected by USB.'
-}
-if ($Serial) {
-    $device = $authorized | Where-Object Serial -ceq $Serial | Select-Object -First 1
-    if (!$device) { throw 'The explicitly selected serial is not an authorized physical USB device.' }
+    $DevicePort = $HostPort = $config.usbPort
+    $port = $config.agentPort
+    $token = (Get-ProductionSecrets $DataRoot).agent
 } else {
+    $port = if ($env:DEVDECK_AGENT_PORT) { [int]$env:DEVDECK_AGENT_PORT } else { 8765 }
+    $token = $env:DEVDECK_AGENT_TOKEN
+}
+if (!$token -or $token.Length -lt 32) { throw 'Start the authenticated Windows Agent first; configure DEVDECK_AGENT_TOKEN for development.' }
+if ($AdbPath) { Write-Host 'The runtime Agent owns ADB. Configure its DEVDECK_ADB_PATH before startup; this script never starts another mapping manager.' }
+$candidates = @(Invoke-Local $port '/internal/adb/devices' $token)
+$authorized = @($candidates | Where-Object State -eq 'device')
+if (!$authorized.Count) { throw 'No verified authorized physical USB device. Unlock the phone, authorize USB debugging and retry.' }
+if ($Serial) {
+    $device = @($authorized | Where-Object Serial -CEQ $Serial)
+    if ($device.Count -ne 1) { throw 'Explicit selection does not match a verified USB device.' }
+    $device = $device[0]
+} else {
+    if (![Environment]::UserInteractive) { throw 'Initial registration needs an explicit device choice. Use the Windows tray or pass -Serial.' }
     for ($i=0; $i -lt $authorized.Count; $i++) { Write-Host ('[{0}] {1}' -f ($i+1), $authorized[$i].Model) }
-    $selectedIndex = 0
-    $selection = Read-Host 'Choose the phone number'
-    if (![int]::TryParse($selection,[ref]$selectedIndex) -or $selectedIndex -lt 1 -or $selectedIndex -gt $authorized.Count) {
-        throw 'No valid device was selected.'
-    }
-    $device = $authorized[$selectedIndex-1]
+    $choice = 0
+    if (![int]::TryParse((Read-Host 'Choose the physical USB phone to approve'), [ref]$choice) -or $choice -lt 1 -or $choice -gt $authorized.Count) { throw 'No device approved.' }
+    $device = $authorized[$choice-1]
 }
-$path = Get-DevDeckSelectionPath $DataRoot
-$previous = if (Test-Path -LiteralPath $path) { Get-Content -LiteralPath $path -Raw | ConvertFrom-Json }
-if ($previous -and ($previous.serial -cne $device.Serial -or $previous.devicePort -ne $DevicePort -or $previous.hostPort -ne $HostPort)) {
-    throw 'Disconnect the previous DEVDECK selection before replacing it.'
-}
-$mapping = Get-DevDeckReverseMapping $adb $device.Serial $DevicePort
-if ($mapping -and (!$previous.mappingOwned -or $mapping.Remote -ne "tcp:$HostPort")) {
-    throw 'An existing reverse mapping is not owned by this DEVDECK profile.'
-}
-if (!$mapping) {
-    Invoke-DevDeckAdb $adb @('-s',$device.Serial,'reverse','--no-rebind',"tcp:$DevicePort","tcp:$HostPort") | Out-Null
-}
-$verified = Get-DevDeckReverseMapping $adb $device.Serial $DevicePort
-if (!$verified -or $verified.Remote -ne "tcp:$HostPort") { throw 'ADB did not confirm the reverse mapping.' }
-Write-DevDeckSelection $path ([pscustomobject]@{serial=$device.Serial; devicePort=$DevicePort; hostPort=$HostPort;
-    mappingOwned=$true; selectedAt=[DateTimeOffset]::UtcNow.ToString('O')})
-Write-Host "USB mapping verified for $($device.Model): tcp:$DevicePort to Windows tcp:$HostPort."
+$body = @{serial=$device.Serial; devicePort=$DevicePort; hostPort=$HostPort} | ConvertTo-Json -Compress
+$result = Invoke-RestMethod "http://127.0.0.1:$port/internal/adb/register" -Method Post -Headers @{Authorization="Bearer $token"} -ContentType 'application/json' -Body $body -NoProxy -MaximumRedirection 0 -TimeoutSec 20
+Write-Host "USB registration state: $($result.state). Backend identity and controller authentication are verified separately."

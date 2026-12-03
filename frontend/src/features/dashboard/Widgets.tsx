@@ -57,7 +57,7 @@ function Unavailable({ message = 'Unavailable' }: { message?: string }) {
 }
 
 function Reading({ widget }: { widget: Widget }) {
-  const ready = useControlAccess()
+  const ready = useControlAccess('FULL_CONTROL')
   const value = useQuery<MetricsState, Error, { reading: string | null; stale: boolean }>({
     queryKey: ['metrics'], enabled: false,
     select: data => ({ reading: metricValue(widget, data.snapshot), stale: data.stale }),

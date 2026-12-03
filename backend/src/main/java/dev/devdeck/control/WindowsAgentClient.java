@@ -39,6 +39,11 @@ public class WindowsAgentClient {
     public record ControlCapabilities(Capability audioSessions, Capability microphoneMute, Capability mediaControls,
                                       Capability performanceProfiles, Capability externalDisplayBrightness) {}
     public record MediaState(Capability capability) {}
+    public record LanInterface(String id, String name, String category, List<String> addresses) {}
+    public List<LanInterface> lanInterfaces() {
+        try { return client().get().uri("/network/interfaces").retrieve().body(new org.springframework.core.ParameterizedTypeReference<List<LanInterface>>() {}); }
+        catch (RestClientException ex) { return List.of(); }
+    }
     public record AdbStatus(String state, boolean available, boolean deviceSelected, int devicePort, int hostPort,
                             java.time.Instant checkedAt, String reason) {}
     public record SessionVolume(@NotNull @Min(0) @Max(100) Integer volume) {}

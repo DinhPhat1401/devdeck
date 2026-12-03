@@ -1,0 +1,45 @@
+{
+  "baselineBeforeChanges": "PASS",
+  "backend": {
+    "failed": 0,
+    "passed": 52
+  },
+  "agent": {
+    "failed": 0,
+    "passed": 38
+  },
+  "tray": {
+    "failed": 0,
+    "passed": 5
+  },
+  "frontend": {
+    "playwrightPassed": 21,
+    "lint": "PASS",
+    "viewports": [
+      "640x360",
+      "800x360",
+      "360x640"
+    ],
+    "vitestPassed": 34,
+    "strictTypesAndBuild": "PASS"
+  },
+  "android": {
+    "debugApk": "built",
+    "releaseJvmPassed": 10,
+    "releaseApk": "unsigned",
+    "debugJvmPassed": 10,
+    "physicalInstrumentationPassed": 5
+  },
+  "identity": "independent UUID/key, idempotent setup, same-key renewal, protected secrets and user/SYSTEM DACL verified without elevation",
+  "releaseReadiness": "independent re-audit required",
+  "unverified": [
+    "camera and human tray workflow",
+    "real Wi-Fi NSD/DHCP and failover",
+    "USB hubs, unplug and phone/ADB restart",
+    "sleep/logon",
+    "clean VM install/upgrade/uninstall",
+    "older Android and signed production APK",
+    "hardware control reference checks",
+    "resource soak and complete Java/Android advisory/license clearance"
+  ]
+}

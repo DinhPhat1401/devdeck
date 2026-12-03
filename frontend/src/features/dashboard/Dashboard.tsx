@@ -36,7 +36,7 @@ export function Dashboard() {
 
 function DashboardEditor({ server }: { server: string | null }) {
   const token = useSession(s => s.token)
-  const ready = useControlAccess()
+  const ready = useControlAccess('FULL_CONTROL')
   const generation = useConnection(s => s.generation)
   const cache = useQueryClient()
   const [offline] = useState(() => cached(server))

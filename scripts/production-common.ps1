@@ -39,17 +39,8 @@ function Get-ProductionConfig([string]$DataRoot) {
             throw 'Invalid production listener port.'
         }
     }
-    if ($config.wifiEnabled) {
-        $ip = $null
-        if (![Net.IPAddress]::TryParse($config.wifiAddress, [ref]$ip)) { throw 'Specify an assigned private LAN IP literal.' }
-        $bytes = $ip.GetAddressBytes()
-        $private = if ($bytes.Length -eq 4) {
-            $bytes[0] -eq 10 -or ($bytes[0] -eq 172 -and $bytes[1] -in 16..31) -or ($bytes[0] -eq 192 -and $bytes[1] -eq 168)
-        } else { ($bytes[0] -band 254) -eq 252 }
-        if (!$private -or $ip.ToString() -notin [Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces().GetIPProperties().UnicastAddresses.Address.IPAddressToString) {
-            throw 'Wi-Fi must use an assigned private address.'
-        }
-    }
+    # Legacy fixed-address Wi-Fi fields are retained for config compatibility only.
+    # LAN admission is now an explicit private-adapter policy owned by the backend.
     if ($config.adbPath -and (![IO.Path]::IsPathFullyQualified($config.adbPath) -or !(Test-Path -LiteralPath $config.adbPath -PathType Leaf))) {
         throw 'Invalid adbPath. Configure the absolute SDK Platform Tools path.'
     }

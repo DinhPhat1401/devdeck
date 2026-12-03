@@ -21,13 +21,16 @@ builder.Services.AddSingleton<HardwareTelemetryStore>();
 builder.Services.AddSingleton<HardwareDemand>();
 builder.Services.AddSingleton<AgentRuntime>();
 builder.Services.AddHostedService<HardwareTelemetryCollector>();
+builder.Services.AddSingleton<WindowsNetworkPolicy>();
+builder.Services.AddHostedService<WindowsNetworkPolicy>(provider => provider.GetRequiredService<WindowsNetworkPolicy>());
+builder.Services.AddSingleton<IAdbCommands, AdbCommands>();
 builder.Services.AddSingleton<AdbTunnelManager>();
 builder.Services.AddHostedService<AdbTunnelManager>(provider => provider.GetRequiredService<AdbTunnelManager>());
 // A single explicit listener keeps hosting URL overrides from widening the interface.
 if (builder.Configuration.GetSection("Kestrel:Endpoints").Exists())
     throw new InvalidOperationException("Custom Kestrel endpoints are disabled.");
 int port = builder.Configuration.GetValue("DEVDECK_AGENT_PORT", 8765);
-builder.WebHost.ConfigureKestrel(options => options.Listen(IPAddress.Loopback, port));
+builder.WebHost.ConfigureKestrel(options => { options.Listen(IPAddress.Loopback, port); options.Limits.MaxRequestBodySize = 65536; options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(5); });
 
 var token = builder.Configuration["DEVDECK_AGENT_TOKEN"];
 if (string.IsNullOrWhiteSpace(token) || token.Length < 32)
@@ -37,6 +40,7 @@ var expected = SHA256.HashData(Encoding.UTF8.GetBytes("Bearer " + token));
 var app = builder.Build();
 app.Use(async (context, next) =>
 {
+    if (context.Request.Headers.Origin.Count != 0 || context.Request.ContentLength > 65536) { context.Response.StatusCode = 403; return; }
     var header = context.Request.Headers.Authorization.ToString();
     var actual = SHA256.HashData(Encoding.UTF8.GetBytes(header));
     if (!CryptographicOperations.FixedTimeEquals(expected, actual))
@@ -47,8 +51,16 @@ app.Use(async (context, next) =>
     }
     await next();
 });
+app.MapGet("/internal/network/interfaces", (WindowsNetworkPolicy policy) => Results.Ok(policy.Snapshot()));
 app.MapGet("/internal/health", () => Results.Ok(new { status = "UP" }));
 app.MapGet("/internal/diagnostics", (AgentRuntime runtime) => runtime.Snapshot());
+app.MapGet("/internal/adb/devices", async (AdbTunnelManager adb, CancellationToken token) => Results.Ok(await adb.Candidates(token)));
+app.MapPost("/internal/adb/register", async (AdbRegistration registration, AdbTunnelManager adb, CancellationToken token) => {
+    try { await adb.Register(registration, token); return Results.Ok(adb.Status()); }
+    catch (ArgumentException) { return Results.BadRequest(); }
+    catch (InvalidOperationException) { return Results.Conflict(new { reason = "Selection or mapping ownership could not be verified" }); }
+});
+app.MapPost("/internal/adb/disconnect", async (AdbTunnelManager adb, CancellationToken token) => { await adb.Disconnect(token); return Results.Ok(adb.Status()); });
 app.MapGet("/internal/adb/status", (AdbTunnelManager adb) => Results.Ok(adb.Status()));
 app.MapPost("/internal/shutdown", (IHostApplicationLifetime lifetime) =>
 {

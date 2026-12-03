@@ -1,5 +1,12 @@
 # Windows installer release candidate
 
+## Phase 9.2 installation and upgrade
+
+Install binaries separately from private per-user data. Run setup.ps1 -Production once as the logged-in user; use the existing supervisor and lightweight native tray. PowerShell 7.4+ (pwsh.exe), Java 21, ASP.NET Core Runtime 10 and .NET Desktop Runtime 10 for the tray remain required. Retaining the tested supervisor avoids introducing a second lifecycle manager; ADB runtime restoration itself is in C#, never a PowerShell polling process. Missing PowerShell produces an actionable tray error. Windows PowerShell 5.1 is unsupported.
+
+Upgrade existing production data with setup.ps1 -Production -RenewCertificate to add the stable logical SAN while retaining the RSA key. Preserve the complete protected identity/registry directory; do not copy a developer runtime directory into another installation. Legacy permanent device tokens require owner-approved re-pairing. Pairing, Trusted Devices, USB registration and private LAN selection now live in the tray. No fixed LAN IP editing is needed. Autostart still changes only through the explicit existing Task Scheduler actions, runs Interactive/Limited and uses bounded failure retries. See [PAIRING.md](PAIRING.md).
+
+
 Phase 9.1 corrects the optional logon task to launch `DevDeck.Tray.exe --autostart --data-root ...` as the logged-in limited user. The tray delegates startup to the existing hidden supervisor; it does not implement a second process manager. Runtime status requires a recent heartbeat plus matching manager/backend/Agent PID, session, start time and executable path. Existing configured logon tasks must be explicitly reinstalled using `scripts/autostart.ps1 -Action Install` from the updated package; builds do not change Windows startup configuration. Validate real logon/crash/upgrade behavior in an isolated account before release.
 
 Build the full Windows ZIP, verify its SHA256SUMS manifest, extract it to a clean staging directory, then run scripts/build-installer.ps1 -ReleaseDirectory with your Inno Setup ISCC.exe on PATH or -IsccPath. The installer is per-user and requires PowerShell 7.4+, Java 21 x64, ASP.NET Core 10 and .NET Desktop Runtime 10. Obtain ADB Platform Tools from Android when USB is required. No shared runtimes or ADB package are redistributed.

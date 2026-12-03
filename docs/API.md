@@ -1,5 +1,14 @@
 # API
 
+## Phase 9.2 pairing, owner and permission API
+
+The [v2 protocol and scope table](PAIRING.md) supersede earlier permanent-code exchange examples. Public native TLS routes: POST /api/v1/pairing/exchange {sessionId,pairingCode,deviceName,requestedProfile}; POST /api/v1/pairing/claim {requestId,ticket}; POST /api/v1/pairing/refresh {deviceId,refreshToken}. Exchange returns a pending request, not credentials. Claim returns PENDING until a separately authenticated owner approves, then a single device/access/refresh grant. Replays, rejection and expiry return 410; invalid refresh returns 401. All API write bodies are capped at 64 KiB. Responses are not cacheable.
+
+Owner-only routes on the normal management loopback listener: POST /api/v1/local/pairing/open; GET /api/v1/local/pairing/pending; POST /api/v1/local/pairing/{id}/decision {approve,profile}; POST /api/v1/local/pairing/cancel; GET /api/v1/local/devices; PUT /api/v1/local/devices/{id}/profile {profile}; POST /api/v1/local/devices/{id}/revoke; GET/PUT /api/v1/local/lan (PUT {enabled,interfaceId}); POST /api/v1/local/browser-session. These require the protected operator credential and reject Origin headers or alternate listeners, including the USB TLS listener. Legacy /local/pair returns 410 after owner authentication. Controller /pairing/devices administration is denied. POST /api/v1/pairing/self/revoke can revoke only the authenticated device.
+
+Agent-only local routes add GET /internal/adb/devices, POST /internal/adb/register {serial,devicePort,hostPort}, POST /internal/adb/disconnect and GET /internal/network/interfaces. These never form public controller APIs. Connection status adds permissionProfile and usbClientAttribution. SSE keeps the existing flat metrics schema and authenticated completion-dispatch fence, and ends at access expiry, revocation or permission change.
+
+
 | Method and path | Port | Access | Result |
 | --- | --- | --- | --- |
 | GET /api/v1/health | 10000 (also via 5173 in development) | Public on loopback | 200 with the public response envelope |

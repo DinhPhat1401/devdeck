@@ -14,7 +14,10 @@ class ServerIdentityStore {
         var path = Path.of(file);
         try {
             var existing = Files.isRegularFile(path) ? Files.readString(path).trim() : "";
-            if (existing.matches("[0-9a-fA-F-]{36}")) { id = existing; return; }
+            if (Files.exists(path)) {
+                try { id = UUID.fromString(existing).toString(); return; }
+                catch (IllegalArgumentException ex) { throw new IllegalStateException("Invalid existing server identity; explicit recovery required", ex); }
+            }
             id = UUID.randomUUID().toString();
             writeAtomically(path, id);
         } catch (IOException e) { throw new IllegalStateException("Server identity could not be stored", e); }

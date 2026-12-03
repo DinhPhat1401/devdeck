@@ -1,0 +1,12 @@
+{
+  "versionName": "1.9.2-rc",
+  "releaseCleartext": false,
+  "installerSignature": "NotSigned",
+  "targetApi": 36,
+  "debugApkSignature": "valid debug signer",
+  "versionCode": 10,
+  "releaseApkSignature": "unsigned",
+  "remoteCapacitorUrl": false,
+  "minimumApi": 24,
+  "applicationId": "com.devdeck.app"
+}

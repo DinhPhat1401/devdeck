@@ -36,7 +36,7 @@ class LocalOperationsController {
     @PostMapping("/api/v1/local/pair")
     ResponseEntity<ApiResponse<PairingService.Invitation>> pair(HttpServletRequest request) {
         authorize(request);
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.ok("Pairing invitation", pairing.invite()));
+        throw new ResponseStatusException(HttpStatus.GONE, "Use the Windows tray versioned QR pairing workflow");
     }
 
     @GetMapping("/api/v1/local/monitor")

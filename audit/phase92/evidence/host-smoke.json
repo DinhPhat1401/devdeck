@@ -1,0 +1,1 @@
+{"status":"PASS","checks":["loopback health","anonymous TLS API denied","short-lived browser grant stays local and cannot administer","no grant before owner approval","production controller token requires TLS","real flat SSE delivered and terminated after revocation","access and refresh rejected after revocation"]}

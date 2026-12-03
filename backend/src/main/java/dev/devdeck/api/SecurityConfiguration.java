@@ -25,12 +25,13 @@ public class SecurityConfiguration {
         source.registerCorsConfiguration("/api/v1/health", origins);
         return http.cors(cors -> cors.configurationSource(source))
                 .csrf(csrf -> csrf.ignoringRequestMatchers(request ->
-                        HttpMethod.POST.matches(request.getMethod())
-                                && (request.getRequestURI().equals("/api/v1/pairing/exchange")
+                        !HttpMethod.GET.matches(request.getMethod())
+                                && (java.util.List.of("/api/v1/pairing/exchange", "/api/v1/pairing/claim", "/api/v1/pairing/refresh").contains(request.getRequestURI())
                                 || request.getRequestURI().startsWith("/api/v1/local/"))))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/v1/local/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/health", "/actuator/health", "/api/v1/local/monitor").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/pairing/exchange", "/api/v1/local/pair",
+                        .requestMatchers(HttpMethod.POST, "/api/v1/pairing/exchange", "/api/v1/pairing/claim", "/api/v1/pairing/refresh", "/api/v1/local/pair",
                                 "/api/v1/local/shutdown", "/api/v1/local/monitor").permitAll()
                         .requestMatchers(request -> web && HttpMethod.GET.matches(request.getMethod())
                                 && "127.0.0.1".equals(request.getLocalAddr()) && request.getLocalPort() == port

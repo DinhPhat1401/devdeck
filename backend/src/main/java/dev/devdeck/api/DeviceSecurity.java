@@ -38,7 +38,7 @@ class DeviceSecurity {
     @Bean
     @Order(1)
     SecurityFilterChain deviceApi(HttpSecurity http, ObjectMapper mapper, DeviceCredentialStore credentials,
-                                 @Value("${devdeck.device-token:}") String token) throws Exception {
+                                 @Value("${devdeck.device-token:}") String token, @Value("${devdeck.production:false}") boolean production) throws Exception {
         if (!token.isEmpty() && (token.isBlank() || token.length() < 32))
             throw new IllegalArgumentException("Device credential must contain at least 32 characters");
         var limits = new RequestBudgets();
@@ -69,8 +69,16 @@ class DeviceSecurity {
                     mapper.writeValue(response.getOutputStream(), ApiResponse.failure(429, "Request rate exceeded", List.of()));
                     return;
                 }
+                                var profile = credentials.profile(deviceId);
+                boolean legacyOnWrongListener = credentials.localOnly(deviceId) && (!"127.0.0.1".equals(request.getRemoteAddr()) || request.isSecure());
+                if (production && !credentials.localOnly(deviceId) && !request.isSecure() || legacyOnWrongListener || profile == null || !profile.permits(request.getMethod(), request.getRequestURI())) {
+                    response.setStatus(403); response.setContentType("application/json");
+                    mapper.writeValue(response.getOutputStream(), ApiResponse.failure(403, "Permission denied", List.of())); return;
+                }
+                response.setHeader("Cache-Control", "no-store");
+                request.setAttribute("devdeck.accessExpiry", credentials.accessExpiry(header));
                 var context = SecurityContextHolder.createEmptyContext();
-                context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(deviceId, null, List.of()));
+                context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(deviceId, null, List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_" + profile.name()))));
                 SecurityContextHolder.setContext(context);
                 chain.doFilter(request, response);
             }
@@ -85,7 +93,7 @@ class DeviceSecurity {
                         "/api/v1/audio", "/api/v1/audio/**", "/api/v1/displays", "/api/v1/displays/**",
                         "/api/v1/microphone", "/api/v1/microphone/**", "/api/v1/performance", "/api/v1/performance/**",
                         "/api/v1/media", "/api/v1/media/**", "/api/v1/controls/**", "/api/v1/connection/**",
-                        "/api/v1/pairing/devices", "/api/v1/pairing/devices/**", "/api/v1/commands/**",
+                        "/api/v1/pairing/self/revoke", "/api/v1/pairing/devices", "/api/v1/pairing/devices/**", "/api/v1/commands/**",
                         "/api/v1/macros", "/api/v1/macros/**", "/api/v1/executions", "/api/v1/executions/**",
                         "/api/v1/workspaces", "/api/v1/workspaces/**", "/api/v1/processes", "/api/v1/processes/**", "/api/v1/dashboard")
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -102,4 +110,3 @@ class DeviceSecurity {
                         .anyRequest().authenticated()).build();
     }
 }
-

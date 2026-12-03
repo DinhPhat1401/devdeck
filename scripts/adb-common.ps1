@@ -68,10 +68,3 @@ function Get-DevDeckSelectionPath([string]$DataRoot) {
     if (!(Test-Path -LiteralPath $folder)) { New-Item -ItemType Directory -Path $folder | Out-Null }
     return (Join-Path $folder 'adb-device.json')
 }
-
-function Write-DevDeckSelection([string]$Path, [object]$Selection) {
-    $temporary = "$Path.tmp"
-    [IO.File]::WriteAllText($temporary, ($Selection | ConvertTo-Json -Compress), [Text.UTF8Encoding]::new($false))
-    if (Test-Path -LiteralPath $Path) { [IO.File]::Replace($temporary, $Path, $null) }
-    else { [IO.File]::Move($temporary, $Path) }
-}

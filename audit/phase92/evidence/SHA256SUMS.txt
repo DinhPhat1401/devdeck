@@ -1,0 +1,4 @@
+bb2a0dbfd75a9f6c8159c5e9c87c484762000971b405baa45c038c4cbc74cfdc  windows/DEVDECK-1.9.2-rc-windows.zip
+8701c40c8b8c792a1e7cb7cce4811bf22027bcd81adc62a0baf538bfdcbab4ca  android/DEVDECK-1.9.2-rc-debug.apk
+52d4ffcd7a505efdd9964b9e5b0ef7d2840f24a26400ed1fb0eab44d72cc26ea  android/DEVDECK-1.9.2-rc-release-unsigned.apk
+206956ee798b16f382d68759e231e5b1a662cf43fa8b9b81ac4e271c8533d1e4  installer/DEVDECK-Setup-v1.9.2-rc.exe

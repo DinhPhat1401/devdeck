@@ -1,3 +1,20 @@
+## Phase 9.2 current security and connectivity matrix
+
+| Area | Automated evidence | Physical status |
+| --- | --- | --- |
+| Owner approval, roles, revocation, access expiry | PairingSecurityApiTests, ConnectionSecurityTests | Isolated native protocol/owner fixture passed; human tray walkthrough pending |
+| TLS pin, hostname, QR schema, Keystore | ConnectionSecurityTest, PairingProtocolTest, CredentialStorageTest | Five Xiaomi instrumentation tests passed; camera capture pending |
+| Mapping ownership, crash intent, persistence failure, concurrency, selection | AdbLifecycleTests | Explicit phone mapping and Agent restart restoration passed; unplug/hub/phone/ADB restart pending |
+| Generation fences, no stale replay, bounded history | Vitest and Playwright | Actual Wi-Fi failover, lifecycle/rotation and long reconnect soak pending |
+| Independent identity, renewal, DACL, startup | identity.tests.ps1, lifecycle.tests.ps1, packaged host smoke | Current non-elevated session passed; logon/clean VM install and uninstall pending |
+| DNS-SD, DHCP, private adapter policy | Shared native validators, Windows private-address tests, compiled providers | Real LAN discovery/spoofing/private/public transitions/DHCP unverified |
+
+Operator checklist: test QR scan/expiry/reject/approve and role changes; revoke while streaming on both routes; try multiple identical-model phones with no automatic selection; unplug/replug through USB hubs; restart the selected phone/ADB only by explicit authorized action; sleep/resume/logon; DHCP change with stable Host pin; Wi-Fi without Internet and with client isolation; blocked multicast plus manual fallback; USB/Wi-Fi switching without duplicate launch/macro; current and older Android; signed release upgrade and uninstall. Hardware-control scenarios in the historical matrix remain unverified by this phase. Do not kill a shared ADB server or change real network/firewall settings merely to produce a pass.
+
+## Phase 9.2 validation update
+
+The current connection security contract is [PAIRING.md](PAIRING.md). Automated evidence and unverified physical scenarios are recorded in [PHASE92_REPORT.md](PHASE92_REPORT.md). Previous phase results remain historical and do not verify the new protocol. Independent re-audit is required.
+
 # Phase 9 test matrix
 
 Date: 2026-12-03. See [audit report](AUDIT_REPORT.md), [traceability](REQUIREMENTS_TRACEABILITY.md) and [release gates](RELEASE_READINESS.md).

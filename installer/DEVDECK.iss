@@ -8,11 +8,11 @@
 [Setup]
 AppId=DEVDECK.Host
 AppName=DEVDECK Host
-AppVersion=1.8.5-rc
+AppVersion=1.9.2-rc
 DefaultDirName={localappdata}\Programs\DEVDECK Host
 DefaultGroupName=DEVDECK Host
 OutputDir={#InstallerOutput}
-OutputBaseFilename=DEVDECK-Setup-v1.8.5-rc
+OutputBaseFilename=DEVDECK-Setup-v1.9.2-rc
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=lowest

@@ -16,12 +16,15 @@ import org.springframework.web.bind.annotation.RestController;
 class ConnectionController {
     record Status(String serverId, String serverName, String serverVersion, String connectionState,
                   String transport, boolean authenticated, boolean usbTunnelAvailable, Instant timestamp,
-                  String backendStatus, String windowsAgentStatus, String certificateSha256) {}
+                  String backendStatus, String windowsAgentStatus, String certificateSha256, PermissionProfile permissionProfile, String usbClientAttribution) {}
     private final ServerIdentityStore identity;
     private final dev.devdeck.system.ResourceModeManager modes;
     private final dev.devdeck.control.WindowsAgentClient agent;
     @Value("${devdeck.network.enabled:false}") private boolean networkEnabled;
     @Value("${devdeck.network.certificate-sha256:}") private String certificateSha256;
+    private final DeviceCredentialStore credentials;
+    private final LanLifecycle lan;
+    @Value("${devdeck.network.usb-port:8444}") private int usbPort;
 
     @GetMapping("/api/v1/connection/status")
     ApiResponse<Status> status(HttpServletRequest request, Authentication authentication) {
@@ -33,10 +36,10 @@ class ConnectionController {
             var adb = agent.adbStatus();
             if (adb != null) { agentState = adb.state(); usbTunnelAvailable = adb.available(); }
         } catch (org.springframework.web.server.ResponseStatusException ignored) { }
-        String transport = loopback ? (!"legacy".equals(authentication.getName()) && usbTunnelAvailable ? "USB" : "LOOPBACK") : "WIFI";
+        String transport = loopback ? (!"legacy".equals(authentication.getName()) && usbTunnelAvailable && request.isSecure() && request.getLocalPort() == usbPort ? "USB" : "LOOPBACK") : "WIFI";
         modes.heartbeat(authentication.getName(), transport);
-        return ApiResponse.ok("Authenticated connection status", new Status(identity.id(), localName(), "1.8.0",
-                "CONNECTED", transport, true, usbTunnelAvailable, Instant.now(), "UP", agentState, certificateSha256));
+        return ApiResponse.ok("Authenticated connection status", new Status(identity.id(), localName(), "1.9.2-rc",
+                "CONNECTED", transport, true, usbTunnelAvailable, Instant.now(), "UP", agentState, certificateSha256, credentials.profile(authentication.getName()), "UNAVAILABLE_GLOBAL_TUNNEL_ONLY"));
     }
 
     @org.springframework.web.bind.annotation.PostMapping("/api/v1/connection/ack")
@@ -54,7 +57,7 @@ class ConnectionController {
         boolean usb = false;
         try { usb = agent.adbStatus().available(); }
         catch (org.springframework.web.server.ResponseStatusException ignored) { }
-        return ApiResponse.ok("Connection capabilities", Map.of("wifi", networkEnabled, "usb", usb,
+        return ApiResponse.ok("Connection capabilities", Map.of("wifi", lan.status().enabled(), "usb", usb,
                 "nativeTelemetry", true, "pairing", true));
     }
 

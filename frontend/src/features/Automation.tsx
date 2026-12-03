@@ -34,7 +34,7 @@ function defaults(type: Action): Step['parameters'] {
 export function Automation({ workspace = false }: { workspace?: boolean }) {
   const token = useSession(s => s.token)
   const generation = useConnection(s => s.generation)
-  const ready = useControlAccess()
+  const ready = useControlAccess('FULL_CONTROL')
   const cache = useQueryClient()
   const [search, setSearch] = useSearchParams()
   const id = search.get('execution')

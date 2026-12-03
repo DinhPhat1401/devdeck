@@ -18,9 +18,12 @@ internal object ConnectionSecurity {
         throw IllegalArgumentException("Use HTTPS for server connections")
     }
 
-    fun normalizeFingerprint(value: String): String = value.replace(Regex("[:\\s]"), "").uppercase()
+    fun normalizeFingerprint(value: String): String {
+        val upper = value.trim().uppercase()
+        return if (upper.startsWith("SPKI:")) "SPKI:" + upper.removePrefix("SPKI:").replace(Regex("[:\\s]"), "") else upper.replace(Regex("[:\\s]"), "")
+    }
     fun validateFingerprint(value: String) {
-        require(normalizeFingerprint(value).matches(Regex("[A-F0-9]{64}"))) { "Expected a SHA-256 certificate fingerprint" }
+        require(normalizeFingerprint(value).matches(Regex("(SPKI:)?[A-F0-9]{64}"))) { "Expected a SHA-256 certificate fingerprint" }
     }
 }
 
@@ -36,9 +39,9 @@ internal class PairedServerTrustManager(expected: String) : X509TrustManager {
         val usage = chain.first().extendedKeyUsage
         if (usage != null && "1.3.6.1.5.5.7.3.1" !in usage)
             throw CertificateException("Certificate is not valid for TLS server authentication")
-        val actual = MessageDigest.getInstance("SHA-256").digest(chain.first().encoded)
+        val actual = MessageDigest.getInstance("SHA-256").digest(if (fingerprint.startsWith("SPKI:")) chain.first().publicKey.encoded else chain.first().encoded)
             .joinToString("") { "%02X".format(it) }
-        if (!MessageDigest.isEqual(actual.toByteArray(), fingerprint.toByteArray()))
+        if (!MessageDigest.isEqual(actual.toByteArray(), fingerprint.removePrefix("SPKI:").toByteArray()))
             throw CertificateException("Server certificate fingerprint does not match the paired computer")
         // OkHttp's default hostname verifier remains enabled in addition to this provisioned leaf pin.
     }

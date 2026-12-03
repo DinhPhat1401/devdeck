@@ -13,7 +13,7 @@ const icons = { globe: Globe, notebook: FileText, terminal: Terminal, book: Book
 export function Launcher({ quick = false }: { quick?: boolean }) {
   const apps = useApps()
   const token = useSession(s => s.token)
-  const canControl = useControlAccess()
+  const canControl = useControlAccess('FULL_CONTROL')
   const [outcome, setOutcome] = useState<{ id: string; operation: 'app.launch' } | null>(null)
   const status = useQuery({ queryKey: ['command-status', outcome], enabled: !!outcome,
     queryFn: ({ signal }) => api.commandStatus(outcome!.id, outcome!.operation, token, signal), retry: false })

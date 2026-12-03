@@ -3,6 +3,8 @@ import { create } from 'zustand'
 import { useSession } from '../session'
 import { assessRoute, SingleFlight, transitionState } from './transportLogic'
 
+export type PermissionProfile = 'MONITOR_ONLY' | 'BASIC_CONTROL' | 'FULL_CONTROL'
+export type DiscoveredHost = { serverId: string; name: string; hostname: string; address: string; port: number; trusted: false }
 export type Preference = 'AUTO_USB_FIRST' | 'USB_ONLY' | 'WIFI_ONLY'
 export type Route = 'usb' | 'wifi'
 export type ActiveTransport = Route | 'browser' | null
@@ -11,24 +13,27 @@ export type ConnectionState = 'DISCONNECTED' | 'CONNECTING' | 'AUTHENTICATING' |
 export type ServerConnection = {
   serverId: string; serverName: string; serverVersion: string; connectionState: string; transport: string
   authenticated: boolean; usbTunnelAvailable: boolean; timestamp: string; backendStatus: string
-  windowsAgentStatus: string; certificateSha256: string
+  windowsAgentStatus: string; certificateSha256: string; permissionProfile?: PermissionProfile; usbClientAttribution?: string
 }
 export type NativeConfiguration = {
   paired: boolean; serverId: string | null; serverName: string | null; wifiBaseUrl: string | null
-  usbBaseUrl: string | null; preference: Preference; wifiAvailable: boolean
+  usbBaseUrl: string | null; permissionProfile?: PermissionProfile; preference: Preference; wifiAvailable: boolean
 }
-export type NativeEnvelope<T = unknown> = { success: boolean; data?: T; message?: string }
+export type NativeEnvelope<T = unknown> = { success: boolean; data?: T; message?: string; state?: string; verification?: string }
 export type TelemetryEvent = { eventId: string; snapshot: unknown; generation: number }
-export type NativePluginEvent = { eventId?: string; snapshot?: unknown; generation?: number; connected?: boolean; authorized?: boolean; message?: string }
+export type NativePluginEvent = { eventId?: string; snapshot?: unknown; generation?: number; connected?: boolean; authorized?: boolean; message?: string; state?: string; verification?: string }
 export interface DevDeckConnectionPlugin {
   inspect(): Promise<NativeConfiguration>
   setPreference(options: { preference: Preference }): Promise<{ preference: Preference }>
-  pair(options: { pairingBaseUrl: string; wifiBaseUrl: string; usbBaseUrl: string; pairingCode: string; certificateSha256: string }): Promise<{ serverId: string; serverName: string }>
+  activate(options: { generation: number; route: Route | null }): Promise<void>
+  discover(): Promise<{ hosts: DiscoveredHost[] }>
+  scanQr(): Promise<{ payload: string }>
+  pair(options: { payload: string; route: Route; requestedProfile: PermissionProfile; address?: string }): Promise<{ serverId: string; serverName: string }>
   unpair(): Promise<{ serverRevoked: boolean }>
-  request(options: { route: Route; path: string; method: string; body?: object; idempotencyKey?: string }): Promise<NativeEnvelope>
+  request(options: { route: Route; path: string; method: string; body?: object; idempotencyKey?: string; generation?: number }): Promise<NativeEnvelope>
   startTelemetry(options: { route: Route; generation: number; demand?: "active" | "eco"; subscription?: number }): Promise<void>
   stopTelemetry(options?: { subscription: number }): Promise<void>
-  addListener(eventName: 'telemetry' | 'telemetryStale' | 'streamStatus' | 'streamError' | 'authentication' | 'networkStatus', listener: (event: NativePluginEvent) => void): Promise<PluginListenerHandle>
+  addListener(eventName: 'telemetry' | 'telemetryStale' | 'streamStatus' | 'streamError' | 'authentication' | 'networkStatus' | 'pairingProgress', listener: (event: NativePluginEvent) => void): Promise<PluginListenerHandle>
 }
 
 export const nativeConnection = registerPlugin<DevDeckConnectionPlugin>('DevDeckConnection')
@@ -38,7 +43,7 @@ type ConnectionSnapshot = {
   usbTunnelAvailable: boolean; rttMs: number | null; lastSuccessAt: string | null; lastTelemetryAt: string | null
   connectedSince: number | null; reconnectCount: number; lastSwitchReason: string | null
   usbReady: boolean; wifiReady: boolean
-  error: string | null; paired: boolean; generation: number; suspended: boolean
+  permissionProfile: PermissionProfile | null; error: string | null; paired: boolean; generation: number; suspended: boolean
 }
 type RouteProbe = { ready: boolean; unauthorized: boolean; error: string | null; data?: ServerConnection; rttMs?: number }
 const initial: ConnectionSnapshot = {
@@ -46,7 +51,7 @@ const initial: ConnectionSnapshot = {
   preference: 'AUTO_USB_FIRST', authenticated: false, serverId: null, serverName: null, address: null,
   wifiAvailable: false, usbTunnelAvailable: false, rttMs: null, lastSuccessAt: null,
   lastTelemetryAt: null, connectedSince: null, reconnectCount: 0, lastSwitchReason: null,
-  usbReady: false, wifiReady: false, error: null, paired: false, generation: 0, suspended: false,
+  usbReady: false, wifiReady: false, permissionProfile: null, error: null, paired: false, generation: 0, suspended: false,
 }
 
 export const useConnection = create<ConnectionSnapshot & {
@@ -72,6 +77,7 @@ export function reconnectDelay(attempt: number): number {
 class ConnectionManager {
   private timer: ReturnType<typeof setTimeout> | undefined
   private started = false
+  private lifecycleEpoch = 0
   private failures = 0
   private usbSuccesses = 0
   private abort = new AbortController()
@@ -103,6 +109,7 @@ class ConnectionManager {
   }
 
   async reconnect() {
+    this.lifecycleEpoch++
     if (this.timer) clearTimeout(this.timer)
     this.failures = 0
     await this.probe()
@@ -116,14 +123,16 @@ class ConnectionManager {
   }
 
   private onResume = () => {
-    this.update({ suspended: false })
+    this.update({ suspended: false, generation: useConnection.getState().generation + 1 })
     void this.reconnect()
   }
 
   private onSuspend = () => {
+    this.lifecycleEpoch++
     if (this.timer) clearTimeout(this.timer)
     this.timer = undefined
     this.update({ suspended: true, generation: useConnection.getState().generation + 1 })
+    void nativeConnection.activate({ generation: useConnection.getState().generation, route: null })
     void nativeConnection.stopTelemetry()
   }
 
@@ -147,6 +156,7 @@ class ConnectionManager {
         error: config.paired ? before.error : 'Pair this phone with the computer to connect.' })
       useConnection.getState().setPreference(config.preference)
       if (!config.paired || !config.serverId) {
+        await nativeConnection.activate({ generation: before.generation + 1, route: null })
         this.update({ activeTransport: null, authenticated: false, connectedSince: null, rttMs: null,
           usbReady: false, wifiReady: false, lastSuccessAt: null, reconnectCount: 0, lastSwitchReason: null })
         if (useSession.getState().token) useSession.getState().replace('')
@@ -165,6 +175,7 @@ class ConnectionManager {
       const next = selectRoute(config.preference, oldRoute, !!usb?.ready, !!wifi?.ready, this.usbSuccesses)
       const selected = next === 'usb' ? usb : next === 'wifi' ? wifi : null
       if (!next || !selected?.ready || !selected.data) {
+        await nativeConnection.activate({ generation: before.generation + 1, route: null })
         this.update({ state: usb?.unauthorized || wifi?.unauthorized ? 'UNAUTHORIZED' : 'DISCONNECTED',
           activeTransport: null, authenticated: false, connectedSince: null, rttMs: null, usbTunnelAvailable: !!usb?.data?.usbTunnelAvailable,
           error: wifi?.error ?? usb?.error ?? 'No approved USB or Wi-Fi connection is available.', generation: before.generation + 1 })
@@ -175,7 +186,7 @@ class ConnectionManager {
       const connectedState = transitionState(null, next)
       this.update({ state: changed && oldRoute ? transitionState(oldRoute, next) : connectedState,
         activeTransport: changed && oldRoute ? null : next, authenticated: changed && oldRoute ? false : true, serverId: selected.data.serverId,
-        serverName: selected.data.serverName, address: next === 'usb' ? config.usbBaseUrl : config.wifiBaseUrl,
+        serverName: selected.data.serverName, permissionProfile: selected.data.permissionProfile ?? null, address: next === 'usb' ? config.usbBaseUrl : config.wifiBaseUrl,
         usbTunnelAvailable: !!usb?.data?.usbTunnelAvailable, rttMs: selected.rttMs,
         connectedSince: changed ? Date.now() : before.connectedSince,
         reconnectCount: before.reconnectCount + (changed && before.lastSuccessAt && !oldRoute ? 1 : 0),
@@ -185,7 +196,10 @@ class ConnectionManager {
       this.failures = 0
       if (changed && oldRoute) {
         await nativeConnection.stopTelemetry().catch(() => undefined)
-        if (valid()) this.update({ state: connectedState, activeTransport: next, authenticated: true })
+        if (valid()) {
+          await nativeConnection.activate({ generation: useConnection.getState().generation, route: next })
+          this.update({ state: connectedState, activeTransport: next, authenticated: true })
+        }
       }
     } catch (error) {
       this.failures++

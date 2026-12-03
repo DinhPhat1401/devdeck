@@ -11,17 +11,18 @@ if (!$ReuseVerifiedBuild) {
     Invoke-Checked (Get-Maven) @('-ntp','-f',"$Root/backend/pom.xml",'clean','verify')
     Invoke-Checked $dotnet @('test',$AgentProject,'-c','Release','--artifacts-path',$agentArtifacts,'-m:1')
     & "$PSScriptRoot/tests/lifecycle.tests.ps1"
+    & "$PSScriptRoot/tests/identity.tests.ps1"
 }
 $release = Join-Path $Root 'dist/windows'
-$stage = Join-Path $release ('DEVDECK-1.8.5-rc-' + [guid]::NewGuid().ToString('N'))
+$stage = Join-Path $release ('DEVDECK-1.9.2-rc-' + [guid]::NewGuid().ToString('N'))
 foreach ($folder in 'backend','web','agent','tray','config','scripts','docs') {
     New-Item -ItemType Directory -Force -Path (Join-Path $stage $folder) | Out-Null
 }
 Invoke-Checked $dotnet @('publish',(Join-Path $Root 'windows-agent/src/DevDeck.Agent/DevDeck.Agent.csproj'),'-c','Release',
-    '--artifacts-path',$agentArtifacts,'--no-restore','--self-contained','false','-p:ContinuousIntegrationBuild=true','-p:UseAppHost=true',
+    '--artifacts-path',$agentArtifacts,'--no-restore','--self-contained','false','-p:ContinuousIntegrationBuild=true','-p:DebugType=None','-p:DebugSymbols=false','-p:UseAppHost=true',
     '-o',(Join-Path $stage 'agent'))
 Invoke-Checked $dotnet @('publish',(Join-Path $Root 'windows-agent/src/DevDeck.Tray/DevDeck.Tray.csproj'),'-c','Release',
-    '--artifacts-path',$agentArtifacts,'--self-contained','false','-p:ContinuousIntegrationBuild=true','-o',(Join-Path $stage 'tray'))
+    '--artifacts-path',$agentArtifacts,'--self-contained','false','-p:ContinuousIntegrationBuild=true','-p:DebugType=None','-p:DebugSymbols=false','-o',(Join-Path $stage 'tray'))
 Copy-Item -LiteralPath (Join-Path $Root 'backend/target/backend-0.1.0.jar') -Destination (Join-Path $stage 'backend/devdeck.jar')
 Get-ChildItem -LiteralPath (Join-Path $Frontend 'dist') | Copy-Item -Recurse -Destination (Join-Path $stage 'web')
 Get-ChildItem -LiteralPath (Join-Path $Root 'config') -Filter '*.example.json' | Copy-Item -Destination (Join-Path $stage 'config')
@@ -37,7 +38,7 @@ $manifest = foreach ($file in $files) {
     '{0}  {1}' -f (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant(),$relative
 }
 [IO.File]::WriteAllLines((Join-Path $stage 'SHA256SUMS.txt'),[string[]]$manifest,[Text.UTF8Encoding]::new($false))
-$zip = Join-Path $release 'DEVDECK-1.8.5-rc-windows.zip'
+$zip = Join-Path $release 'DEVDECK-1.9.2-rc-windows.zip'
 $temp = "$zip.$([guid]::NewGuid().ToString('N')).tmp"
 try {
     $archive = [IO.Compression.ZipFile]::Open($temp,[IO.Compression.ZipArchiveMode]::Create)
