@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Unauthenticated SSE/macro rejected",
+    "Untrusted certificate and hostname mismatch rejected",
+    "Two real authenticated flat streams registered",
+    "Revoking A closes its stream while B continues",
+    "Disconnected subscribers cleaned up"
+  ],
+  "revokedCloseMs": 121,
+  "scope": "Windows loopback HTTPS, not physical USB/Wi-Fi; no real commands",
+  "firstFrames": 1,
+  "secondFrames": 2
+}

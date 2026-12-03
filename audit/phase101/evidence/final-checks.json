@@ -1,0 +1,10 @@
+{
+  "powershellHarnessParse": "PASS",
+  "javascriptHarnessSyntax": "PASS",
+  "gitDiffWhitespace": "PASS",
+  "reportLocalLinks": "PASS",
+  "sourceComparison": "264 product files match audited source manifest",
+  "artifactComparison": "4 candidate SHA256 hashes match recorded evidence",
+  "productSourceChanges": false,
+  "release": "NOT READY"
+}

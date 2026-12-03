@@ -1,0 +1,7 @@
+{
+  "id": "RA-101-001",
+  "realHardwareWrites": false,
+  "reason": "Production script uses protected legacy browser secret instead of owner-issued local browser grant",
+  "scriptFailed": true,
+  "statusSource": "This run captured script failure only. Actual HTTP statuses independently observed in benchmark-auth-reproduction.json."
+}

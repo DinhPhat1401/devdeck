@@ -1,0 +1,46 @@
+{
+  "approval": "User explicitly approved safe volume/mute and brightness changes, followed by restoration",
+  "audioDeviceCount": 6,
+  "displayCount": null,
+  "unexecuted": [
+    "Microphone mute",
+    "Per-application volume",
+    "Media keys",
+    "G-Helper profiles",
+    "Hotplug",
+    "Real macros"
+  ],
+  "results": [
+    {
+      "requested": 99,
+      "test": "HW-AUDIO-VOLUME",
+      "observed": 99,
+      "sameDefault": true,
+      "original": 100,
+      "status": "PASS"
+    },
+    {
+      "requested": true,
+      "test": "HW-AUDIO-MUTE",
+      "observed": true,
+      "scope": "Set mute on and read back; no unapproved microphone/per-application/media action.",
+      "original": false,
+      "status": "PASS"
+    },
+    {
+      "status": "PASS",
+      "test": "HW-AUDIO-RESTORE"
+    },
+    {
+      "reason": "Actual public GET displays failed; no brightness write dispatched.",
+      "test": "HW-DISPLAY-DISCOVERY",
+      "status": "FAIL"
+    }
+  ],
+  "verification": "Actual provider readback through public Spring API; visual/audible human perception not asserted",
+  "displayDiscoveryStatus": "FAILED_HTTP_503",
+  "brightnessWriteDispatched": false,
+  "internalBrightnessReadOnlyReference": [
+    68
+  ]
+}

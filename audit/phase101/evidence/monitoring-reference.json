@@ -1,0 +1,442 @@
+{
+  "capabilities": {
+    "version": 1,
+    "capabilities": [
+      {
+        "id": "telemetry.cpu",
+        "status": "SUPPORTED",
+        "reason": "A real shared sample is available; measured zero remains a valid reading.",
+        "checkedAt": "2026-12-03T11:04:38.286615800Z",
+        "hardwareStatus": "SUPPORTED"
+      },
+      {
+        "id": "telemetry.memory",
+        "status": "SUPPORTED",
+        "reason": "A real shared sample is available; measured zero remains a valid reading.",
+        "checkedAt": "2026-12-03T11:04:38.286615800Z",
+        "hardwareStatus": "SUPPORTED"
+      },
+      {
+        "id": "telemetry.disks",
+        "status": "SUPPORTED",
+        "reason": "A real shared sample is available; measured zero remains a valid reading.",
+        "checkedAt": "2026-12-03T11:04:38.286615800Z",
+        "hardwareStatus": "SUPPORTED"
+      },
+      {
+        "id": "telemetry.network",
+        "status": "SUPPORTED",
+        "reason": "A real shared sample is available; measured zero remains a valid reading.",
+        "checkedAt": "2026-12-03T11:04:38.286615800Z",
+        "hardwareStatus": "SUPPORTED"
+      },
+      {
+        "id": "telemetry.battery",
+        "status": "SUPPORTED",
+        "reason": "A real shared sample is available; measured zero remains a valid reading.",
+        "checkedAt": "2026-12-03T11:04:38.286615800Z",
+        "hardwareStatus": "SUPPORTED"
+      },
+      {
+        "id": "audio.master",
+        "status": "UNKNOWN",
+        "reason": "Not yet observed. Detect capabilities from Windows setup or open the relevant control.",
+        "checkedAt": "2026-12-03T11:04:38.5924Z",
+        "hardwareStatus": "UNKNOWN"
+      },
+      {
+        "id": "audio.sessions",
+        "status": "UNKNOWN",
+        "reason": "Not yet observed. Detect capabilities from Windows setup or open the relevant control.",
+        "checkedAt": "2026-12-03T11:04:38.5924Z",
+        "hardwareStatus": "UNKNOWN"
+      },
+      {
+        "id": "audio.microphone",
+        "status": "UNKNOWN",
+        "reason": "Not yet observed. Detect capabilities from Windows setup or open the relevant control.",
+        "checkedAt": "2026-12-03T11:04:38.5924Z",
+        "hardwareStatus": "UNKNOWN"
+      },
+      {
+        "id": "media.transport",
+        "status": "UNKNOWN",
+        "reason": "Not yet observed. Detect capabilities from Windows setup or open the relevant control.",
+        "checkedAt": "2026-12-03T11:04:38.5924Z",
+        "hardwareStatus": "UNKNOWN"
+      },
+      {
+        "id": "display.internal.brightness",
+        "status": "UNKNOWN",
+        "reason": "Not yet observed. Detect capabilities from Windows setup or open the relevant control.",
+        "checkedAt": "2026-12-03T11:04:38.5924Z",
+        "hardwareStatus": "UNKNOWN"
+      },
+      {
+        "id": "display.external.brightness",
+        "status": "UNKNOWN",
+        "reason": "Not yet observed. Detect capabilities from Windows setup or open the relevant control.",
+        "checkedAt": "2026-12-03T11:04:38.5924Z",
+        "hardwareStatus": "UNKNOWN"
+      },
+      {
+        "id": "performance.asus.profile",
+        "status": "UNKNOWN",
+        "reason": "Not yet observed. Detect capabilities from Windows setup or open the relevant control.",
+        "checkedAt": "2026-12-03T11:04:38.5924Z",
+        "hardwareStatus": "UNKNOWN"
+      },
+      {
+        "id": "sensor.cpuTemperature",
+        "status": "UNKNOWN",
+        "reason": "Sensor did not provide a value in the latest sample.",
+        "checkedAt": "2026-12-03T11:04:38.288822800Z",
+        "hardwareStatus": "UNKNOWN"
+      },
+      {
+        "id": "sensor.gpuTemperature",
+        "status": "DISABLED_BY_CONFIGURATION",
+        "reason": "GPU polling is disabled by policy to avoid waking discrete GPUs. Presence/sleep remains unknown.",
+        "checkedAt": "2026-12-03T11:04:38.288822800Z",
+        "hardwareStatus": "DISABLED_BY_CONFIGURATION"
+      },
+      {
+        "id": "sensor.gpuUtilization",
+        "status": "DISABLED_BY_CONFIGURATION",
+        "reason": "GPU polling is disabled by policy to avoid waking discrete GPUs. Presence/sleep remains unknown.",
+        "checkedAt": "2026-12-03T11:04:38.288822800Z",
+        "hardwareStatus": "DISABLED_BY_CONFIGURATION"
+      },
+      {
+        "id": "sensor.gpuMemoryUsage",
+        "status": "DISABLED_BY_CONFIGURATION",
+        "reason": "GPU polling is disabled by policy to avoid waking discrete GPUs. Presence/sleep remains unknown.",
+        "checkedAt": "2026-12-03T11:04:38.288822800Z",
+        "hardwareStatus": "DISABLED_BY_CONFIGURATION"
+      },
+      {
+        "id": "sensor.cpuFanRpm",
+        "status": "UNKNOWN",
+        "reason": "No compatible CPU sensor was reported. Mainboard/EC sensor polling is opt-in because it may require additional privileges.",
+        "checkedAt": "2026-12-03T11:04:38.288822800Z",
+        "hardwareStatus": "UNKNOWN"
+      },
+      {
+        "id": "sensor.gpuFanRpm",
+        "status": "DISABLED_BY_CONFIGURATION",
+        "reason": "GPU polling is disabled by policy to avoid waking discrete GPUs. Presence/sleep remains unknown.",
+        "checkedAt": "2026-12-03T11:04:38.288822800Z",
+        "hardwareStatus": "DISABLED_BY_CONFIGURATION"
+      },
+      {
+        "id": "sensor.clockSpeed",
+        "status": "UNKNOWN",
+        "reason": "Sensor did not provide a value in the latest sample.",
+        "checkedAt": "2026-12-03T11:04:38.288822800Z",
+        "hardwareStatus": "UNKNOWN"
+      },
+      {
+        "id": "sensor.power",
+        "status": "SUPPORTED",
+        "reason": "Sensor capability depends on the device and driver.",
+        "checkedAt": "2026-12-03T11:04:38.288822800Z",
+        "hardwareStatus": "SUPPORTED"
+      }
+    ]
+  },
+  "samples": [
+    {
+      "networkInterfaceCount": 22,
+      "windowsFreePhysicalBytes": 1830637568,
+      "oshiCpu": {
+        "status": "available",
+        "value": 6.4836203275934485
+      },
+      "windowsCpuPercent": 9,
+      "windowsTotalVisibleBytes": 16788467712,
+      "oshiMemory": {
+        "status": "available",
+        "value": {
+          "totalBytes": 16788467712,
+          "availableBytes": 1833582592
+        }
+      },
+      "sampledAt": "2026-12-03T11:04:25.949545900Z",
+      "battery": {
+        "status": "available",
+        "value": [
+          {
+            "name": "System Battery",
+            "percentage": {
+              "status": "available",
+              "value": 78.98270251755437
+            },
+            "charging": false
+          }
+        ]
+      },
+      "diskCount": 2,
+      "uptime": {
+        "status": "available",
+        "value": 4533
+      }
+    },
+    {
+      "networkInterfaceCount": 22,
+      "windowsFreePhysicalBytes": 1835110400,
+      "oshiCpu": {
+        "status": "available",
+        "value": 11.412209837406687
+      },
+      "windowsCpuPercent": 50,
+      "windowsTotalVisibleBytes": 16788467712,
+      "oshiMemory": {
+        "status": "available",
+        "value": {
+          "totalBytes": 16788467712,
+          "availableBytes": 1842810880
+        }
+      },
+      "sampledAt": "2026-12-03T11:04:27.886258800Z",
+      "battery": {
+        "status": "available",
+        "value": [
+          {
+            "name": "System Battery",
+            "percentage": {
+              "status": "available",
+              "value": 78.98270251755437
+            },
+            "charging": false
+          }
+        ]
+      },
+      "diskCount": 2,
+      "uptime": {
+        "status": "available",
+        "value": 4535
+      }
+    },
+    {
+      "networkInterfaceCount": 22,
+      "windowsFreePhysicalBytes": 1777795072,
+      "oshiCpu": {
+        "status": "available",
+        "value": 24.578499613302398
+      },
+      "windowsCpuPercent": 9,
+      "windowsTotalVisibleBytes": 16788467712,
+      "oshiMemory": {
+        "status": "available",
+        "value": {
+          "totalBytes": 16788467712,
+          "availableBytes": 1842810880
+        }
+      },
+      "sampledAt": "2026-12-03T11:04:28.838886800Z",
+      "battery": {
+        "status": "available",
+        "value": [
+          {
+            "name": "System Battery",
+            "percentage": {
+              "status": "available",
+              "value": 78.98270251755437
+            },
+            "charging": false
+          }
+        ]
+      },
+      "diskCount": 2,
+      "uptime": {
+        "status": "available",
+        "value": 4536
+      }
+    },
+    {
+      "networkInterfaceCount": 22,
+      "windowsFreePhysicalBytes": 1592131584,
+      "oshiCpu": {
+        "status": "available",
+        "value": 15.919150978614473
+      },
+      "windowsCpuPercent": 16,
+      "windowsTotalVisibleBytes": 16788467712,
+      "oshiMemory": {
+        "status": "available",
+        "value": {
+          "totalBytes": 16788467712,
+          "availableBytes": 1738981376
+        }
+      },
+      "sampledAt": "2026-12-03T11:04:30.727887800Z",
+      "battery": {
+        "status": "available",
+        "value": [
+          {
+            "name": "System Battery",
+            "percentage": {
+              "status": "available",
+              "value": 78.98270251755437
+            },
+            "charging": false
+          }
+        ]
+      },
+      "diskCount": 2,
+      "uptime": {
+        "status": "available",
+        "value": 4537
+      }
+    },
+    {
+      "networkInterfaceCount": 22,
+      "windowsFreePhysicalBytes": 1445380096,
+      "oshiCpu": {
+        "status": "available",
+        "value": 32.23990995336871
+      },
+      "windowsCpuPercent": 32,
+      "windowsTotalVisibleBytes": 16788467712,
+      "oshiMemory": {
+        "status": "available",
+        "value": {
+          "totalBytes": 16788467712,
+          "availableBytes": 1512407040
+        }
+      },
+      "sampledAt": "2026-12-03T11:04:32.628087500Z",
+      "battery": {
+        "status": "available",
+        "value": [
+          {
+            "name": "System Battery",
+            "percentage": {
+              "status": "available",
+              "value": 78.98270251755437
+            },
+            "charging": false
+          }
+        ]
+      },
+      "diskCount": 2,
+      "uptime": {
+        "status": "available",
+        "value": 4539
+      }
+    },
+    {
+      "networkInterfaceCount": 22,
+      "windowsFreePhysicalBytes": 1329635328,
+      "oshiCpu": {
+        "status": "available",
+        "value": 34.22990546821956
+      },
+      "windowsCpuPercent": 31,
+      "windowsTotalVisibleBytes": 16788467712,
+      "oshiMemory": {
+        "status": "available",
+        "value": {
+          "totalBytes": 16788467712,
+          "availableBytes": 1391685632
+        }
+      },
+      "sampledAt": "2026-12-03T11:04:33.564340300Z",
+      "battery": {
+        "status": "available",
+        "value": [
+          {
+            "name": "System Battery",
+            "percentage": {
+              "status": "available",
+              "value": 78.98270251755437
+            },
+            "charging": false
+          }
+        ]
+      },
+      "diskCount": 2,
+      "uptime": {
+        "status": "available",
+        "value": 4540
+      }
+    },
+    {
+      "networkInterfaceCount": 22,
+      "windowsFreePhysicalBytes": 1258631168,
+      "oshiCpu": {
+        "status": "available",
+        "value": 39.75457526711097
+      },
+      "windowsCpuPercent": 33,
+      "windowsTotalVisibleBytes": 16788467712,
+      "oshiMemory": {
+        "status": "available",
+        "value": {
+          "totalBytes": 16788467712,
+          "availableBytes": 1245216768
+        }
+      },
+      "sampledAt": "2026-12-03T11:04:35.451511400Z",
+      "battery": {
+        "status": "available",
+        "value": [
+          {
+            "name": "System Battery",
+            "percentage": {
+              "status": "available",
+              "value": 78.98270251755437
+            },
+            "charging": false
+          }
+        ]
+      },
+      "diskCount": 2,
+      "uptime": {
+        "status": "available",
+        "value": 4542
+      }
+    },
+    {
+      "networkInterfaceCount": 22,
+      "windowsFreePhysicalBytes": 1222397952,
+      "oshiCpu": {
+        "status": "available",
+        "value": 46.0748113661904
+      },
+      "windowsCpuPercent": 25,
+      "windowsTotalVisibleBytes": 16788467712,
+      "oshiMemory": {
+        "status": "available",
+        "value": {
+          "totalBytes": 16788467712,
+          "availableBytes": 1221828608
+        }
+      },
+      "sampledAt": "2026-12-03T11:04:37.326907600Z",
+      "battery": {
+        "status": "available",
+        "value": [
+          {
+            "name": "System Battery",
+            "percentage": {
+              "status": "available",
+              "value": 78.98270251755437
+            },
+            "charging": false
+          }
+        ]
+      },
+      "diskCount": 2,
+      "uptime": {
+        "status": "available",
+        "value": 4544
+      }
+    }
+  ],
+  "independentTemperatureGpuFanReference": "NOT_AVAILABLE",
+  "scope": "Read-only real OSHI versus Windows CIM; different sample windows and free/available semantics, no strict numerical equivalence claim",
+  "hardwareWritesIssued": false,
+  "diskActivityApi": "NOT_EXPOSED, capacity/usage only",
+  "gpuResidency": "UNKNOWN"
+}

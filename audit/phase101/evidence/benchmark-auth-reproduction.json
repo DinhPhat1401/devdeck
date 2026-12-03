@@ -1,0 +1,7 @@
+{
+  "shortLivedGrantStatus": 200,
+  "observedLegacyStatus": 401,
+  "scriptSourceUsesLegacyCredential": true,
+  "reproduction": "Separate current production profile; legacy secret rejected, owner-issued grant accepted",
+  "id": "RA-101-001"
+}

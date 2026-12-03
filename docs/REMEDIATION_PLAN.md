@@ -1,3 +1,20 @@
+# Phase 10.1 — controlled remediation queue
+
+Baseline637ddeb; verification only, **no product fixes applied**. Current decision NOT READY. Findings: [FINAL_REAUDIT.md](FINAL_REAUDIT.md), machine evidence `audit/phase101/evidence/findings.json`. This plan does not authorize publishing or Phase11. Earlier plans are preserved below.
+
+| Priority / finding | Target and proposed scope | Required regression / acceptance |
+| --- | --- | --- |
+| P1 RA-101-004 HIGH | WindowsDisplays.cs:20: convert documented WMI signed/unsigned connector representations without Int32 narrowing; isolate per-panel query failures; do not hide overflow as unsupported hardware | UInt32 0x80000000/0xffffffff, signed negatives, normal/null connector fixtures; Agent/public GET displays; correct capability/null states. Actual selected laptop discovery and safe approved brightness readback+restore, then external DDC/CI matrix. Microsoft documents VideoOutputTechnology as UInt32 and INTERNAL0x80000000; unchecked cast does not protect the earlier Convert.ToInt32 call |
+| P1 RA-101-003 HIGH | Triage all21 current advisory IDs/five matched resolved packages; choose supported compatible Boot3.5.x BOM/transitive patches; retain pinning and avoid unrelated framework-major migration | Per-ID prerequisite/reachability and patched-version record, current official vendor/OSV review, full backend/native/transport/build regressions; any nonaffected exclusion needs explicit documented evidence, not an automatic waiver |
+| P2 RA-101-002 MEDIUM | autostart.ps1:20 and mutation siblings: validate user principal, executable, arguments and owned installation before remove/enable/disable/forced registration | Foreign reserved-name task, same-name different root/user/action, partial upgrade, absent/stale task fail closed; owned valid task mutations succeed; no real startup mutation on working user; clean test-user logon and uninstall |
+| P2 RA-101-001 MEDIUM | benchmark-host.ps1:16: obtain bounded short-lived owner-issued loopback diagnostics grant; preserve finally/preference restore; never restore static production controller token | Real packaged production benchmark succeeds, expiry/errors restore preference, grant rejected over TLS and cannot owner-admin; harmless samples only |
+
+After fixes: preserve identity/data and all old AUD regressions; rebuild from an exact new revision, scan dependencies, repeat affected adversarial/live/native/actual display tests. Obtain legitimate signing and owner license decision; clear Mono/native redistribution obligations. Complete authorized clean-VM install/upgrade/uninstall/logon, GUI, physical USB/Wi-Fi/DHCP/hubs/multi-device/lifecycle matrix and longer performance workload. Report each result independently. No task deletion, APK replacement or hardware operation beyond its approval is implied by this plan.
+
+Primary display references: [WmiMonitorConnectionParams](https://learn.microsoft.com/en-us/windows/win32/wmicoreprov/wmimonitorconnectionparams), [video output technology enum](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dkmdt/ne-d3dkmdt-_d3dkmdt_video_output_technology). INTERNAL is an enum value, not a permission to modify EC/driver registers.
+
+---
+
 # Phase 9.1 prioritized remediation plan
 
 This is a proposal for a separate controlled phase. No fixes below were applied during Phase9. Preserve existing local changes; identify the exact remediation baseline and keep API/security changes small. Findings and evidence: [AUDIT_REPORT](AUDIT_REPORT.md).

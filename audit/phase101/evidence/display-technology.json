@@ -1,0 +1,11 @@
+{
+  "reference": "Documented WMI UInt32 technology, actual active display query",
+  "privateMonitorIdentifiersIncluded": false,
+  "finding": "RA-101-004",
+  "values": [
+    {
+      "runtimeType": "UInt32",
+      "technology": 2147483648
+    }
+  ]
+}

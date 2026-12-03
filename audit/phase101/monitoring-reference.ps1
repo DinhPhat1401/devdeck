@@ -1,0 +1,12 @@
+param([Parameter(Mandatory)][string]$PackageRoot)
+$ErrorActionPreference='Stop'; . "$PackageRoot/scripts/production-common.ps1"
+$workspace=Split-Path (Split-Path $PSScriptRoot -Parent) -Parent;$profile=Join-Path $workspace ('.tools/phase101-monitoring-'+[guid]::NewGuid().ToString('N'))
+foreach($listener in [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners()){if($listener.Port -in @(18880,18865,18844,18843)){throw 'Audit ports occupied'}}
+& "$PackageRoot/scripts/setup.ps1" -Production -DataRoot $profile|Out-Null;$config=Get-ProductionConfig $profile;$config.httpPort=18880;$config.agentPort=18865;$config.usbPort=18844;$config.wifiPort=18843;$config.wifiEnabled=$false;Write-JsonAtomic "$profile/production.json" $config;$secret=Get-ProductionSecrets $profile
+try{
+ & "$PackageRoot/scripts/start.ps1" -DataRoot $profile|Out-Null;$browser=(Invoke-Local 18880 '/api/v1/local/browser-session' $secret.operator POST).data.token;$null=Invoke-Local 18880 '/api/v1/local/monitor?preference=ACTIVE' $secret.operator POST;Start-Sleep -Seconds 4
+ $rows=@();for($i=0;$i -lt 8;$i++){$os=Get-CimInstance Win32_OperatingSystem;$cpu=Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter "Name='_Total'";$m=(Invoke-Local 18880 '/api/v1/system/metrics' $browser).data;$rows+=@{sampledAt=$m.sampledAt;oshiCpu=$m.cpuPercent;windowsCpuPercent=$cpu.PercentProcessorTime;oshiMemory=$m.memory;windowsTotalVisibleBytes=[long]$os.TotalVisibleMemorySize*1024;windowsFreePhysicalBytes=[long]$os.FreePhysicalMemory*1024;uptime=$m.uptimeSeconds;diskCount=$(if($m.disks.status -eq 'available'){@($m.disks.value).Count}else{$null});networkInterfaceCount=$(if($m.networks.status -eq 'available'){@($m.networks.value).Count}else{$null});battery=$m.batteries};Start-Sleep -Seconds 1}
+ $caps=(Invoke-Local 18880 '/api/v1/system/capability-registry' $browser).data
+ @{scope='Read-only real OSHI versus Windows CIM; different sample windows and free/available semantics, no strict numerical equivalence claim';samples=$rows;capabilities=$caps;independentTemperatureGpuFanReference='NOT_AVAILABLE';gpuResidency='UNKNOWN';diskActivityApi='NOT_EXPOSED, capacity/usage only';hardwareWritesIssued=$false}|ConvertTo-Json -Depth 9|Set-Content "$PSScriptRoot/evidence/monitoring-reference.json"
+}finally{& "$PackageRoot/scripts/stop.ps1" -DataRoot $profile|Out-Null}
+'Read-only monitoring/reference collection completed.'

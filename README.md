@@ -1,8 +1,10 @@
 # DEVDECK
 
+**Phase10.1 status: NOT READY.** Phase10 was explicitly pushed as637ddeb. Verification-only results, four new findings, physical limits and actual unsigned/test artifact hashes are in [FINAL_ACCEPTANCE_REPORT](docs/FINAL_ACCEPTANCE_REPORT.md) and [RELEASE_GATE_REPORT](docs/RELEASE_GATE_REPORT.md). The Vietnamese [physical test guide](docs/PHYSICAL_TEST_GUIDE_VI.md) contains nine safe batches. Current audit files are uncommitted; no production release is approved.
+
 DEVDECK turns an Android phone into a local touchscreen control dashboard. Two independent products share one monorepo: **DEVDECK Host** (Spring Boot, Windows Agent, native tray/supervisor) and **DEVDECK Controller** (bundled React/Capacitor Android app). No mandatory cloud account or developer server is used.
 
-**1.10.0-rc is an internal evaluation candidate, NOT READY for public distribution.** Signing, source licensing, complete third-party clearance, independent security re-audit and physical compatibility gates remain open. See [release readiness](docs/RELEASE_READINESS.md).
+**1.10.0-rc is an internal evaluation candidate, NOT READY for public distribution.** Signing, source licensing, complete third-party clearance, security remediation and physical compatibility gates remain open. See [release readiness](docs/RELEASE_READINESS.md).
 
 ## Users
 
@@ -22,4 +24,4 @@ Read [development setup](docs/DEVELOPMENT_SETUP.md), [architecture](docs/ARCHITE
 
 Repository: backend/, frontend/ (including android/), windows-agent/, scripts/, config/, docs/. Use PowerShell7.4+: `./scripts/setup.ps1`, then `./scripts/dev.ps1`. `./scripts/build.ps1` verifies/packages; `./scripts/build-android.ps1` builds bundled APK variants. These are developer commands; normal users launch the native tray.
 
-[Progress](docs/PROGRESS.md), [Phase10 report](docs/PHASE10_REPORT.md), [test matrix](docs/TEST_MATRIX.md) and [third-party notices](THIRD_PARTY_NOTICES.md) record actual evidence and limits. Phase9.2 was pushed as da74c37. Phase10 remains an uncommitted working-tree candidate. No project source license has been selected by the owner.
+[Progress](docs/PROGRESS.md), [Phase10 report](docs/PHASE10_REPORT.md), [test matrix](docs/TEST_MATRIX.md) and [third-party notices](THIRD_PARTY_NOTICES.md) record actual evidence and limits. Phase9.2 was pushed as da74c37; Phase10 as637ddeb. Phase10.1 verification reports are uncommitted. No project source license has been selected by the owner.

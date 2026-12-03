@@ -1,3 +1,23 @@
+# Phase 10.1 verification mapping
+
+Audited revision637ddeb, NOT READY; no product remediation. All paths below refer to the current audit; original traceability is preserved beneath this section.
+
+| Requested checkpoint | Evidence | Outcome / gap |
+| --- | --- | --- |
+| A Previous finding verification | FINAL_REAUDIT.md; previous-findings.json | Ten VERIFIED_FIXED in scoped software checks, AUD-006 NOT_PHYSICALLY_VERIFIED |
+| B Clean production builds | FINAL_ACCEPTANCE_REPORT.md; audit/phase101/README.md; source-manifest/artifacts/signing JSON | Builds and baseline suites PASS; unsigned outputs, clean OS not available |
+| C Independent security | FINAL_SECURITY_VALIDATION.md; extra Java5, live two-client TLS, native6, advisory evidence | Tested boundaries pass; RA-101-003/runtime advisory triage blocks release |
+| D Connections CON-01–24 | TEST_MATRIX.md; PHYSICAL_TEST_GUIDE_VI.md batch3 | Selected USB/native/restarts verified narrowly; actual Wi-Fi/failover/DHCP/cables/hubs open |
+| E Hardware/macros | hardware-controls/display-technology/monitoring-reference JSON; supplemental xUnit; existing macro tests | Volume/mute restore PASS, display FAIL RA-101-004; other real controls/macros not run |
+| F Performance/soak | BENCHMARK.md; performance-summary/soak JSON | Short three-process windows and184sec soak; no Tray/physical-route RTT/long stability/dGPU proof |
+| G Independent install | Identity/DACL/migration/uninstall mocks; native-gui.json | CleanVM/secondPC not available; no GUI/logon or actual upgrade/uninstall acceptance |
+| H Android release | apk-review/signing/phone-source-equivalence JSON | Native code tested; new web bytes not installed; unsigned release not directly installable |
+| I Source/artifact safety | package-review/history-review/advisories JSON, existing notices/SBOM | Limited scan; historical private-path example, unresolved signing/license/native obligations |
+| Physical assistance | PHYSICAL_TEST_GUIDE_VI.md | Nine batches, actual-result/evidence/restore fields; unexecuted cases remain blank |
+| Release gates/report | RELEASE_GATE_REPORT.md; FINAL_ACCEPTANCE_REPORT.md; REMEDIATION_PLAN.md | NOT READY; four targeted findings; no Phase11/publish |
+
+---
+
 # Phase 10 requirement mapping
 
 | Checkpoint | Implementation/evidence | Limit |

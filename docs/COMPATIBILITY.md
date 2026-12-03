@@ -1,5 +1,13 @@
 # Compatibility — evidence dated 2026-12-03
 
+## Current Phase 10.1 validation scope
+
+Audit revision637ddeb is **NOT READY**. Windows11 x64 actual backend/Agent/supervisor runtime, safe master volume/mute/readback/restore and read-only OSHI/CIM samples are VERIFIED for those scenarios. Internal display discovery is **FAILED** (RA-101-004), so brightness is blocked, not verified. Temperature/fan/GPU/clock/power independent accuracy and dGPU residency are NOT TESTED; unsupported readings must remain unavailable. G-Helper remains optional and profile switching was not exercised.
+
+One selected Xiaomi2109119DG Android14/API34 existing debug installation: six native instrumentation tests PASS; eight DEX files match the fresh debug build. **Fresh bundled web assets differ and were not installed.** Current Android UI/fullscreen/portrait/haptics/keep-awake/dimming/upgrade are not physically certified by that native result. API24 minimum/target36 are APK declarations; WebView111+ is the documented renderer requirement. Other Android versions/old phones/tablets are NOT TESTED, WindowsARM64/x86/older OS outside this installer target are UNSUPPORTED. Zero packaged native .so entries does not prove every CPU/device works.
+
+Other Windows machines, no-G-Helper/no-battery/iGPU-only/multi-GPU/external-audio/multi-monitor scenarios have capability/mocked evidence where covered; their physical compatibility is EXPECTED COMPATIBLE or NOT TESTED, never VERIFIED from this laptop. Clean Windows GUI install/logon/upgrade/uninstall, physical Wi-Fi/DHCP/USB failover/hubs and sleep remain NOT TESTED. See [TEST_MATRIX](TEST_MATRIX.md) and [physical procedures](PHYSICAL_TEST_GUIDE_VI.md). Historical evidence below remains scoped to its original artifacts.
+
 VERIFIED means the stated scenario was exercised, not every platform feature. EXPECTED COMPATIBLE has architectural/runtime evidence without physical execution. PARTIALLY SUPPORTED has specific limits. UNSUPPORTED is outside this candidate. NOT TESTED lacks a suitable authorized environment. Mock tests never certify a physical brand.
 
 | Target/scenario | Status | Evidence and limits |

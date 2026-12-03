@@ -1,0 +1,51 @@
+{
+  "scope": "Existing installed debug APK code and bundled JS/CSS compared with freshly audited build; no installation performed.",
+  "checkedInstalledCodeAssetEntries": 16,
+  "allComparedEntriesMatch": false,
+  "differentPaths": [
+    "assets/public/assets/Automation-BwtSzbSg.js",
+    "assets/public/assets/RuntimeDiagnostics-DBVYpsh2.js",
+    "assets/public/assets/Dashboard-D_8QeXN8.js",
+    "assets/public/assets/index-BER7tdGT.css",
+    "assets/public/assets/Monitor-C65EXKX7.js",
+    "assets/public/assets/index-R2ZrNWOq.js",
+    "assets/public/index.html",
+    "assets/public/assets/web-DZXM4egL.js"
+  ],
+  "nativeDexComparison": [
+    {
+      "matches": true,
+      "entry": "classes.dex"
+    },
+    {
+      "matches": true,
+      "entry": "classes2.dex"
+    },
+    {
+      "matches": true,
+      "entry": "classes3.dex"
+    },
+    {
+      "matches": true,
+      "entry": "classes4.dex"
+    },
+    {
+      "matches": true,
+      "entry": "classes5.dex"
+    },
+    {
+      "matches": true,
+      "entry": "classes6.dex"
+    },
+    {
+      "matches": true,
+      "entry": "classes8.dex"
+    },
+    {
+      "matches": true,
+      "entry": "classes7.dex"
+    }
+  ],
+  "nativeDexMatches": true,
+  "webPhysicalVerification": "NOT VERIFIED for fresh web assets; installed JS/CSS differs and was not automatically replaced."
+}

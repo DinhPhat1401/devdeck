@@ -1,4 +1,10 @@
-# Current checkpoint — Phase 10
+# Current checkpoint — Phase 10.1
+
+**NOT READY** at637ddeb, Phase10 explicitly pushed before audit. Four findings require controlled remediation and affected re-verification; independent installation/signing/licensing and physical gates remain open. See FINAL_REAUDIT.md and RELEASE_GATE_REPORT.md. Phase11 is blocked pending those gates. Phase10.1 adds verification harnesses/reports only and is uncommitted.
+
+---
+
+# Historical checkpoint — Phase 10
 
 Phase9/9.1/9.2 evidence was reviewed; Phase9.2 source da74c37 is pushed. Phase10 adds hardware independence, independent setup/configuration, portable local approvals, Controller first-run/replacement, runtime/installer constraints, notices/SBOM and distribution documentation. It remains an internal uncommitted candidate. See PHASE10_REPORT.md, COMPATIBILITY.md and RELEASE_READINESS.md.
 

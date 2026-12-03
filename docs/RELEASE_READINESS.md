@@ -1,4 +1,12 @@
-# Current release gate — Phase 10
+# Current release gate — Phase 10.1
+
+**NOT READY.** Audited and explicitly pushed Phase10 baseline637ddeb; Phase10.1 verification files remain uncommitted. See [13 gates](RELEASE_GATE_REPORT.md), [acceptance](FINAL_ACCEPTANCE_REPORT.md), [independent re-audit](FINAL_REAUDIT.md) and [security](FINAL_SECURITY_VALIDATION.md). Fresh builds pass but four new findings and mandatory physical/signing/license/install gaps remain. Display discovery fails on the actual laptop; no brightness write was attempted. Do not distribute the unsigned candidates in `dist/phase101` as an approved release. Do not proceed to Phase11 before controlled remediation and affected re-verification.
+
+All older sections below retain historical decisions at their original checkpoints; their uncommitted/source-status statements are historical, not the current Git state.
+
+---
+
+# Historical release gate — Phase 10
 
 **NOT READY FOR PUBLIC DISTRIBUTION / PRODUCTION.** Internal 1.10.0-rc candidates may be built for controlled evaluation; no release is published. Phase9.2 da74c37 was pushed before Phase10, which remains uncommitted.
 

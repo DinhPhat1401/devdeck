@@ -1,4 +1,41 @@
-# Phase 10 current verification matrix
+# Phase 10.1 current verification matrix
+
+2026-12-03 /637ddeb: **NOT READY**. Baseline backend58, Agent47, Tray9, Vitest37, browser21 and Android12 JVM/variant PASS; all production assemblies compile. Extra backend5 PASS; existing-phone native6 PASS; **extra actual display-provider1 FAIL** (RA-101-004). Safe volume/mute and restoration PASS by actual readback. No new APK/installer installed. See [acceptance](FINAL_ACCEPTANCE_REPORT.md), [security](FINAL_SECURITY_VALIDATION.md), [physical guide](PHYSICAL_TEST_GUIDE_VI.md). UNIT/MOCK evidence below is never physical acceptance.
+
+| Case | Current evidence | Physical acceptance |
+| --- | --- | --- |
+| CON-01 USB / Wi-Fi disabled | Selected physical USB native fixture PASS, but Wi-Fi was not disabled | PARTIAL; full condition NOT TESTED |
+| CON-02 Wi-Fi without USB | TLS policy/source tests | NOT TESTED |
+| CON-03 Both / USB priority | Transport state tests | UNIT_ONLY |
+| CON-04 Unplug USB | Generation/cancellation tests | NOT TESTED |
+| CON-05 Wi-Fi fallback | State/route tests | UNIT_ONLY; no physical timing |
+| CON-06 Reconnect USB on Wi-Fi | State tests | NOT TESTED |
+| CON-07 USB restoration | Actual selected mapping restored after Agent restart | PARTIAL; not a real Wi-Fi-to-USB switch |
+| CON-08 Charge-only | No physical cable scenario | NOT TESTED |
+| CON-09 Unauthorized ADB | Agent fake-runner denial | MOCK_ONLY |
+| CON-10 Unknown USB | No automatic selection tests | MOCK_ONLY |
+| CON-11 Multiple phones | Selection/lifecycle unit tests | MOCK_ONLY; only one selected physical phone |
+| CON-12 Mapping conflict | Agent ownership/conflict tests | MOCK_ONLY; no foreign real mapping touched |
+| CON-13 Interrupted mapping | Persisted intent/recovery tests | MOCK_ONLY |
+| CON-14 ADB restart | No shared daemon restart attempted | NOT TESTED |
+| CON-15 Backend restart | Actual current packaged restart/health/bundled assets | VERIFIED scoped runtime; UI recovery NOT TESTED |
+| CON-16 Agent restart | Actual physical fixture selected tunnel restoration | VERIFIED scoped tunnel; full UI NOT TESTED |
+| CON-17 Windows sleep/resume | Not authorized/executed | NOT TESTED |
+| CON-18 Android background/foreground | Lifecycle unit evidence | NOT PHYSICALLY VERIFIED |
+| CON-19 Android app restart | No fresh-web physical UI scenario | NOT PHYSICALLY VERIFIED |
+| CON-20 LAN without Internet | Offline assets inspected | NOT TESTED over physical LAN |
+| CON-21 DHCP change | Stable hostname/SPKI policy tests/source | NOT TESTED on physical network |
+| CON-22 Revoked reconnect | Native fixture + actual TLS/new request401, stream closed | VERIFIED for disposable test identity |
+| CON-23 Neither transport | Connection state tests | UNIT_ONLY; labels not physically observed |
+| CON-24 Unknown replacement Host | Native identity/TLS negative fixtures | VERIFIED rejection scope; human replacement UI NOT TESTED |
+
+Two actual independent TLS subscribers: revoked A closes121ms observed, B continues, final subscriber count0. This proves cleanup in that fixture, not every physical transport race. Ordinary-client single-stream generation and no-replay tests pass. Global ADB reverse cannot attribute an exact HTTP client to a physical handset.
+
+Other mandatory gaps: current Tray GUI/logon (isolated hidden launch returned no targetable window; reason unknown), cleanVM install/upgrade/uninstall, secondPC, fresh APK UI/signing update, old Android/tablets, multiple monitors/hubs/audio devices, G-Helper, per-app/mic/media, real macros and longer battery/IDE/dGPU/soak. Partial/missing sensor support is not fabricated as zero. Original94-case physical matrix below remains historical and unverified unless an exact new scoped result above applies; do not total old cases as passes.
+
+---
+
+# Phase 10 verification matrix (historical)
 
 Final Phase10 software evidence: backend58, Agent47, Tray9, frontend37, Playwright21 all pass; Android12 tests per variant plus six physical instrumentation checks repeated against two independent Host identities. Builds/installer compile pass. Signing/legal/independent-security/physical installation gates remain open. See PHASE10_REPORT.md.
 

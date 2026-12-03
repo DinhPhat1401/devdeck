@@ -1,3 +1,13 @@
+# Phase 10.1 — final verification (2026-12-03)
+
+Phase10 explicitly committed/pushed as637ddeb before this verification. **NOT READY**; no product fixes, audit commit/push, publication, real startup/firewall mutation or software install/uninstall. New audit harnesses/evidence in `audit/phase101/`; required five final reports and nine-batch Vietnamese physical guide added. Baseline backend58/Agent47/Tray9/Vitest37/Playwright21, Android12 JVM tests per variant and all production builds pass. Supplemental backend5 and existing-install phone native6 pass; real display-provider assertion1 FAIL. Live two-client TLS revoke/cleanup and packaged lifecycle pass.
+
+User-approved master volume/mute readback and restoration pass. Real display discovery fails on WMI UInt32 INTERNAL overflow (RA-101-004); no brightness write. Other findings: obsolete benchmark auth, task ownership mutation safety,21 JVM advisory matches needing exact reachability/patch triage. Ten scoped original findings VERIFIED_FIXED; logon AUD-006 NOT_PHYSICALLY_VERIFIED. Short three-process resource windows and184sec soak do not prove long-term stability or physical-route latency. Native DEX matches fresh build, installed phone web assets differ, no fresh APK installed. GUI produced no targetable window; cause unknown. Clean PC, actual LAN/failover/DHCP/sleep/logon, older Android and signing/license gates remain open.
+
+See [FINAL_ACCEPTANCE_REPORT](FINAL_ACCEPTANCE_REPORT.md), [RELEASE_GATE_REPORT](RELEASE_GATE_REPORT.md), [REMEDIATION_PLAN](REMEDIATION_PLAN.md). Actual unsigned/test candidates and hashes: `dist/phase101`. Complete controlled remediation and affected re-verification before Phase11. Historical progress below is preserved.
+
+---
+
 # Phase 10 — independent installation candidate (2026-12-03)
 
 Final Phase10 software evidence: backend58, Agent47, Tray9, frontend37, Playwright21 all pass; Android12 tests per variant plus six physical instrumentation checks repeated against two independent Host identities. Builds/installer compile pass. Signing/legal/independent-security/physical installation gates remain open. See PHASE10_REPORT.md.

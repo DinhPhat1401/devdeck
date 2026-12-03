@@ -1,0 +1,99 @@
+{
+  "scope": "Production backend/Agent/supervisor, AC state unchanged, no tray, no hardware writes, no selected USB or LAN",
+  "modes": [
+    {
+      "mode": "STANDBY",
+      "samples": 3,
+      "averageCpuPercent": 0.3363611706080449,
+      "averagePrivateWorkingSetMiB": 299.8723958333333,
+      "processCounts": [
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "mode": "ECO",
+      "samples": 3,
+      "averageCpuPercent": 0.5293748584451391,
+      "averagePrivateWorkingSetMiB": 315.33984375,
+      "processCounts": [
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "mode": "ACTIVE",
+      "samples": 3,
+      "averageCpuPercent": 0.42537734878058026,
+      "averagePrivateWorkingSetMiB": 310.3125,
+      "processCounts": [
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "mode": "PAUSED",
+      "samples": 3,
+      "averageCpuPercent": 0.12850854870314599,
+      "averagePrivateWorkingSetMiB": 312.3489583333333,
+      "processCounts": [
+        3,
+        3,
+        3
+      ]
+    }
+  ],
+  "startupMs": 7042,
+  "loopbackHttpRttMs": {
+    "samples": 30,
+    "p50": 3.6534,
+    "p95": 4.8275,
+    "p99": 10.5288
+  },
+  "harmlessLoopbackAckMs": {
+    "samples": 20,
+    "p50": 3.7526,
+    "p95": 4.8704,
+    "p99": 6.684
+  },
+  "physicalUsbWifiRtt": null,
+  "soak": {
+    "durationSeconds": 183.9176639,
+    "samples": 36,
+    "firstHeapUsedBytes": 36370760,
+    "lastHeapUsedBytes": 45926712,
+    "components": [
+      {
+        "component": "backend",
+        "firstPrivateBytes": 319135744,
+        "lastPrivateBytes": 319078400,
+        "firstHandles": 752,
+        "lastHandles": 830
+      },
+      {
+        "component": "agent",
+        "firstPrivateBytes": 32624640,
+        "lastPrivateBytes": 39550976,
+        "firstHandles": 521,
+        "lastHandles": 535
+      },
+      {
+        "component": "manager",
+        "firstPrivateBytes": 55205888,
+        "lastPrivateBytes": 51331072,
+        "firstHandles": 679,
+        "lastHandles": 653
+      }
+    ]
+  },
+  "limitations": [
+    "No tray included",
+    "Desktop workload not controlled",
+    "No battery/sleep/IDE/failover measurements",
+    "Growth observed, duration insufficient to establish leak or long-term stability",
+    "No reliable dGPU residency reference"
+  ]
+}

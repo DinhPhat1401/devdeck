@@ -1,0 +1,8 @@
+{
+  "findingConfirmed": true,
+  "removalRequested": true,
+  "actualWindowsTasksChanged": false,
+  "scenario": "Existing reserved-name task has a foreign action",
+  "id": "RA-101-002",
+  "taskInspected": false
+}

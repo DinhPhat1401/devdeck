@@ -1,0 +1,20 @@
+{
+  "auditPorts": [
+    18880,
+    18865,
+    18844,
+    18843,
+    18000,
+    18765,
+    18444,
+    18443
+  ],
+  "remainingAuditListeners": [],
+  "adbListenerAddresses": [
+    "127.0.0.1"
+  ],
+  "selectedPhysicalDeviceOnly": true,
+  "ownedAudit18444MappingRemaining": false,
+  "otherMappingsMutated": false,
+  "cleanupAction": "Read-only final verification; no unknown process/mapping was removed"
+}

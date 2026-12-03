@@ -1,0 +1,22 @@
+{
+  "applicationId": "com.devdeck.app",
+  "versionName": "1.10.0-rc",
+  "versionCode": 11,
+  "minSdk": 24,
+  "targetSdk": 36,
+  "compileSdk": 36,
+  "permissions": [
+    "INTERNET",
+    "ACCESS_NETWORK_STATE",
+    "CAMERA",
+    "DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+  ],
+  "releaseCleartext": false,
+  "releaseDebuggableAttributePresent": false,
+  "bundledIndex": true,
+  "remoteServerUrl": false,
+  "bundledNoticeEntries": 2,
+  "nativeLibraryEntries": 0,
+  "architectureScope": "No packaged native .so ABI restriction found; physical OS/WebView compatibility remains required",
+  "webviewMinimum": "111 per documented Tailwind4/CSS guard; older WebViews not physically tested"
+}

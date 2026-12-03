@@ -1,0 +1,15 @@
+{
+  "administrator": false,
+  "phone": "Previously operator-selected Xiaomi 2109119DG, existing app code11; no alternative device selected",
+  "date": "2026-12-03",
+  "osBuild": "26300",
+  "interactive": true,
+  "isolatedEnvironments": "Filesystem profiles/source snapshots/mocks only; no authorized clean Windows VM or second PC",
+  "dotnetSdk": "10.0.404",
+  "auditedRevision": "637ddeb036d08d19b969a2c1c5d3a87ab9317895",
+  "node": "v24.16.0",
+  "architecture": "X64",
+  "osCaption": "Microsoft Windows 11 Home Single Language",
+  "java": "java version \"21.0.11\" 2026-04-21 LTS",
+  "cimRead": "Verified outside restricted sandbox, ordinary user"
+}

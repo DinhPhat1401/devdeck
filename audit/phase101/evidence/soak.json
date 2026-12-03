@@ -1,0 +1,1069 @@
+{
+  "mode": "ECO",
+  "baseline": [
+    {
+      "cpuPercent": 18,
+      "freePhysicalBytes": 2461876224
+    },
+    {
+      "cpuPercent": 7,
+      "freePhysicalBytes": 2480992256
+    },
+    {
+      "cpuPercent": 17,
+      "freePhysicalBytes": 2439172096
+    }
+  ],
+  "trayIncluded": false,
+  "durationSeconds": 183.9176639,
+  "observations": [
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 0.2987689,
+      "heapUsedBytes": 36370760,
+      "telemetrySamples": 3,
+      "processes": [
+        {
+          "privateBytes": 319135744,
+          "threads": 99,
+          "workingSetBytes": 270491648,
+          "handles": 752,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 32624640,
+          "threads": 43,
+          "workingSetBytes": 77336576,
+          "handles": 521,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 55205888,
+          "threads": 25,
+          "workingSetBytes": 133431296,
+          "handles": 679,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 5.421725,
+      "heapUsedBytes": 40565064,
+      "telemetrySamples": 5,
+      "processes": [
+        {
+          "privateBytes": 314630144,
+          "threads": 101,
+          "workingSetBytes": 267071488,
+          "handles": 843,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 33464320,
+          "threads": 43,
+          "workingSetBytes": 78860288,
+          "handles": 529,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 59236352,
+          "threads": 25,
+          "workingSetBytes": 138371072,
+          "handles": 679,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 10.5529063,
+      "heapUsedBytes": 42662216,
+      "telemetrySamples": 6,
+      "processes": [
+        {
+          "privateBytes": 322093056,
+          "threads": 98,
+          "workingSetBytes": 274395136,
+          "handles": 835,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 31379456,
+          "threads": 43,
+          "workingSetBytes": 76881920,
+          "handles": 530,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 58028032,
+          "threads": 22,
+          "workingSetBytes": 135536640,
+          "handles": 680,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 15.670003,
+      "heapUsedBytes": 46856520,
+      "telemetrySamples": 8,
+      "processes": [
+        {
+          "privateBytes": 320487424,
+          "threads": 99,
+          "workingSetBytes": 272543744,
+          "handles": 837,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 33591296,
+          "threads": 43,
+          "workingSetBytes": 79745024,
+          "handles": 536,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 57958400,
+          "threads": 21,
+          "workingSetBytes": 135372800,
+          "handles": 668,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 20.8100971,
+      "heapUsedBytes": 51050824,
+      "telemetrySamples": 10,
+      "processes": [
+        {
+          "privateBytes": 321679360,
+          "threads": 98,
+          "workingSetBytes": 274092032,
+          "handles": 836,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 34316288,
+          "threads": 41,
+          "workingSetBytes": 81547264,
+          "handles": 529,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 58429440,
+          "threads": 22,
+          "workingSetBytes": 139194368,
+          "handles": 676,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 25.9049814,
+      "heapUsedBytes": 53147976,
+      "telemetrySamples": 11,
+      "processes": [
+        {
+          "privateBytes": 311742464,
+          "threads": 99,
+          "workingSetBytes": 263602176,
+          "handles": 837,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 35844096,
+          "threads": 41,
+          "workingSetBytes": 83083264,
+          "handles": 530,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 68825088,
+          "threads": 22,
+          "workingSetBytes": 149737472,
+          "handles": 678,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 31.0026674,
+      "heapUsedBytes": 57342280,
+      "telemetrySamples": 13,
+      "processes": [
+        {
+          "privateBytes": 310550528,
+          "threads": 101,
+          "workingSetBytes": 263217152,
+          "handles": 844,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 36691968,
+          "threads": 42,
+          "workingSetBytes": 84054016,
+          "handles": 536,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 68829184,
+          "threads": 22,
+          "workingSetBytes": 149823488,
+          "handles": 680,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 36.1110079,
+      "heapUsedBytes": 61536584,
+      "telemetrySamples": 15,
+      "processes": [
+        {
+          "privateBytes": 317820928,
+          "threads": 101,
+          "workingSetBytes": 270106624,
+          "handles": 843,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 35909632,
+          "threads": 42,
+          "workingSetBytes": 83902464,
+          "handles": 537,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 53096448,
+          "threads": 22,
+          "workingSetBytes": 133840896,
+          "handles": 672,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 41.1767083,
+      "heapUsedBytes": 28820752,
+      "telemetrySamples": 16,
+      "processes": [
+        {
+          "privateBytes": 310652928,
+          "threads": 101,
+          "workingSetBytes": 263196672,
+          "handles": 844,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 34893824,
+          "threads": 42,
+          "workingSetBytes": 82599936,
+          "handles": 539,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 55992320,
+          "threads": 22,
+          "workingSetBytes": 136818688,
+          "handles": 672,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 46.2523516,
+      "heapUsedBytes": 33015056,
+      "telemetrySamples": 18,
+      "processes": [
+        {
+          "privateBytes": 313819136,
+          "threads": 99,
+          "workingSetBytes": 265781248,
+          "handles": 839,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 33841152,
+          "threads": 39,
+          "workingSetBytes": 81743872,
+          "handles": 540,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 59490304,
+          "threads": 18,
+          "workingSetBytes": 140763136,
+          "handles": 664,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 51.3392688,
+      "heapUsedBytes": 35112208,
+      "telemetrySamples": 19,
+      "processes": [
+        {
+          "privateBytes": 318521344,
+          "threads": 95,
+          "workingSetBytes": 270921728,
+          "handles": 835,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 35684352,
+          "threads": 38,
+          "workingSetBytes": 84000768,
+          "handles": 536,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 59498496,
+          "threads": 18,
+          "workingSetBytes": 140898304,
+          "handles": 669,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 56.4367084,
+      "heapUsedBytes": 39306512,
+      "telemetrySamples": 21,
+      "processes": [
+        {
+          "privateBytes": 321273856,
+          "threads": 97,
+          "workingSetBytes": 274051072,
+          "handles": 833,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 32649216,
+          "threads": 38,
+          "workingSetBytes": 81223680,
+          "handles": 539,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 53927936,
+          "threads": 18,
+          "workingSetBytes": 134901760,
+          "handles": 669,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 61.5350481,
+      "heapUsedBytes": 43500816,
+      "telemetrySamples": 23,
+      "processes": [
+        {
+          "privateBytes": 314175488,
+          "threads": 100,
+          "workingSetBytes": 267071488,
+          "handles": 843,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 34615296,
+          "threads": 38,
+          "workingSetBytes": 83169280,
+          "handles": 541,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 54374400,
+          "threads": 18,
+          "workingSetBytes": 134909952,
+          "handles": 669,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 66.6145929,
+      "heapUsedBytes": 45597968,
+      "telemetrySamples": 24,
+      "processes": [
+        {
+          "privateBytes": 315604992,
+          "threads": 98,
+          "workingSetBytes": 267898880,
+          "handles": 837,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 32907264,
+          "threads": 38,
+          "workingSetBytes": 81588224,
+          "handles": 542,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 52011008,
+          "threads": 18,
+          "workingSetBytes": 134086656,
+          "handles": 671,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 71.703498,
+      "heapUsedBytes": 49792272,
+      "telemetrySamples": 26,
+      "processes": [
+        {
+          "privateBytes": 316481536,
+          "threads": 97,
+          "workingSetBytes": 268849152,
+          "handles": 833,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 35622912,
+          "threads": 38,
+          "workingSetBytes": 85512192,
+          "handles": 523,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 52322304,
+          "threads": 18,
+          "workingSetBytes": 134889472,
+          "handles": 653,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 76.7793089,
+      "heapUsedBytes": 51889424,
+      "telemetrySamples": 27,
+      "processes": [
+        {
+          "privateBytes": 317607936,
+          "threads": 97,
+          "workingSetBytes": 269934592,
+          "handles": 834,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 38219776,
+          "threads": 38,
+          "workingSetBytes": 88027136,
+          "handles": 514,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 52850688,
+          "threads": 18,
+          "workingSetBytes": 134942720,
+          "handles": 654,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 81.8684406,
+      "heapUsedBytes": 56083728,
+      "telemetrySamples": 29,
+      "processes": [
+        {
+          "privateBytes": 324702208,
+          "threads": 97,
+          "workingSetBytes": 277655552,
+          "handles": 833,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 40325120,
+          "threads": 38,
+          "workingSetBytes": 90599424,
+          "handles": 514,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 51765248,
+          "threads": 18,
+          "workingSetBytes": 134107136,
+          "handles": 656,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 86.9627931,
+      "heapUsedBytes": 58180880,
+      "telemetrySamples": 31,
+      "processes": [
+        {
+          "privateBytes": 317431808,
+          "threads": 97,
+          "workingSetBytes": 270434304,
+          "handles": 832,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 35803136,
+          "threads": 38,
+          "workingSetBytes": 85155840,
+          "handles": 516,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 53264384,
+          "threads": 18,
+          "workingSetBytes": 135577600,
+          "handles": 658,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 92.0582135,
+      "heapUsedBytes": 60278032,
+      "telemetrySamples": 32,
+      "processes": [
+        {
+          "privateBytes": 318668800,
+          "threads": 97,
+          "workingSetBytes": 271015936,
+          "handles": 831,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 36835328,
+          "threads": 38,
+          "workingSetBytes": 86142976,
+          "handles": 516,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 55361536,
+          "threads": 18,
+          "workingSetBytes": 137375744,
+          "handles": 658,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 97.1511546,
+      "heapUsedBytes": 29072960,
+      "telemetrySamples": 34,
+      "processes": [
+        {
+          "privateBytes": 319238144,
+          "threads": 97,
+          "workingSetBytes": 271585280,
+          "handles": 832,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 35966976,
+          "threads": 39,
+          "workingSetBytes": 84721664,
+          "handles": 522,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 50700288,
+          "threads": 18,
+          "workingSetBytes": 133894144,
+          "handles": 658,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 102.2432218,
+      "heapUsedBytes": 33267264,
+      "telemetrySamples": 36,
+      "processes": [
+        {
+          "privateBytes": 319975424,
+          "threads": 97,
+          "workingSetBytes": 272351232,
+          "handles": 831,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 37011456,
+          "threads": 39,
+          "workingSetBytes": 85696512,
+          "handles": 525,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 51974144,
+          "threads": 18,
+          "workingSetBytes": 135176192,
+          "handles": 658,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 107.3309759,
+      "heapUsedBytes": 35364416,
+      "telemetrySamples": 37,
+      "processes": [
+        {
+          "privateBytes": 320180224,
+          "threads": 95,
+          "workingSetBytes": 272584704,
+          "handles": 832,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 38268928,
+          "threads": 39,
+          "workingSetBytes": 87257088,
+          "handles": 526,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 51372032,
+          "threads": 18,
+          "workingSetBytes": 134557696,
+          "handles": 658,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 112.4291925,
+      "heapUsedBytes": 39558720,
+      "telemetrySamples": 39,
+      "processes": [
+        {
+          "privateBytes": 335806464,
+          "threads": 98,
+          "workingSetBytes": 287887360,
+          "handles": 840,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 38268928,
+          "threads": 39,
+          "workingSetBytes": 87334912,
+          "handles": 526,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 52490240,
+          "threads": 18,
+          "workingSetBytes": 135487488,
+          "handles": 658,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 117.5469079,
+      "heapUsedBytes": 41655872,
+      "telemetrySamples": 40,
+      "processes": [
+        {
+          "privateBytes": 317276160,
+          "threads": 95,
+          "workingSetBytes": 269623296,
+          "handles": 831,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 35373056,
+          "threads": 38,
+          "workingSetBytes": 85782528,
+          "handles": 523,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 52813824,
+          "threads": 18,
+          "workingSetBytes": 136056832,
+          "handles": 654,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 122.6891991,
+      "heapUsedBytes": 45850176,
+      "telemetrySamples": 42,
+      "processes": [
+        {
+          "privateBytes": 319393792,
+          "threads": 96,
+          "workingSetBytes": 271228928,
+          "handles": 831,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 36220928,
+          "threads": 37,
+          "workingSetBytes": 86728704,
+          "handles": 521,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 51052544,
+          "threads": 16,
+          "workingSetBytes": 134336512,
+          "handles": 650,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 127.8225118,
+      "heapUsedBytes": 50044480,
+      "telemetrySamples": 44,
+      "processes": [
+        {
+          "privateBytes": 319524864,
+          "threads": 96,
+          "workingSetBytes": 271257600,
+          "handles": 827,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 36220928,
+          "threads": 37,
+          "workingSetBytes": 86765568,
+          "handles": 523,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 50999296,
+          "threads": 15,
+          "workingSetBytes": 134303744,
+          "handles": 647,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 132.9357424,
+      "heapUsedBytes": 52141632,
+      "telemetrySamples": 45,
+      "processes": [
+        {
+          "privateBytes": 319983616,
+          "threads": 96,
+          "workingSetBytes": 271732736,
+          "handles": 826,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 34631680,
+          "threads": 37,
+          "workingSetBytes": 84922368,
+          "handles": 523,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 51417088,
+          "threads": 16,
+          "workingSetBytes": 134586368,
+          "handles": 650,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 138.0357249,
+      "heapUsedBytes": 56335936,
+      "telemetrySamples": 47,
+      "processes": [
+        {
+          "privateBytes": 322510848,
+          "threads": 96,
+          "workingSetBytes": 274333696,
+          "handles": 827,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 35872768,
+          "threads": 38,
+          "workingSetBytes": 86016000,
+          "handles": 525,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 51421184,
+          "threads": 16,
+          "workingSetBytes": 134619136,
+          "handles": 650,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 143.1508594,
+      "heapUsedBytes": 58433088,
+      "telemetrySamples": 49,
+      "processes": [
+        {
+          "privateBytes": 313589760,
+          "threads": 96,
+          "workingSetBytes": 266596352,
+          "handles": 826,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 36339712,
+          "threads": 39,
+          "workingSetBytes": 86609920,
+          "handles": 531,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 51777536,
+          "threads": 17,
+          "workingSetBytes": 134737920,
+          "handles": 648,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 148.2511003,
+      "heapUsedBytes": 60530240,
+      "telemetrySamples": 50,
+      "processes": [
+        {
+          "privateBytes": 316157952,
+          "threads": 97,
+          "workingSetBytes": 268398592,
+          "handles": 825,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 36421632,
+          "threads": 39,
+          "workingSetBytes": 86712320,
+          "handles": 534,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 51847168,
+          "threads": 18,
+          "workingSetBytes": 134799360,
+          "handles": 651,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 153.3452987,
+      "heapUsedBytes": 29149496,
+      "telemetrySamples": 52,
+      "processes": [
+        {
+          "privateBytes": 318566400,
+          "threads": 97,
+          "workingSetBytes": 270827520,
+          "handles": 826,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 34828288,
+          "threads": 39,
+          "workingSetBytes": 85614592,
+          "handles": 536,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 51818496,
+          "threads": 18,
+          "workingSetBytes": 134782976,
+          "handles": 651,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 158.4662235,
+      "heapUsedBytes": 33343800,
+      "telemetrySamples": 54,
+      "processes": [
+        {
+          "privateBytes": 314101760,
+          "threads": 97,
+          "workingSetBytes": 267071488,
+          "handles": 825,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 36052992,
+          "threads": 39,
+          "workingSetBytes": 86806528,
+          "handles": 538,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 51777536,
+          "threads": 17,
+          "workingSetBytes": 134848512,
+          "handles": 650,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 163.5704362,
+      "heapUsedBytes": 35440952,
+      "telemetrySamples": 55,
+      "processes": [
+        {
+          "privateBytes": 321683456,
+          "threads": 97,
+          "workingSetBytes": 274145280,
+          "handles": 826,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 35221504,
+          "threads": 38,
+          "workingSetBytes": 86073344,
+          "handles": 535,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 51924992,
+          "threads": 18,
+          "workingSetBytes": 134918144,
+          "handles": 653,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 168.7088025,
+      "heapUsedBytes": 39635256,
+      "telemetrySamples": 57,
+      "processes": [
+        {
+          "privateBytes": 328445952,
+          "threads": 95,
+          "workingSetBytes": 280576000,
+          "handles": 825,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 46931968,
+          "threads": 38,
+          "workingSetBytes": 97554432,
+          "handles": 535,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 51855360,
+          "threads": 17,
+          "workingSetBytes": 134868992,
+          "handles": 650,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 173.8102415,
+      "heapUsedBytes": 41732408,
+      "telemetrySamples": 58,
+      "processes": [
+        {
+          "privateBytes": 317452288,
+          "threads": 95,
+          "workingSetBytes": 270217216,
+          "handles": 826,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 36687872,
+          "threads": 38,
+          "workingSetBytes": 87744512,
+          "handles": 538,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 50999296,
+          "threads": 17,
+          "workingSetBytes": 134238208,
+          "handles": 650,
+          "component": "manager"
+        }
+      ]
+    },
+    {
+      "heapCommittedBytes": 77594624,
+      "atSeconds": 178.9103677,
+      "heapUsedBytes": 45926712,
+      "telemetrySamples": 60,
+      "processes": [
+        {
+          "privateBytes": 319078400,
+          "threads": 95,
+          "workingSetBytes": 271327232,
+          "handles": 830,
+          "component": "backend"
+        },
+        {
+          "privateBytes": 39550976,
+          "threads": 37,
+          "workingSetBytes": 90767360,
+          "handles": 535,
+          "component": "agent"
+        },
+        {
+          "privateBytes": 51331072,
+          "threads": 18,
+          "workingSetBytes": 134504448,
+          "handles": 653,
+          "component": "manager"
+        }
+      ]
+    }
+  ],
+  "sampleCount": 36,
+  "gpuResidencyVerified": false,
+  "baselineScope": "Isolated Host not started; unrelated desktop workload not controlled; not a claim no other developer process exists",
+  "longDurationStabilityVerified": false
+}

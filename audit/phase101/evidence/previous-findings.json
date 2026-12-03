@@ -1,0 +1,79 @@
+[
+  {
+    "id": "AUD-001",
+    "originalSeverity": "HIGH",
+    "status": "VERIFIED_FIXED",
+    "evidence": "Flat metrics schema, current serialization/parser suites and actual native/loopback SSE",
+    "limits": "Physical Wi-Fi and fresh-web-asset UI still unverified"
+  },
+  {
+    "id": "AUD-002",
+    "originalSeverity": "MEDIUM",
+    "status": "VERIFIED_FIXED",
+    "evidence": "Original two LHM reflection assertions plus current multi-GPU unit cases pass",
+    "limits": "Sensor/reference-tool hardware comparison remains open"
+  },
+  {
+    "id": "AUD-003",
+    "originalSeverity": "MEDIUM",
+    "status": "VERIFIED_FIXED",
+    "evidence": "DOM debounce/generation cancellation and current transport lifecycle tests pass",
+    "limits": "Real cable timing during a slider drag not executed"
+  },
+  {
+    "id": "AUD-004",
+    "originalSeverity": "MEDIUM",
+    "status": "VERIFIED_FIXED",
+    "evidence": "Original UNKNOWN macro assertion, dedup/continuation cases, fake HTTP lost acknowledgement tests pass",
+    "limits": "No disruptive real macro executed"
+  },
+  {
+    "id": "AUD-005",
+    "originalSeverity": "MEDIUM",
+    "status": "VERIFIED_FIXED",
+    "evidence": "Concurrent registry tests and fresh two-subscriber live revoke, 121 ms observed closure",
+    "limits": "Already transmitted bytes cannot be recalled; no universal SLA"
+  },
+  {
+    "id": "AUD-006",
+    "originalSeverity": "MEDIUM",
+    "status": "NOT_PHYSICALLY_VERIFIED",
+    "evidence": "Current task-action mock starts limited-user tray, builds pass",
+    "limits": "No real logon; separate RA-101-002 ownership defect"
+  },
+  {
+    "id": "AUD-007",
+    "originalSeverity": "MEDIUM",
+    "status": "VERIFIED_FIXED",
+    "evidence": "Freshness/PID/session/start/path regression tests and packaged lifecycle pass",
+    "limits": "Real GUI/sleep/crash interaction not verified"
+  },
+  {
+    "id": "AUD-008",
+    "originalSeverity": "HIGH",
+    "status": "VERIFIED_FIXED",
+    "evidence": "npm audit exit0, pinned tar8.0.5 and real extraction/build tests",
+    "limits": "Scoped npm finding; new JVM advisory matches tracked as RA-101-003"
+  },
+  {
+    "id": "AUD-009",
+    "originalSeverity": "LOW",
+    "status": "VERIFIED_FIXED",
+    "evidence": "Current API10000 and TLS ports reviewed; fresh custom-port profiles work",
+    "limits": "Historical examples remain explicitly historical"
+  },
+  {
+    "id": "AUD-010",
+    "originalSeverity": "MEDIUM",
+    "status": "VERIFIED_FIXED",
+    "evidence": "Correct package, 12 JVM tests/variant, six existing-install native checks",
+    "limits": "One arithmetic scaffold retained; new web bytes not installed"
+  },
+  {
+    "id": "AUD-011",
+    "originalSeverity": "LOW",
+    "status": "VERIFIED_FIXED",
+    "evidence": "Production defaults/QR-provisioned HTTPS, release manifest/assets validated",
+    "limits": "No release APK installation because unsigned and audit restrictions"
+  }
+]

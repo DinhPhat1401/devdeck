@@ -1,0 +1,48 @@
+[
+  {
+    "id": "RA-101-001",
+    "severity": "MEDIUM",
+    "category": "Diagnostic regression",
+    "releaseBlocking": "Performance tooling gate requires remediation",
+    "status": "CONFIRMED",
+    "file": "scripts/benchmark-host.ps1",
+    "line": 16,
+    "evidence": "benchmark-regression.json; benchmark-auth-reproduction.json",
+    "detail": "Production benchmark sends the stale DPAPI browser secret to controller diagnostics. Current production rejects it401; owner-issued short-lived browser grant succeeds.",
+    "remediation": "Use an owner-issued bounded loopback browser grant for diagnostics; preserve monitor preference in finally; add current production smoke regression."
+  },
+  {
+    "id": "RA-101-002",
+    "severity": "MEDIUM",
+    "category": "Owned-resource safety",
+    "releaseBlocking": "Windows integration/upgrade-uninstall gate",
+    "status": "CONFIRMED_MOCK",
+    "file": "scripts/autostart.ps1",
+    "line": 20,
+    "evidence": "autostart-ownership.json",
+    "detail": "Remove calls Unregister-ScheduledTask for the reserved user name without inspecting an existing action. A foreign-action reserved-name task is targeted in the non-destructive mock; no real task was removed.",
+    "remediation": "Validate principal/action executable/arguments/owned installation before remove, enable/disable or forced replacement; fail closed on foreign/ambiguous tasks."
+  },
+  {
+    "id": "RA-101-003",
+    "severity": "HIGH",
+    "category": "Unresolved runtime advisories",
+    "releaseBlocking": true,
+    "status": "CONFIRMED_FEED_MATCH_NOT_EXPLOIT_PROOF",
+    "evidence": "osv-queries.json; advisory-summary.json; advisories/",
+    "detail": "144 resolved Maven/Gradle coordinate queries match 21 current advisory IDs on five runtime packages. Feed labels include7 Critical,6 High,8 Moderate. This does not demonstrate21 exploitable DEVDECK defects; feature/configuration preconditions require triage.",
+    "remediation": "Review supported compatible Spring Boot3.5.x BOM updates and exact transitive patches, document reachability/exclusions per ID, rerun OSV/vendor checks and all affected production regressions. No forced framework-major upgrade or audit-time product change."
+  },
+  {
+    "id": "RA-101-004",
+    "severity": "HIGH",
+    "category": "Core hardware functionality",
+    "releaseBlocking": true,
+    "status": "CONFIRMED_PHYSICAL_READ",
+    "file": "windows-agent/src/DevDeck.Agent/WindowsDisplays.cs",
+    "line": 20,
+    "evidence": "display-technology.json; hardware-controls.json; WindowsDisplayReadAudit assertion",
+    "detail": "Active WMI VideoOutputTechnology is UInt32 2147483648 (documented INTERNAL). Convert.ToInt32 overflows before unchecked uint conversion; GET displays becomes500 internally/503 publicly. It prevents brightness discovery before external enumeration; no brightness write was attempted.",
+    "remediation": "Handle documented signed/unsigned WMI variants without Int32 narrowing, isolate unavailable panel failures, add boundary/provider regressions, then rerun actual discovery and explicitly approved safe brightness/readback/restore."
+  }
+]

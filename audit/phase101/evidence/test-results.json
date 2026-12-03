@@ -1,0 +1,61 @@
+{
+  "baselineRevision": "637ddeb036d08d19b969a2c1c5d3a87ab9317895",
+  "backend": {
+    "passed": 58,
+    "failed": 0
+  },
+  "agent": {
+    "passed": 47,
+    "failed": 0
+  },
+  "tray": {
+    "passed": 9,
+    "failed": 0
+  },
+  "vitest": {
+    "passed": 37,
+    "failed": 0
+  },
+  "playwright": {
+    "failed": 0,
+    "viewports": [
+      "640x360",
+      "800x360",
+      "360x640"
+    ],
+    "passed": 21
+  },
+  "androidJvm": {
+    "scaffoldTestsPerVariant": 1,
+    "releasePassed": 12,
+    "debugPassed": 12
+  },
+  "supplementalBackend": {
+    "passed": 5,
+    "failed": 0
+  },
+  "supplementalPhysicalDisplay": {
+    "failed": 1,
+    "reason": "WMI UInt32 INTERNAL overflow",
+    "passed": 0
+  },
+  "existingPhone": {
+    "instrumentationPassed": 6,
+    "nativeDexEquivalent": true,
+    "freshWebEquivalent": false,
+    "installedOrUninstalled": false
+  },
+  "builds": [
+    "backend",
+    "agent-release",
+    "tray-release",
+    "frontend-production",
+    "android-debug",
+    "android-test-apk",
+    "android-release-unsigned",
+    "inno-installer"
+  ],
+  "buildStatus": "PASS",
+  "releaseStatus": "NOT READY",
+  "productFixesApplied": false
+}

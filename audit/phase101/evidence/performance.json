@@ -1,0 +1,531 @@
+{
+  "logicalProcessors": 20,
+  "workload": "Production backend/Agent/supervisor, AC state unchanged, no tray, no hardware writes, no selected USB or LAN",
+  "harmlessAckMs": [
+    6.684,
+    4.8704,
+    3.2109,
+    4.1155,
+    3.9209,
+    3.2744,
+    2.3472,
+    3.0866,
+    3.6732,
+    2.7893,
+    4.2605,
+    4.1479,
+    3.4364,
+    3.7526,
+    3.7232,
+    3.5973,
+    3.9464,
+    4.0332,
+    4.1455,
+    4.2193
+  ],
+  "observations": [
+    {
+      "mode": "STANDBY",
+      "heapUsedBytes": 59038544,
+      "telemetrySamples": 0,
+      "actualMode": null,
+      "processes": [
+        {
+          "cpuPercentOfMachine": 0.3904602836062861,
+          "privateWorkingSetBytes": 49983488,
+          "threads": 22,
+          "privateBytes": 58400768,
+          "workingSetBytes": 137072640,
+          "handles": 669,
+          "component": "manager"
+        },
+        {
+          "cpuPercentOfMachine": 0.05564933532077738,
+          "privateWorkingSetBytes": 228814848,
+          "threads": 76,
+          "privateBytes": 301862912,
+          "workingSetBytes": 250716160,
+          "handles": 610,
+          "component": "backend"
+        },
+        {
+          "cpuPercentOfMachine": 0.09378038538075127,
+          "privateWorkingSetBytes": 20271104,
+          "threads": 42,
+          "privateBytes": 32702464,
+          "workingSetBytes": 75808768,
+          "handles": 520,
+          "component": "agent"
+        }
+      ],
+      "heapCommittedBytes": 92274688,
+      "sampleSeconds": 6.1049483,
+      "sample": 0
+    },
+    {
+      "mode": "STANDBY",
+      "heapUsedBytes": 61135696,
+      "telemetrySamples": 0,
+      "actualMode": null,
+      "processes": [
+        {
+          "cpuPercentOfMachine": 0.07423665335674344,
+          "privateWorkingSetBytes": 51363840,
+          "threads": 22,
+          "privateBytes": 59252736,
+          "workingSetBytes": 138637312,
+          "handles": 669,
+          "component": "manager"
+        },
+        {
+          "cpuPercentOfMachine": 0.014242850954786035,
+          "privateWorkingSetBytes": 254935040,
+          "threads": 76,
+          "privateBytes": 328298496,
+          "workingSetBytes": 277807104,
+          "handles": 709,
+          "component": "backend"
+        },
+        {
+          "cpuPercentOfMachine": 0.05484267873053502,
+          "privateWorkingSetBytes": 21086208,
+          "threads": 42,
+          "privateBytes": 33521664,
+          "workingSetBytes": 76992512,
+          "handles": 520,
+          "component": "agent"
+        }
+      ],
+      "heapCommittedBytes": 92274688,
+      "sampleSeconds": 5.7430261,
+      "sample": 1
+    },
+    {
+      "mode": "STANDBY",
+      "heapUsedBytes": 61135696,
+      "telemetrySamples": 0,
+      "actualMode": null,
+      "processes": [
+        {
+          "cpuPercentOfMachine": 0.284017097260025,
+          "privateWorkingSetBytes": 60944384,
+          "threads": 22,
+          "privateBytes": 69808128,
+          "workingSetBytes": 148680704,
+          "handles": 670,
+          "component": "manager"
+        },
+        {
+          "cpuPercentOfMachine": 0.0142932268710982,
+          "privateWorkingSetBytes": 235917312,
+          "threads": 76,
+          "privateBytes": 309161984,
+          "workingSetBytes": 258789376,
+          "handles": 709,
+          "component": "backend"
+        },
+        {
+          "cpuPercentOfMachine": 0.02756100034313225,
+          "privateWorkingSetBytes": 20000768,
+          "threads": 41,
+          "privateBytes": 32489472,
+          "workingSetBytes": 76029952,
+          "handles": 513,
+          "component": "agent"
+        }
+      ],
+      "heapCommittedBytes": 92274688,
+      "sampleSeconds": 5.7084725,
+      "sample": 2
+    },
+    {
+      "mode": "ECO",
+      "heapUsedBytes": 59149392,
+      "telemetrySamples": 5,
+      "actualMode": null,
+      "processes": [
+        {
+          "cpuPercentOfMachine": 0.04462379130927888,
+          "privateWorkingSetBytes": 48521216,
+          "threads": 22,
+          "privateBytes": 57389056,
+          "workingSetBytes": 136511488,
+          "handles": 670,
+          "component": "manager"
+        },
+        {
+          "cpuPercentOfMachine": 0.16980898725883772,
+          "privateWorkingSetBytes": 264265728,
+          "threads": 99,
+          "privateBytes": 338128896,
+          "workingSetBytes": 289914880,
+          "handles": 838,
+          "component": "backend"
+        },
+        {
+          "cpuPercentOfMachine": 0.08118823199309964,
+          "privateWorkingSetBytes": 24125440,
+          "threads": 41,
+          "privateBytes": 36585472,
+          "workingSetBytes": 84316160,
+          "handles": 530,
+          "component": "agent"
+        }
+      ],
+      "heapCommittedBytes": 92274688,
+      "sampleSeconds": 5.8208199,
+      "sample": 0
+    },
+    {
+      "mode": "ECO",
+      "heapUsedBytes": 63343696,
+      "telemetrySamples": 7,
+      "actualMode": null,
+      "processes": [
+        {
+          "cpuPercentOfMachine": 0.3299602738389027,
+          "privateWorkingSetBytes": 51572736,
+          "threads": 18,
+          "privateBytes": 58826752,
+          "workingSetBytes": 140263424,
+          "handles": 667,
+          "component": "manager"
+        },
+        {
+          "cpuPercentOfMachine": 0.4776585048086837,
+          "privateWorkingSetBytes": 263811072,
+          "threads": 99,
+          "privateBytes": 338644992,
+          "workingSetBytes": 289386496,
+          "handles": 837,
+          "component": "backend"
+        },
+        {
+          "cpuPercentOfMachine": 0.12493530461239556,
+          "privateWorkingSetBytes": 20795392,
+          "threads": 38,
+          "privateBytes": 34164736,
+          "workingSetBytes": 81391616,
+          "handles": 532,
+          "component": "agent"
+        }
+      ],
+      "heapCommittedBytes": 92274688,
+      "sampleSeconds": 5.6844891,
+      "sample": 1
+    },
+    {
+      "mode": "ECO",
+      "heapUsedBytes": 67538000,
+      "telemetrySamples": 9,
+      "actualMode": null,
+      "processes": [
+        {
+          "cpuPercentOfMachine": 0.05974064073968739,
+          "privateWorkingSetBytes": 46489600,
+          "threads": 18,
+          "privateBytes": 53854208,
+          "workingSetBytes": 135335936,
+          "handles": 669,
+          "component": "manager"
+        },
+        {
+          "cpuPercentOfMachine": 0.2864440311828564,
+          "privateWorkingSetBytes": 250806272,
+          "threads": 99,
+          "privateBytes": 346869760,
+          "workingSetBytes": 296067072,
+          "handles": 837,
+          "component": "backend"
+        },
+        {
+          "cpuPercentOfMachine": 0.013764809591675226,
+          "privateWorkingSetBytes": 21585920,
+          "threads": 38,
+          "privateBytes": 34480128,
+          "workingSetBytes": 82321408,
+          "handles": 532,
+          "component": "agent"
+        }
+      ],
+      "heapCommittedBytes": 92274688,
+      "sampleSeconds": 5.7277477,
+      "sample": 2
+    },
+    {
+      "mode": "ACTIVE",
+      "heapUsedBytes": 46800464,
+      "telemetrySamples": 24,
+      "actualMode": null,
+      "processes": [
+        {
+          "cpuPercentOfMachine": 0.0,
+          "privateWorkingSetBytes": 44769280,
+          "threads": 18,
+          "privateBytes": 51879936,
+          "workingSetBytes": 133640192,
+          "handles": 671,
+          "component": "manager"
+        },
+        {
+          "cpuPercentOfMachine": 0.1831514018888439,
+          "privateWorkingSetBytes": 258523136,
+          "threads": 99,
+          "privateBytes": 323964928,
+          "workingSetBytes": 276070400,
+          "handles": 837,
+          "component": "backend"
+        },
+        {
+          "cpuPercentOfMachine": 0.12235955476766684,
+          "privateWorkingSetBytes": 23650304,
+          "threads": 38,
+          "privateBytes": 35074048,
+          "workingSetBytes": 82665472,
+          "handles": 534,
+          "component": "agent"
+        }
+      ],
+      "heapCommittedBytes": 92274688,
+      "sampleSeconds": 5.7969328,
+      "sample": 0
+    },
+    {
+      "mode": "ACTIVE",
+      "heapUsedBytes": 57286224,
+      "telemetrySamples": 30,
+      "actualMode": null,
+      "processes": [
+        {
+          "cpuPercentOfMachine": 0.04400784159182376,
+          "privateWorkingSetBytes": 46047232,
+          "threads": 18,
+          "privateBytes": 53366784,
+          "workingSetBytes": 134942720,
+          "handles": 672,
+          "component": "manager"
+        },
+        {
+          "cpuPercentOfMachine": 0.35146114985113974,
+          "privateWorkingSetBytes": 257191936,
+          "threads": 98,
+          "privateBytes": 331972608,
+          "workingSetBytes": 282849280,
+          "handles": 834,
+          "component": "backend"
+        },
+        {
+          "cpuPercentOfMachine": 0.026579775551699603,
+          "privateWorkingSetBytes": 22921216,
+          "threads": 38,
+          "privateBytes": 36601856,
+          "workingSetBytes": 84185088,
+          "handles": 535,
+          "component": "agent"
+        }
+      ],
+      "heapCommittedBytes": 92274688,
+      "sampleSeconds": 5.9581548,
+      "sample": 1
+    },
+    {
+      "mode": "ACTIVE",
+      "heapUsedBytes": 67771984,
+      "telemetrySamples": 36,
+      "actualMode": null,
+      "processes": [
+        {
+          "cpuPercentOfMachine": 0.02984102440140194,
+          "privateWorkingSetBytes": 42803200,
+          "threads": 19,
+          "privateBytes": 50245632,
+          "workingSetBytes": 131670016,
+          "handles": 661,
+          "component": "manager"
+        },
+        {
+          "cpuPercentOfMachine": 0.22929438669731556,
+          "privateWorkingSetBytes": 252964864,
+          "threads": 97,
+          "privateBytes": 327258112,
+          "workingSetBytes": 278614016,
+          "handles": 834,
+          "component": "backend"
+        },
+        {
+          "cpuPercentOfMachine": 0.2894369115918493,
+          "privateWorkingSetBytes": 27287552,
+          "threads": 38,
+          "privateBytes": 40034304,
+          "workingSetBytes": 88993792,
+          "handles": 537,
+          "component": "agent"
+        }
+      ],
+      "heapCommittedBytes": 92274688,
+      "sampleSeconds": 5.722953,
+      "sample": 2
+    },
+    {
+      "mode": "PAUSED",
+      "heapUsedBytes": 69869136,
+      "telemetrySamples": 36,
+      "actualMode": null,
+      "processes": [
+        {
+          "cpuPercentOfMachine": 0.05981567469659719,
+          "privateWorkingSetBytes": 45838336,
+          "threads": 19,
+          "privateBytes": 53485568,
+          "workingSetBytes": 134787072,
+          "handles": 669,
+          "component": "manager"
+        },
+        {
+          "cpuPercentOfMachine": 0.028674468948376285,
+          "privateWorkingSetBytes": 259563520,
+          "threads": 97,
+          "privateBytes": 334217216,
+          "workingSetBytes": 285212672,
+          "handles": 834,
+          "component": "backend"
+        },
+        {
+          "cpuPercentOfMachine": 0.0,
+          "privateWorkingSetBytes": 22679552,
+          "threads": 38,
+          "privateBytes": 36069376,
+          "workingSetBytes": 84713472,
+          "handles": 515,
+          "component": "agent"
+        }
+      ],
+      "heapCommittedBytes": 92274688,
+      "sampleSeconds": 5.746479,
+      "sample": 0
+    },
+    {
+      "mode": "PAUSED",
+      "heapUsedBytes": 69869136,
+      "telemetrySamples": 36,
+      "actualMode": null,
+      "processes": [
+        {
+          "cpuPercentOfMachine": 0.059531977311096614,
+          "privateWorkingSetBytes": 42668032,
+          "threads": 19,
+          "privateBytes": 51212288,
+          "workingSetBytes": 132599808,
+          "handles": 672,
+          "component": "manager"
+        },
+        {
+          "cpuPercentOfMachine": 0.0856724783281528,
+          "privateWorkingSetBytes": 260251648,
+          "threads": 97,
+          "privateBytes": 335642624,
+          "workingSetBytes": 285900800,
+          "handles": 834,
+          "component": "backend"
+        },
+        {
+          "cpuPercentOfMachine": 0.013718003054184979,
+          "privateWorkingSetBytes": 22343680,
+          "threads": 38,
+          "privateBytes": 35115008,
+          "workingSetBytes": 84418560,
+          "handles": 516,
+          "component": "agent"
+        }
+      ],
+      "heapCommittedBytes": 92274688,
+      "sampleSeconds": 5.7739253,
+      "sample": 1
+    },
+    {
+      "mode": "PAUSED",
+      "heapUsedBytes": 69869136,
+      "telemetrySamples": 36,
+      "actualMode": null,
+      "processes": [
+        {
+          "cpuPercentOfMachine": 0.014807529036687835,
+          "privateWorkingSetBytes": 43655168,
+          "threads": 19,
+          "privateBytes": 51212288,
+          "workingSetBytes": 132644864,
+          "handles": 672,
+          "component": "manager"
+        },
+        {
+          "cpuPercentOfMachine": 0.042256676545879494,
+          "privateWorkingSetBytes": 261300224,
+          "threads": 97,
+          "privateBytes": 336613376,
+          "workingSetBytes": 286961664,
+          "handles": 834,
+          "component": "backend"
+        },
+        {
+          "cpuPercentOfMachine": 0.08104883818846277,
+          "privateWorkingSetBytes": 24264704,
+          "threads": 38,
+          "privateBytes": 37289984,
+          "workingSetBytes": 86437888,
+          "handles": 517,
+          "component": "agent"
+        }
+      ],
+      "heapCommittedBytes": 92274688,
+      "sampleSeconds": 5.8343463,
+      "sample": 2
+    }
+  ],
+  "physicalUsbWifiRtt": null,
+  "memoryReference": {
+    "backendMemory": {
+      "status": "available",
+      "value": {
+        "totalBytes": 16788467712,
+        "availableBytes": 1263611904
+      }
+    },
+    "totalPhysicalBytes": 16788467712,
+    "samplingCaveat": "Near-time Windows CIM versus cached OSHI; free/available definitions and intervals differ.",
+    "freePhysicalBytes": 1283424256
+  },
+  "longSoakVerified": false,
+  "startupMs": 7042,
+  "loopbackHttpRttMs": [
+    4.1995,
+    2.9101,
+    4.1901,
+    4.1039,
+    3.3185,
+    3.6534,
+    2.4395,
+    3.7424,
+    3.7106,
+    3.1129,
+    2.9718,
+    3.4496,
+    4.0631,
+    3.9238,
+    2.9972,
+    3.6532,
+    3.3093,
+    4.5249,
+    3.8004,
+    3.6495,
+    2.6932,
+    2.6598,
+    4.5966,
+    4.4649,
+    10.5288,
+    4.0672,
+    3.6853,
+    4.8275,
+    3.2837,
+    3.5962
+  ]
+}
