@@ -1,3 +1,9 @@
+# Current production candidate — Phase 10
+
+Use INSTALLATION.md and RELEASE_GUIDE.md for 1.10.0-rc. This is an unsigned internal candidate, NOT READY for public distribution. Ordinary setup is through native Tray → Setup / Compatibility. Target Windows11x64; Java21, ASP.NET Core10, Desktop10 and PowerShell7.4+ are external prerequisites. No Node/development server is needed. Private state is per-user, separate from installed files; schema2 migrations preserve identity and backups. Android needs WebView111+ in addition to declared API24. Historical commands/versions below are not current release approval.
+
+---
+
 # DEVDECK 1.9.2 production preparation on Windows
 
 Phase 9.2 requires independent re-audit before production release. See [PAIRING.md](PAIRING.md) and [PHASE92_REPORT.md](PHASE92_REPORT.md) for the current protocol and verified limits.

@@ -42,4 +42,20 @@ class CredentialStorageTest {
             assertThrows(Exception::class.java) { store.read() }
         } finally { store.clear(); context.deleteSharedPreferences(name) }
     }
+    @Test fun replacingTrustedHostDoesNotMergeCredentialsAndPreservesOtherPreferences() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val name = "devdeck_test_" + UUID.randomUUID().toString()
+        val store = DevDeckConnectionPlugin.SecretBox(context, name, name + ".key")
+        val ui = context.getSharedPreferences(name + "_ui", Context.MODE_PRIVATE)
+        try {
+            ui.edit().putString("layout-host-a", "unchanged").commit()
+            store.write("{\"serverId\":\"host-a\",\"token\":\"test-a\"}")
+            store.write("{\"serverId\":\"host-b\",\"token\":\"test-b\"}")
+            val restored = org.json.JSONObject(DevDeckConnectionPlugin.SecretBox(context, name, name + ".key").read()!!)
+            assertEquals("host-b", restored.getString("serverId"))
+            assertEquals("test-b", restored.getString("token"))
+            assertFalse(store.read()!!.contains("test-a"))
+            assertEquals("unchanged", ui.getString("layout-host-a", null))
+        } finally { store.clear(); context.deleteSharedPreferences(name); context.deleteSharedPreferences(name + "_ui") }
+    }
 }

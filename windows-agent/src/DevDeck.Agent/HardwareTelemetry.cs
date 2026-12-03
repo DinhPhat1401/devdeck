@@ -14,7 +14,7 @@ public sealed record SensorReading(
     DateTimeOffset SampledAt,
     string? Reason);
 
-public sealed record SensorAvailability(string Status, string? Reason, DateTimeOffset SampledAt);
+public sealed record SensorAvailability(string Status, string? Reason, DateTimeOffset SampledAt) { public string CapabilityStatus { get; init; } = "UNKNOWN"; }
 
 public sealed record HardwareSensorsSnapshot(
     DateTimeOffset SampledAt,
@@ -84,12 +84,12 @@ public sealed class HardwareTelemetryCollector(
 
 internal static class HardwareSnapshotUnavailable
 {
-    internal static HardwareSensorsSnapshot Create(DateTimeOffset sampledAt, string reason) => new(
+    internal static HardwareSensorsSnapshot Create(DateTimeOffset sampledAt, string reason, string capabilityStatus = "UNKNOWN") => new(
         sampledAt,
         [],
         HardwareFeature.All.ToDictionary(
             feature => feature,
-            _ => new SensorAvailability("unavailable", reason, sampledAt)));
+            _ => new SensorAvailability("unavailable", reason, sampledAt) { CapabilityStatus = capabilityStatus }));
 }
 
 [System.Runtime.Versioning.SupportedOSPlatform("windows")]
@@ -101,6 +101,7 @@ public sealed class LibreHardwareMonitorProvider : IHardwareTelemetryProvider, I
     private readonly Computer _computer;
     private bool _opened;
     private string? _initializationFailure;
+    private string _failureStatus = "UNKNOWN";
 
     public LibreHardwareMonitorProvider()
     {
@@ -130,7 +131,7 @@ public sealed class LibreHardwareMonitorProvider : IHardwareTelemetryProvider, I
                 }
 
                 if (!_opened)
-                    return HardwareSnapshotUnavailable.Create(sampledAt, _initializationFailure ?? "Hardware monitoring is unavailable.");
+                    return HardwareSnapshotUnavailable.Create(sampledAt, _initializationFailure ?? "Hardware monitoring is unavailable.", _failureStatus);
 
                 var sensors = new List<SensorReading>();
                 foreach (var hardware in _computer.Hardware)
@@ -143,10 +144,11 @@ public sealed class LibreHardwareMonitorProvider : IHardwareTelemetryProvider, I
             }
             catch (Exception ex) when (IsSensorAccessFailure(ex))
             {
+                _failureStatus = IsAccessDenied(ex) ? "PERMISSION_REQUIRED" : "TEMPORARILY_UNAVAILABLE";
                 _initializationFailure = IsAccessDenied(ex)
                     ? "Access to one or more hardware sensors was denied at the current user privilege level."
                     : "Hardware monitoring is unavailable on this system.";
-                return HardwareSnapshotUnavailable.Create(sampledAt, _initializationFailure);
+                return HardwareSnapshotUnavailable.Create(sampledAt, _initializationFailure, _failureStatus);
             }
         }
     }

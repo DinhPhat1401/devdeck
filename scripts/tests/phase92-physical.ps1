@@ -1,6 +1,6 @@
 #Requires -Version 7.4
 param([Parameter(Mandatory)][string]$Serial, [Parameter(Mandatory)][string]$AdbPath,
-      [string]$AgentDll, [string]$BackendJar, [string]$MainApk, [string]$TestApk)
+      [string]$AgentDll, [string]$BackendJar, [string]$MainApk, [string]$TestApk, [int]$ExpectedTests=5)
 # Explicitly authorized physical-device fixture; never clears real app data or registers Windows startup/firewall rules.
 $ErrorActionPreference = 'Stop'
 $workspace = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
@@ -71,8 +71,8 @@ try {
     $raw = $stdout.GetAwaiter().GetResult() + $stderr.GetAwaiter().GetResult()
     $sanitized = $raw.Replace($encoded,'[redacted provisioning]').Replace($payload.pairingCode,'[redacted pairing secret]')
     [IO.File]::WriteAllText("$fixtureRoot/instrumentation-sanitized.txt", $sanitized)
-    if ($instrument.ExitCode -ne 0 -or $sanitized -notmatch 'OK \(5 tests\)' -or $sanitized -match 'FAILURES!!!|INSTRUMENTATION_FAILED') { throw 'Physical instrumentation did not pass all five expected tests. Inspect sanitized fixture output.' }
-    $evidence.instrumentation='5 passed: storage, QR validation, real TLS/hostname, owner approval, rotation/revocation'
+    if ($instrument.ExitCode -ne 0 -or $sanitized -notmatch ('OK \(' + $ExpectedTests + ' tests\)') -or $sanitized -match 'FAILURES!!!|INSTRUMENTATION_FAILED') { throw 'Physical instrumentation did not pass all expected tests. Inspect sanitized fixture output.' }
+    $evidence.instrumentation="$ExpectedTests passed: isolated storage, QR validation, real TLS/hostname, owner approval, rotation/revocation"
     $null=Invoke-Local 18765 '/internal/shutdown' $secret.agent 'POST'
     if (!$agent.WaitForExit(15000)) { throw 'Agent controlled shutdown did not finish.' }
     # Keep the approved selection; restarting the same owner must restore the dedicated mapping without prompts.

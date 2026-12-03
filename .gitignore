@@ -23,3 +23,10 @@ frontend/android/capacitor-cordova-android-plugins/build/
 *.jks
 *.keystore
 secrets.dpapi.json
+
+!.env.example
+*.key
+*.pem
+production.json
+operator-token*
+frontend/public/notices/

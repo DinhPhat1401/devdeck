@@ -1,0 +1,8 @@
+{
+  "model": "2109119DG",
+  "fixtureReverseMappingsAfterCleanup": 0,
+  "androidVersion": "14",
+  "webView": "Current WebView package (name, version): (com.google.android.webview, 158.0.8127.46)",
+  "abis": "arm64-v8a,armeabi-v7a,armeabi",
+  "api": 34
+}

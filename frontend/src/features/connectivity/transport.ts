@@ -16,13 +16,14 @@ export type ServerConnection = {
   windowsAgentStatus: string; certificateSha256: string; permissionProfile?: PermissionProfile; usbClientAttribution?: string
 }
 export type NativeConfiguration = {
-  paired: boolean; serverId: string | null; serverName: string | null; wifiBaseUrl: string | null
+  paused?: boolean; paired: boolean; serverId: string | null; serverName: string | null; wifiBaseUrl: string | null
   usbBaseUrl: string | null; permissionProfile?: PermissionProfile; preference: Preference; wifiAvailable: boolean
 }
 export type NativeEnvelope<T = unknown> = { success: boolean; data?: T; message?: string; state?: string; verification?: string }
 export type TelemetryEvent = { eventId: string; snapshot: unknown; generation: number }
 export type NativePluginEvent = { eventId?: string; snapshot?: unknown; generation?: number; connected?: boolean; authorized?: boolean; message?: string; state?: string; verification?: string }
 export interface DevDeckConnectionPlugin {
+  setPaused(options: { paused: boolean }): Promise<void>
   inspect(): Promise<NativeConfiguration>
   setPreference(options: { preference: Preference }): Promise<{ preference: Preference }>
   activate(options: { generation: number; route: Route | null }): Promise<void>
@@ -38,7 +39,7 @@ export interface DevDeckConnectionPlugin {
 
 export const nativeConnection = registerPlugin<DevDeckConnectionPlugin>('DevDeckConnection')
 type ConnectionSnapshot = {
-  state: ConnectionState; activeTransport: ActiveTransport; preference: Preference; authenticated: boolean
+  initialized: boolean; paused: boolean; state: ConnectionState; activeTransport: ActiveTransport; preference: Preference; authenticated: boolean
   serverId: string | null; serverName: string | null; address: string | null; wifiAvailable: boolean
   usbTunnelAvailable: boolean; rttMs: number | null; lastSuccessAt: string | null; lastTelemetryAt: string | null
   connectedSince: number | null; reconnectCount: number; lastSwitchReason: string | null
@@ -47,7 +48,7 @@ type ConnectionSnapshot = {
 }
 type RouteProbe = { ready: boolean; unauthorized: boolean; error: string | null; data?: ServerConnection; rttMs?: number }
 const initial: ConnectionSnapshot = {
-  state: 'DISCONNECTED', activeTransport: Capacitor.isNativePlatform() ? null : 'browser',
+  initialized: false, paused: false, state: 'DISCONNECTED', activeTransport: Capacitor.isNativePlatform() ? null : 'browser',
   preference: 'AUTO_USB_FIRST', authenticated: false, serverId: null, serverName: null, address: null,
   wifiAvailable: false, usbTunnelAvailable: false, rttMs: null, lastSuccessAt: null,
   lastTelemetryAt: null, connectedSince: null, reconnectCount: 0, lastSwitchReason: null,
@@ -78,6 +79,7 @@ class ConnectionManager {
   private timer: ReturnType<typeof setTimeout> | undefined
   private started = false
   private lifecycleEpoch = 0
+  private sampledEpoch = -1
   private failures = 0
   private usbSuccesses = 0
   private abort = new AbortController()
@@ -100,6 +102,7 @@ class ConnectionManager {
   stop() {
     if (!this.started) return
     this.started = false
+    this.lifecycleEpoch++
     if (this.timer) clearTimeout(this.timer)
     this.abort.abort()
     window.removeEventListener('devdeck:resume', this.onResume)
@@ -109,10 +112,28 @@ class ConnectionManager {
   }
 
   async reconnect() {
-    this.lifecycleEpoch++
+    const epoch = ++this.lifecycleEpoch
     if (this.timer) clearTimeout(this.timer)
     this.failures = 0
     await this.probe()
+    if (epoch === this.lifecycleEpoch && this.sampledEpoch !== epoch) await this.probe()
+  }
+
+  async disconnect() {
+    this.lifecycleEpoch++
+    if (this.timer) clearTimeout(this.timer)
+    this.update({ paused: true, authenticated: false, activeTransport: null, state: 'DISCONNECTED' })
+    await nativeConnection.setPaused({ paused: true })
+    const generation = useConnection.getState().generation + 1
+    this.update({ paused: true, authenticated: false, activeTransport: null, state: 'DISCONNECTED', generation, usbReady: false, wifiReady: false })
+    await nativeConnection.activate({ generation, route: null })
+    await nativeConnection.stopTelemetry()
+  }
+
+  async resumeConnection() {
+    await nativeConnection.setPaused({ paused: false })
+    this.update({ paused: false })
+    await this.reconnect()
   }
 
   async setPreference(preference: Preference) {
@@ -143,18 +164,24 @@ class ConnectionManager {
 
   private async performProbe() {
     const before = useConnection.getState()
-    const valid = () => this.started && !useConnection.getState().suspended && !this.abort.signal.aborted
+    const epoch = this.lifecycleEpoch
+    this.sampledEpoch = epoch
+    const valid = () => epoch === this.lifecycleEpoch && this.started && !useConnection.getState().suspended && !this.abort.signal.aborted
     const oldRoute = before.activeTransport === 'usb' || before.activeTransport === 'wifi' ? before.activeTransport : null
     try {
       const config = await nativeConnection.inspect()
       if (!valid()) return
-      this.update({ paired: config.paired, serverId: config.serverId, serverName: config.serverName,
+      this.update({ initialized: true, paused: !!config.paused, paired: config.paired, serverId: config.serverId, serverName: config.serverName,
         wifiAvailable: config.wifiAvailable, preference: config.preference,
         address: oldRoute === 'usb' ? config.usbBaseUrl : oldRoute === 'wifi' ? config.wifiBaseUrl : null,
         state: config.paired ? (oldRoute ? before.state : 'CONNECTING') : 'DISCONNECTED',
         authenticated: oldRoute ? before.authenticated : false,
         error: config.paired ? before.error : 'Pair this phone with the computer to connect.' })
       useConnection.getState().setPreference(config.preference)
+      if (config.paused) {
+        this.update({ state: 'DISCONNECTED', activeTransport: null, authenticated: false, connectedSince: null, usbReady: false, wifiReady: false, error: 'Disconnected by you. Reconnect explicitly to resume.' })
+        return
+      }
       if (!config.paired || !config.serverId) {
         await nativeConnection.activate({ generation: before.generation + 1, route: null })
         this.update({ activeTransport: null, authenticated: false, connectedSince: null, rttMs: null,
@@ -206,8 +233,9 @@ class ConnectionManager {
       if (valid()) this.update({ activeTransport: null, authenticated: false, connectedSince: null, rttMs: null, state: 'ERROR',
         error: error instanceof Error ? error.message : 'Connection check failed.' })
     } finally {
-      if (this.started && !this.abort.signal.aborted && !useConnection.getState().suspended) {
+      if (epoch === this.lifecycleEpoch && this.started && !this.abort.signal.aborted && !useConnection.getState().suspended && !useConnection.getState().paused) {
         const delay = this.failures > 0 ? Math.round(reconnectDelay(Math.min(this.failures - 1, 5)) * (.85 + Math.random() * .15)) : 2_000
+        if (this.timer) clearTimeout(this.timer)
         this.timer = setTimeout(() => { void this.probe() }, delay)
       }
     }

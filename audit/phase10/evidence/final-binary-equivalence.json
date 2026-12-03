@@ -1,0 +1,14 @@
+[
+  {
+    "path": "agent/DevDeck.Agent.dll",
+    "matchesPhysicalTestedBinary": true
+  },
+  {
+    "path": "tray/DevDeck.Tray.dll",
+    "matchesPhysicalTestedBinary": true
+  },
+  {
+    "path": "backend/devdeck.jar",
+    "matchesPhysicalTestedBinary": true
+  }
+]

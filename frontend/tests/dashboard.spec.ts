@@ -43,7 +43,8 @@ test('gates controls on Agent capabilities and labels media actions as unconfirm
     if (path === 'audio/sessions') return reply({ capability: { available: true, reason: null }, deviceId: 'device',
       sessions: [{ id: 'ABCDEF0123456789ABCDEF01', processId: 15, processName: 'code', displayName: 'Code Editor', volume: 44, muted: false }] })
     if (path === 'microphone') return reply({ capability: { available: false, reason: 'No supported default microphone.' }, defaultDevice: null, muted: null })
-    if (path === 'performance') return reply({ capability: { available: false, reason: 'G-Helper is not running.' }, installedVersion: null, activeProfile: null, supportedProfiles: [] })
+    if (path === 'system/capability-registry') return reply({ version: 1, capabilities: [{ id: 'telemetry.battery', status: 'UNSUPPORTED', hardwareStatus: 'UNSUPPORTED', reason: 'No system battery was detected.', checkedAt: new Date().toISOString() }] })
+    if (path === 'performance') return reply({ capability: { available: false, status: 'UNSUPPORTED', reason: 'Vendor-specific profiles do not apply.' }, installedVersion: null, activeProfile: null, supportedProfiles: [] })
     if (path === 'media') return reply({ capability: { available: true, reason: 'Player response cannot be verified.' } })
     if (path === 'media/next' && req.method() === 'POST') {
       mediaCommands++
@@ -58,7 +59,10 @@ test('gates controls on Agent capabilities and labels media actions as unconfirm
   await navigate(page, 'System control')
   await expect(page.getByRole('slider', { name: 'Volume · Code Editor' })).toBeVisible()
   await expect(page.getByRole('button', { name: /Microphone mute/ })).toBeDisabled()
-  await expect(page.getByRole('button', { name: 'Turbo', exact: true })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Turbo', exact: true })).toHaveCount(0)
+  await page.getByText('Hardware compatibility and permissions', { exact: true }).click()
+  await expect(page.getByText('No system battery was detected.', { exact: true })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await navigate(page, 'Media controller')
   const next = page.getByRole('button', { name: 'Next', exact: true })
   await expect(next).toBeEnabled()

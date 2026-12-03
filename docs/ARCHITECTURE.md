@@ -1,3 +1,13 @@
+# Phase 10 product boundaries
+
+DEVDECK Host consists of the existing Spring service, authenticated loopback Windows Agent, native WinForms tray and PowerShell supervisor. DEVDECK Controller consists of the existing React/Capacitor/Kotlin bundle. Both install locally without mandatory cloud infrastructure. No backend rewrite or permanent browser engine is introduced.
+
+Setup and application approval reuse the separate local-owner boundary and supervisor. Controller APIs expose safe IDs/DTOs; executable paths/arguments stay in owner-only definitions. Capability registry aggregates existing shared samples and cached provider observations, never a parallel sampler. Optional explicit owner detection is bounded. Native Host replacement scopes DNS/client state to the intended trust identity and retains one active credential profile/telemetry manager.
+
+Application files and mutable private per-user data are separate. Schema migration validates/backups/atomically replaces configuration while preserving identity and existing workspaces. Candidate package is win-x64/framework-dependent with external runtime manifest and bundled notices. See INSTALLATION.md, COMPATIBILITY.md and RELEASE_READINESS.md for implementation limits; historical architecture notes follow.
+
+---
+
 # Architecture
 
 ## Phase 9.2 boundaries and ownership

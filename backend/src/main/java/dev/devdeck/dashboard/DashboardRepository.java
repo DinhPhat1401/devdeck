@@ -61,10 +61,18 @@ class DashboardRepository {
     }
 
     static DashboardLayout defaults() {
-        return new DashboardLayout(2, 0, List.of(new DashboardLayout.Workspace("desk", "Desk", List.of(
-                new DashboardLayout.Page("overview", "Overview", List.of(
-                        widget("connection", "Connection"), widget("clock", "Clock"), widget("cpu", "CPU usage"),
-                        widget("ram", "RAM usage"), widget("volume", "Master volume"), widget("gpu", "GPU usage")))))));
+        return new DashboardLayout(2, 0, List.of(
+            template("desk", "Desk", widget("connection", "Connection"), widget("clock", "Clock"), widget("cpu", "CPU usage"), widget("ram", "RAM usage"), widget("volume", "Master volume"), widget("gpu", "GPU usage")),
+            template("coding", "Coding", widget("connection", "Connection"), widget("cpu", "CPU usage"), widget("ram", "RAM usage"), application("vscode", "Configure your editor")),
+            template("meeting", "Meeting", widget("connection", "Connection"), widget("microphone", "Microphone"), application("teams", "Configure meeting app")),
+            template("entertainment", "Entertainment", widget("media", "Media keys"), widget("volume", "Volume"), application("spotify", "Configure media app")),
+            template("monitoring", "System Monitoring", widget("cpu", "CPU usage"), widget("gpu", "GPU usage"), widget("battery", "Battery"), widget("network", "Network"))));
+    }
+    private static DashboardLayout.Workspace template(String id, String name, DashboardLayout.Widget... widgets) {
+        return new DashboardLayout.Workspace(id, name, List.of(new DashboardLayout.Page("overview", "Overview", List.of(widgets))));
+    }
+    private static DashboardLayout.Widget application(String id, String title) {
+        return new DashboardLayout.Widget(id, "app", title, "app", null, 1, 1, id, null);
     }
 
     private static DashboardLayout.Widget widget(String type, String title) {

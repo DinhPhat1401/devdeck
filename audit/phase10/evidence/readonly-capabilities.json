@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "capabilities": [
+    {
+      "id": "telemetry.cpu",
+      "status": "TEMPORARILY_UNAVAILABLE",
+      "reason": "This sample is unavailable; no default value was substituted.",
+      "checkedAt": "2026-12-03T05:12:33.505871700Z",
+      "hardwareStatus": "TEMPORARILY_UNAVAILABLE"
+    },
+    {
+      "id": "telemetry.memory",
+      "status": "SUPPORTED",
+      "reason": "A real shared sample is available; measured zero remains a valid reading.",
+      "checkedAt": "2026-12-03T05:12:33.505871700Z",
+      "hardwareStatus": "SUPPORTED"
+    },
+    {
+      "id": "telemetry.disks",
+      "status": "SUPPORTED",
+      "reason": "A real shared sample is available; measured zero remains a valid reading.",
+      "checkedAt": "2026-12-03T05:12:33.505871700Z",
+      "hardwareStatus": "SUPPORTED"
+    },
+    {
+      "id": "telemetry.network",
+      "status": "SUPPORTED",
+      "reason": "A real shared sample is available; measured zero remains a valid reading.",
+      "checkedAt": "2026-12-03T05:12:33.505871700Z",
+      "hardwareStatus": "SUPPORTED"
+    },
+    {
+      "id": "telemetry.battery",
+      "status": "SUPPORTED",
+      "reason": "A real shared sample is available; measured zero remains a valid reading.",
+      "checkedAt": "2026-12-03T05:12:33.505871700Z",
+      "hardwareStatus": "SUPPORTED"
+    },
+    {
+      "id": "audio.master",
+      "status": "SUPPORTED",
+      "reason": "Default playback endpoint is readable.",
+      "checkedAt": "2026-12-03T05:12:33.705594Z",
+      "hardwareStatus": "SUPPORTED"
+    },
+    {
+      "id": "audio.sessions",
+      "status": "UNKNOWN",
+      "reason": "Not yet observed. Detect capabilities from Windows setup or open the relevant control.",
+      "checkedAt": "2026-12-03T05:12:33.886847900Z",
+      "hardwareStatus": "UNKNOWN"
+    },
+    {
+      "id": "audio.microphone",
+      "status": "UNKNOWN",
+      "reason": "Not yet observed. Detect capabilities from Windows setup or open the relevant control.",
+      "checkedAt": "2026-12-03T05:12:33.886847900Z",
+      "hardwareStatus": "UNKNOWN"
+    },
+    {
+      "id": "media.transport",
+      "status": "UNKNOWN",
+      "reason": "Not yet observed. Detect capabilities from Windows setup or open the relevant control.",
+      "checkedAt": "2026-12-03T05:12:33.886847900Z",
+      "hardwareStatus": "UNKNOWN"
+    },
+    {
+      "id": "display.internal.brightness",
+      "status": "UNKNOWN",
+      "reason": "Not yet observed. Detect capabilities from Windows setup or open the relevant control.",
+      "checkedAt": "2026-12-03T05:12:33.886847900Z",
+      "hardwareStatus": "UNKNOWN"
+    },
+    {
+      "id": "display.external.brightness",
+      "status": "UNKNOWN",
+      "reason": "Not yet observed. Detect capabilities from Windows setup or open the relevant control.",
+      "checkedAt": "2026-12-03T05:12:33.886847900Z",
+      "hardwareStatus": "UNKNOWN"
+    },
+    {
+      "id": "performance.asus.profile",
+      "status": "UNKNOWN",
+      "reason": "Not yet observed. Detect capabilities from Windows setup or open the relevant control.",
+      "checkedAt": "2026-12-03T05:12:33.886847900Z",
+      "hardwareStatus": "UNKNOWN"
+    },
+    {
+      "id": "sensor.cpuTemperature",
+      "status": "UNKNOWN",
+      "reason": "Sensor did not provide a value in the latest sample.",
+      "checkedAt": "2026-12-03T05:12:33.101511500Z",
+      "hardwareStatus": "UNKNOWN"
+    },
+    {
+      "id": "sensor.gpuTemperature",
+      "status": "DISABLED_BY_CONFIGURATION",
+      "reason": "GPU polling is disabled by policy to avoid waking discrete GPUs. Presence/sleep remains unknown.",
+      "checkedAt": "2026-12-03T05:12:33.101511500Z",
+      "hardwareStatus": "DISABLED_BY_CONFIGURATION"
+    },
+    {
+      "id": "sensor.gpuUtilization",
+      "status": "DISABLED_BY_CONFIGURATION",
+      "reason": "GPU polling is disabled by policy to avoid waking discrete GPUs. Presence/sleep remains unknown.",
+      "checkedAt": "2026-12-03T05:12:33.101511500Z",
+      "hardwareStatus": "DISABLED_BY_CONFIGURATION"
+    },
+    {
+      "id": "sensor.gpuMemoryUsage",
+      "status": "DISABLED_BY_CONFIGURATION",
+      "reason": "GPU polling is disabled by policy to avoid waking discrete GPUs. Presence/sleep remains unknown.",
+      "checkedAt": "2026-12-03T05:12:33.101511500Z",
+      "hardwareStatus": "DISABLED_BY_CONFIGURATION"
+    },
+    {
+      "id": "sensor.cpuFanRpm",
+      "status": "UNKNOWN",
+      "reason": "No compatible CPU sensor was reported. Mainboard/EC sensor polling is opt-in because it may require additional privileges.",
+      "checkedAt": "2026-12-03T05:12:33.101511500Z",
+      "hardwareStatus": "UNKNOWN"
+    },
+    {
+      "id": "sensor.gpuFanRpm",
+      "status": "DISABLED_BY_CONFIGURATION",
+      "reason": "GPU polling is disabled by policy to avoid waking discrete GPUs. Presence/sleep remains unknown.",
+      "checkedAt": "2026-12-03T05:12:33.101511500Z",
+      "hardwareStatus": "DISABLED_BY_CONFIGURATION"
+    },
+    {
+      "id": "sensor.clockSpeed",
+      "status": "UNKNOWN",
+      "reason": "Sensor did not provide a value in the latest sample.",
+      "checkedAt": "2026-12-03T05:12:33.101511500Z",
+      "hardwareStatus": "UNKNOWN"
+    },
+    {
+      "id": "sensor.power",
+      "status": "SUPPORTED",
+      "reason": "Sensor capability depends on the device and driver.",
+      "checkedAt": "2026-12-03T05:12:33.101511500Z",
+      "hardwareStatus": "SUPPORTED"
+    }
+  ]
+}

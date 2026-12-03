@@ -42,3 +42,8 @@ The Android target minimum is API 24 (Android 7.0), selected as the compatibilit
 
 Production deployment requires Java 21, ASP.NET Core Runtime 10 and PowerShell 7.4 or newer. Node.js is a build dependency. [Windows installation and security](PRODUCTION.md).
 
+
+
+## Phase 10 distribution constraints
+
+Host and Controller remain independent local products. Every new Host initializes unique private identity/credentials; mutable user state is separate from application files. Hardware capabilities distinguish six states and do not assume vendor/battery/GPU/sensors. Optional G-Helper never gates ordinary startup. Owner-only application approvals are bounded, revision checked and atomic. Controller onboarding/replacement preserves Host-scoped trust; one active Host, no remote arbitrary paths/commands. Candidate target is Windows11x64 and Android min24/target36 with WebView111+; physical compatibility must be reported separately. Public readiness requires legitimate signing, owner source-license choice, third-party clearance, independent security and full installation/network/hardware validation. See PHASE10_REPORT.md, COMPATIBILITY.md and RELEASE_READINESS.md.

@@ -187,3 +187,12 @@ Production adds authenticated POST /api/v1/connection/ack for harmless diagnosti
 ## Phase 8.5
 
 Authenticated GET /api/v1/system/diagnostics reads runtime counters. GET /api/v1/system/events accepts demand=active or eco. Loopback operator monitoring requests require the existing separate operator bearer. See [RESOURCE_MANAGEMENT.md](RESOURCE_MANAGEMENT.md) and [DIAGNOSTICS.md](DIAGNOSTICS.md).
+
+
+## Phase 10 capability and local-owner setup APIs
+
+GET /api/v1/system/capability-registry: authenticated monitoring read, version1 stable IDs/states/reasons/timestamps plus hardwareStatus. Device permissions may yield PERMISSION_REQUIRED while preserving hardware status. Reads use shared telemetry and Agent observations, not request-driven sampling.
+
+Separately owner-authenticated loopback management (never a Controller grant): GET /api/v1/local/setup/capabilities; POST /api/v1/local/setup/capabilities/probe (bounded read-only detection); GET /api/v1/local/applications; GET /api/v1/local/applications/discover; PUT /api/v1/local/applications with {revision,application:{id,name,icon,executable,url,arguments,enabled}}. Exactly one executable or HTTPS URL is required. Definitions/counts/bytes/arguments are bounded; stale disk/memory revision returns409 and leaves definitions unchanged. Only these owner DTOs expose paths. Public GET /apps summaries add availability; missing executable disables launch UI.
+
+Agent internal GET /internal/capability-registry, POST /internal/capability-registry/probe and GET /internal/applications/discover retain existing authenticated loopback enforcement. Six capability states are SUPPORTED, UNSUPPORTED, TEMPORARILY_UNAVAILABLE, PERMISSION_REQUIRED, DISABLED_BY_CONFIGURATION, UNKNOWN. Sensor numeric availability remains the existing null/status contract.

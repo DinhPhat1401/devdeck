@@ -1,0 +1,216 @@
+{
+  "date": "2026-12-03",
+  "phase": "10",
+  "baseline": "da74c37ec3424b48a62229e28e5ebc49412c9118",
+  "pushedCheckpoint": "Phase9.2 da74c37; Phase10 not committed/pushed",
+  "decision": "NOT_READY_FOR_PUBLIC_DISTRIBUTION",
+  "software": {
+    "backend": {
+      "tests": 58,
+      "failed": 0,
+      "skipped": 0,
+      "build": "PASS"
+    },
+    "agent": {
+      "tests": 47,
+      "failed": 0,
+      "build": "PASS"
+    },
+    "tray": {
+      "tests": 9,
+      "failed": 0,
+      "winFormsPublish": "PASS"
+    },
+    "frontend": {
+      "lint": "PASS",
+      "unitTests": 37,
+      "failed": 0,
+      "strictProductionBuild": "PASS"
+    },
+    "playwright": {
+      "tests": 21,
+      "failed": 0,
+      "viewports": [
+        "640x360",
+        "800x360",
+        "360x640"
+      ]
+    },
+    "android": {
+      "debugUnitTests": 12,
+      "releaseUnitTests": 12,
+      "templateArithmeticTestsPerVariant": 1,
+      "assembleDebug": "PASS",
+      "assembleDebugAndroidTest": "PASS",
+      "assembleRelease": "PASS",
+      "minimumSdk": 24,
+      "targetSdk": 36,
+      "applicationId": "com.devdeck.app",
+      "versionCode": 11,
+      "versionName": "1.10.0-rc",
+      "cleartextRelease": false
+    },
+    "scripts": {
+      "lifecycle": "PASS isolated mocks",
+      "identity": "PASS independent profiles, same-key renewal, DACL",
+      "migration": "PASS",
+      "guardedUninstall": "PASS isolated workspace only",
+      "syntax": "PASS"
+    },
+    "installer": {
+      "compile": "PASS Inno7.1.1",
+      "realInstallation": "NOT_TESTED",
+      "realUpgrade": "NOT_TESTED",
+      "realUninstall": "NOT_TESTED"
+    }
+  },
+  "physical": {
+    "device": {
+      "model": "2109119DG",
+      "fixtureReverseMappingsAfterCleanup": 0,
+      "androidVersion": "14",
+      "webView": "Current WebView package (name, version): (com.google.android.webview, 158.0.8127.46)",
+      "abis": "arm64-v8a,armeabi-v7a,armeabi",
+      "api": 34
+    },
+    "instrumentationTestsPerHost": 6,
+    "independentHostFixtures": 2,
+    "sameApkAgainstBoth": true,
+    "independentIdentities": {
+      "independentServerIds": true,
+      "identicalControllerApk": true,
+      "independentPublicKeys": true,
+      "nativeProtocolTestsPerHost": 6,
+      "independentGeneratedSecrets": true,
+      "humanReplacementUiVerified": false
+    },
+    "retainedRealData": true,
+    "selectedTunnelRestoration": "PASS",
+    "packagedStartRestartStop": "PASS",
+    "actualTlsPairingSseRevocation": "PASS",
+    "readonlyCapabilityDetection": "PASS; captured real provider observations, no write commands",
+    "humanFirstRunCameraReplacementUi": "NOT_TESTED",
+    "hardwareWriteOperations": "NOT_TESTED"
+  },
+  "sourceReview": {
+    "history": "8 reachable commits, 556 blobs; one historical personal-directory documentation path, no private-key/credential pattern finding; not absence proof",
+    "package": {
+      "scope": "Extracted Windows candidate text/config paths; limited pattern review, not proof of secret absence.",
+      "files": 690,
+      "status": "NO_PATTERN_FINDINGS",
+      "findings": []
+    },
+    "sourceEquivalence": {
+      "allMatch": true,
+      "compiledInputsChecked": 162,
+      "differentPaths": []
+    },
+    "binaryEquivalence": [
+      {
+        "path": "agent/DevDeck.Agent.dll",
+        "matchesPhysicalTestedBinary": true
+      },
+      {
+        "path": "tray/DevDeck.Tray.dll",
+        "matchesPhysicalTestedBinary": true
+      },
+      {
+        "path": "backend/devdeck.jar",
+        "matchesPhysicalTestedBinary": true
+      }
+    ],
+    "sourceFiles": 667
+  },
+  "licensing": {
+    "resolvedComponents": 549,
+    "contentAddressedPackageNoticeTexts": 229,
+    "unresolvedMetadata": [
+      "Mono.Posix.NETStandard 1.0.0"
+    ],
+    "remainingReview": [
+      "embedded native and corresponding-source MPL/LGPL obligations",
+      "owner project license decision",
+      "external runtime/vendor and installer terms before public distribution"
+    ],
+    "projectLicenseApplied": false
+  },
+  "signing": {
+    "releaseUnsigned": true,
+    "debugSignerMatchesPhase92": true,
+    "debugSignatureVerified": true
+  },
+  "artifacts": [
+    {
+      "path": "dist/phase10/CHANGELOG.md",
+      "bytes": 1378,
+      "sha256": "a45d4437e02cc18b4eac9da0d335c9a831ed53011e274d1ee78a68aeb4ab4f46",
+      "signing": "Not applicable"
+    },
+    {
+      "path": "dist/phase10/DEVDECK-1.10.0-rc-debug.apk",
+      "bytes": 5974520,
+      "sha256": "21d880022caa20f38dfad5d892950a126c49f1e907dc272886b45997faeae8c4",
+      "signing": "Existing debug signer, verified and matches Phase9.2"
+    },
+    {
+      "path": "dist/phase10/DEVDECK-1.10.0-rc-release-unsigned.apk",
+      "bytes": 4564059,
+      "sha256": "f3756a66ad485824c06d20cd5687e7779aab01ee8cd6871b2cc310e52fa1a777",
+      "signing": "UNSIGNED — not directly installable"
+    },
+    {
+      "path": "dist/phase10/DEVDECK-1.10.0-rc-windows.zip",
+      "bytes": 36468874,
+      "sha256": "46333f5821005b7941f4a39634bd3935318f1506d5aaf94bb19fc8961da93f27",
+      "signing": "Not applicable"
+    },
+    {
+      "path": "dist/phase10/DEVDECK-Setup-v1.10.0-rc.exe",
+      "bytes": 36363247,
+      "sha256": "4d64d354cb7c3a297f7b0311d9777d803faa7ef32f30d812737415269f803f91",
+      "signing": "NotSigned — evaluation candidate"
+    },
+    {
+      "path": "dist/phase10/SBOM.cdx.json",
+      "bytes": 253486,
+      "sha256": "cafd5cc6049a8a261008c9e166ec2ea8ed31681ea54717d50139a812a4013dfc",
+      "signing": "Not applicable"
+    },
+    {
+      "path": "dist/phase10/SHA256SUMS.txt",
+      "bytes": 826,
+      "sha256": "ee45ce400a61fd2db4551f086d040db621e0bfe173f4070cf33482acdf038068",
+      "signing": "Not applicable"
+    },
+    {
+      "path": "dist/phase10/SOURCE_MANIFEST.json",
+      "bytes": 125625,
+      "sha256": "ca05de596b54e117a3efc26160bd3fa28185505cecc32b64f39e22af07253f6d",
+      "signing": "Not applicable"
+    },
+    {
+      "path": "dist/phase10/THIRD_PARTY_NOTICES.md",
+      "bytes": 5201,
+      "sha256": "76d4edd51ad2f6122f3d39701004df5cd2a539026c9d28cf28b907a96e25b57c",
+      "signing": "Not applicable"
+    },
+    {
+      "path": "dist/phase10/runtime-dependencies.json",
+      "bytes": 1891,
+      "sha256": "7e416105b3fb7792b7e0660ebeea3bb5b101c021c1720982d0c463edc7cb591a",
+      "signing": "Not applicable"
+    }
+  ],
+  "openGates": [
+    "Legitimate Windows and Android production signing",
+    "Owner source-license approval and third-party redistribution clearance",
+    "Independent protocol/security re-audit",
+    "Disposable-VM native first-run/install/upgrade/uninstall/logon validation",
+    "Second PC and different CPU/GPU/battery/sensor/monitor/audio configurations",
+    "Other Android versions/tablets/older hardware",
+    "Actual Wi-Fi-only/NSD/DHCP/failover/different networks/Internet-free LAN",
+    "Sleep/resume, USB hubs and multiple external devices"
+  ],
+  "nextPhase": "10.1; not implemented",
+  "environmentLimits": "Early sandbox loopback/testhost runs failed; completed ordinary-user runs with sandbox process/network allowance supply actual pass results. NuGetAudit was disabled for restored test/build execution, so this is not a clean advisory/legal/security attestation."
+}

@@ -43,6 +43,7 @@ export function PairingForm() {
   return <form onSubmit={event => void pair(event)}>
     <h3><Shield size={18}/> Connect your computer</h3>
     <p>On your Windows computer, open DEVDECK tray → Pair Android Device. Scan its short-lived QR, verify the matching value and approve on Windows.</p>
+    <details><summary>USB setup and troubleshooting</summary><p>Use a data-capable USB cable. On Android, enable Developer options and USB debugging; approve only your own computer. In Windows Tray, set the official Platform Tools location, select your physical phone explicitly and register its tunnel. Wi-Fi-only pairing does not require USB debugging. Discovery supplies address hints, never trust.</p><p>When replacing a Host, approve the new trusted Windows QR explicitly. Previous credentials are not sent to it. Only one Host is active; to return, pair that Host again.</p></details>
     <div className="actions"><button type="button" disabled={busy} onClick={() => void scan()}><Camera size={16}/> Scan Windows QR</button>
       <button type="button" disabled={busy} onClick={() => void discover()}><Search size={16}/> Discover hosts</button></div>
     {hosts.length > 0 && <ul>{hosts.map(host => <li key={host.serverId}><button type="button" disabled={busy} onClick={() => { setAddress(host.address); setRoute('wifi') }}>

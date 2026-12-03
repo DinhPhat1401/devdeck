@@ -93,6 +93,7 @@ try {
             } finally { $cert.Dispose() }
         } finally { $rsa.Dispose(); if ($previousCertificate) { $previousCertificate.Dispose() } }
     }
+    Update-ProductionSchema $DataRoot
     Write-Host "Production configuration ready in $DataRoot."
     if ($RenewCertificate) { Write-Host 'The existing private key was retained. SPKI-paired controllers keep trust; legacy certificate-pinned controllers require secure re-pairing.' }
 } finally { $lock.Dispose() }

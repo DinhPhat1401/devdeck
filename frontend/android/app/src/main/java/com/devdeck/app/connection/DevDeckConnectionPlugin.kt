@@ -116,6 +116,7 @@ class DevDeckConnectionPlugin : Plugin() {
         val wifi = wifiNetwork()
         if (wifi != null && saved != null) discovery.start()
         val result = JSObject()
+        result.put("paused", saved?.optBoolean("paused") == true)
         result.put("paired", saved?.optString("token")?.isNotBlank() == true)
         result.put("permissionProfile", saved?.optString("permissionProfile"))
         result.put("serverId", saved?.optString("serverId"))
@@ -128,13 +129,28 @@ class DevDeckConnectionPlugin : Plugin() {
     }
 
     @PluginMethod
+    fun setPaused(call: PluginCall) {
+        synchronized(authLock) {
+            val saved = readConfig() ?: JSONObject()
+            saved.put("paused", call.getBoolean("paused") == true)
+            writeConfig(saved)
+        }
+        commandEpoch++
+        activeCommandRoute = ""
+        stopStream()
+        call.resolve()
+    }
+
+    @PluginMethod
     fun setPreference(call: PluginCall) {
         val preference = call.getString("preference") ?: return call.reject("Connection preference required")
         if (preference !in setOf("AUTO_USB_FIRST", "USB_ONLY", "WIFI_ONLY"))
             return call.reject("Unsupported connection preference")
-        val saved = readConfig() ?: JSONObject()
-        saved.put("preference", preference)
-        writeConfig(saved)
+        synchronized(authLock) {
+            val saved = readConfig() ?: JSONObject()
+            saved.put("preference", preference)
+            writeConfig(saved)
+        }
         call.resolve(JSObject().put("preference", preference))
     }
 
@@ -179,7 +195,7 @@ class DevDeckConnectionPlugin : Plugin() {
                     .put("preference", "AUTO_USB_FIRST")
                 val base = if (route == "usb") usbUrl else wifiUrl
                 val network = if (route == "wifi") wifiNetwork() ?: throw IllegalStateException("Wi-Fi unavailable") else null
-                val client = clientFor(base, config.getString("certificateSha256"), network, resolvedAddress = address)
+                val client = clientFor(base, config.getString("certificateSha256"), network, resolvedAddress = address, expectedServerId = config.getString("serverId"))
                 fun post(path: String, body: JSONObject): JSONObject {
                     val request = Request.Builder().url(base + path).post(body.toString().toRequestBody(jsonType)).build()
                     client.newCall(request).execute().use {
@@ -216,6 +232,7 @@ class DevDeckConnectionPlugin : Plugin() {
     }
     private fun authorizedConfig(route: String): JSONObject = synchronized(authLock) {
         val config = readConfig() ?: throw IllegalStateException("Pairing required")
+        check(!config.optBoolean("paused")) { "Connection paused by the owner" }
         if (config.optBoolean("renewalUncertain")) throw SecurityException("Refresh acknowledgement lost; securely re-pair this controller")
         if (config.optString("refreshToken").isBlank()) throw SecurityException("Secure re-pairing required after upgrade")
         if (PairingPayload.expiry(config.getString("expiresAt")) > System.currentTimeMillis() + 20_000) return@synchronized config
@@ -225,7 +242,7 @@ class DevDeckConnectionPlugin : Plugin() {
         val request = Request.Builder().url(base + "/api/v1/pairing/refresh").post(body.toString().toRequestBody(jsonType)).build()
         // A lost rotation acknowledgement requires secure re-pairing; never retry an ambiguous refresh.
         val dispatched = java.util.concurrent.atomic.AtomicBoolean(false)
-        val refreshClient = clientFor(base, config.getString("certificateSha256"), network, resolvedAddress = config.optString("wifiAddress")).newBuilder()
+        val refreshClient = clientFor(base, config.getString("certificateSha256"), network, resolvedAddress = config.optString("wifiAddress"), expectedServerId = config.getString("serverId")).newBuilder()
             .eventListener(object : okhttp3.EventListener() { override fun requestHeadersStart(call: Call) { dispatched.set(true) } }).build()
         try { refreshClient.newCall(request).execute().use {
             if (it.code == 401 || it.code == 403) throw SecurityException("Credential expired or revoked")
@@ -255,7 +272,7 @@ class DevDeckConnectionPlugin : Plugin() {
                     val network = if (route == "wifi") wifiNetwork() ?: throw IllegalStateException("Wi-Fi unavailable") else null
                     val request = Request.Builder().url(base + "/api/v1/pairing/self/revoke").header("Authorization", "Bearer ${config.getString("token")}")
                         .post(ByteArray(0).toRequestBody(jsonType)).build()
-                    clientFor(base, config.getString("certificateSha256"), network, resolvedAddress = config.optString("wifiAddress")).newCall(request).execute().use { revoked = it.isSuccessful }
+                    clientFor(base, config.getString("certificateSha256"), network, resolvedAddress = config.optString("wifiAddress"), expectedServerId = config.getString("serverId")).newCall(request).execute().use { revoked = it.isSuccessful }
                 }
             } catch (_: Exception) { /* Local forgetting is safe; owner revocation must be confirmed separately. */ }
             finally { synchronized(authLock) { secretBox.clear() } }
@@ -284,7 +301,7 @@ class DevDeckConnectionPlugin : Plugin() {
                 call.getString("idempotencyKey")?.let { builder.header("Idempotency-Key", it) }
                 val body = call.data.opt("body")?.toString().orEmpty().toRequestBody(jsonType)
                 when (method) { "GET" -> builder.get(); "POST" -> builder.post(body); "PUT" -> builder.put(body); "DELETE" -> builder.delete() }
-                clientFor(base, config.getString("certificateSha256"), network, resolvedAddress = config.optString("wifiAddress")).newCall(builder.build()).execute().use {
+                clientFor(base, config.getString("certificateSha256"), network, resolvedAddress = config.optString("wifiAddress"), expectedServerId = config.getString("serverId")).newCall(builder.build()).execute().use {
                     if (it.code == 401) expireAccess(config.getString("token"))
                     if (!it.isSuccessful) return@execute call.reject("Request rejected (HTTP ${it.code})", it.code.toString(), null, JSObject().put("status", it.code))
                     val envelope = JSONObject(it.body?.string().orEmpty())
@@ -381,7 +398,7 @@ class DevDeckConnectionPlugin : Plugin() {
                     main.postDelayed({ if (streamGeneration.isCurrent(generation)) openStream(generation) }, wait)
                 }
             }
-            telemetry = EventSources.createFactory(clientFor(baseUrl, config.optString("certificateSha256"), network, streaming = true))
+            telemetry = EventSources.createFactory(clientFor(baseUrl, config.optString("certificateSha256"), network, streaming = true, resolvedAddress = config.optString("wifiAddress"), expectedServerId = config.getString("serverId")))
                 .newEventSource(request, listener)
         } catch (e: Exception) {
             notifyListeners("streamError", JSObject().put("message", safeMessage(e)))
@@ -412,8 +429,8 @@ class DevDeckConnectionPlugin : Plugin() {
 
     private val clients = LinkedHashMap<String, OkHttpClient>()
     @Synchronized
-    private fun clientFor(baseUrl: String, fingerprint: String, network: Network?, streaming: Boolean = false, resolvedAddress: String = ""): OkHttpClient {
-        val key = "$baseUrl|$fingerprint|$network|$streaming|$resolvedAddress"
+    private fun clientFor(baseUrl: String, fingerprint: String, network: Network?, streaming: Boolean = false, resolvedAddress: String = "", expectedServerId: String): OkHttpClient {
+        val key = "$baseUrl|$fingerprint|$network|$streaming|$resolvedAddress|$expectedServerId"
         clients[key]?.let { return it }
         val builder = OkHttpClient.Builder().proxy(java.net.Proxy.NO_PROXY).connectTimeout(2, TimeUnit.SECONDS)
             .retryOnConnectionFailure(false)
@@ -423,8 +440,7 @@ class DevDeckConnectionPlugin : Plugin() {
             builder.socketFactory(network.socketFactory)
             builder.dns(object : Dns {
                 override fun lookup(hostname: String): List<InetAddress> {
-                    val saved = readConfig()
-                    val hint = discovery.address(saved?.optString("serverId").orEmpty()) ?: resolvedAddress.ifBlank { saved?.optString("wifiAddress").orEmpty() }
+                    val hint = discovery.address(expectedServerId) ?: resolvedAddress
                     if (hostname == URI(baseUrl).host && hint.isNotBlank() && PairingPayload.privateAddress(hint))
                         return listOf(InetAddress.getByName(hint))
                     return network.getAllByName(hostname).filter { it.hostAddress?.let(PairingPayload::privateAddress) == true }

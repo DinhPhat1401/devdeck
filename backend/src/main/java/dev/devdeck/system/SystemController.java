@@ -12,9 +12,16 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 @RequiredArgsConstructor
 class SystemController {
     private final TelemetryService service;
+    private final CapabilityRegistryService registry;
     private final TelemetryEvents events;
     private final ResourceModeManager modes;
     private final dev.devdeck.connection.DeviceCredentialStore credentials;
+
+    @GetMapping("/capability-registry")
+    ApiResponse<CapabilityRegistryService.Registry> registry(java.security.Principal principal) {
+        modes.heartbeat(principal.getName(), null);
+        return ApiResponse.ok("Hardware capability registry", registry.read(credentials.profile(principal.getName())));
+    }
 
     @GetMapping("/info")
     ApiResponse<Telemetry.Info> info(java.security.Principal principal) { modes.heartbeat(principal.getName(), null); return ApiResponse.ok("System information", service.latest().info()); }

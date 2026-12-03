@@ -20,6 +20,7 @@ export function ConnectionSettings() {
   const status = useConnection()
   const replace = useSession(state => state.replace)
   const [busy, setBusy] = useState(false)
+  const [changingHost, setChangingHost] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [now, setNow] = useState(() => Date.now())
@@ -73,11 +74,12 @@ export function ConnectionSettings() {
         {modes.map(mode => <option key={mode.id} value={mode.id}>{mode.label}</option>)}
       </select>
       <div className="connection-actions">
-        <button className="primary" disabled={busy} onClick={() => { if (native) void connectionManager.reconnect(); else void health.refetch() }}><RefreshCw size={16}/> Reconnect</button>
-        {native && status.paired && <button disabled={busy} onClick={() => void unpair()}><Unplug size={16}/> Unpair</button>}
+        <button className="primary" disabled={busy} onClick={() => { if (native) { setChangingHost(false); void connectionManager.resumeConnection() } else void health.refetch() }}><RefreshCw size={16}/> Reconnect</button>
+        {native && status.paired && <><button disabled={busy || status.paused} onClick={() => void connectionManager.disconnect()}>Disconnect</button><button disabled={busy} onClick={() => { void connectionManager.disconnect().then(() => setChangingHost(true)).catch(() => setError('Could not suspend the current Host.')) }}>Change computer</button></>}
+        {native && status.paired && <button disabled={busy} onClick={() => { if (window.confirm("Forget this Host on this phone? Server revocation may require owner action if disconnected.")) void unpair() }}><Unplug size={16}/> Unpair</button>}
       </div>
     </div>
-    {native && (!status.paired || status.state === "UNAUTHORIZED") && <PairingForm/>}
+    {native && (!status.paired || (changingHost && status.paused) || status.state === "UNAUTHORIZED") && <PairingForm/>}
     <p>USB uses authenticated loopback TLS and an approved tunnel. Exact physical client attribution is unavailable.</p>
     <div className="detail"><small>Granted permission</small><strong>{status.permissionProfile ?? 'Unverified'}</strong></div>
     <DiagnosticsBenchmark/>

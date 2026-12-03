@@ -31,7 +31,8 @@ export type AudioState = {
   devices: Playback[]; defaultId: string | null; volume: number | null; muted: boolean | null
 }
 export type Display = { id: string; brightness: number | null; minimum: number; writable: boolean; kind: 'internal' | 'external'; name: string | null; reason: string | null }
-export type ControlCapability = { available: boolean; reason: string | null; checkedAt: string }
+export type CapabilityState = 'SUPPORTED' | 'UNSUPPORTED' | 'TEMPORARILY_UNAVAILABLE' | 'PERMISSION_REQUIRED' | 'DISABLED_BY_CONFIGURATION' | 'UNKNOWN'
+export type ControlCapability = { available: boolean; reason: string | null; checkedAt: string; status?: CapabilityState }
 export type AudioSession = { id: string; processId: number; processName: string; displayName: string; volume: number; muted: boolean }
 export type AudioSessions = { capability: ControlCapability; deviceId: string | null; sessions: AudioSession[] }
 export type MicrophoneState = { capability: ControlCapability; defaultDevice: Playback | null; muted: boolean | null }
@@ -210,6 +211,7 @@ export async function streamTelemetry(
 }
 
 export const api = {
+  capabilityRegistry: (token: string, signal?: AbortSignal) => request<{ version: number; capabilities: { id: string; status: CapabilityState; hardwareStatus: CapabilityState; reason: string; checkedAt: string }[] }>('system/capability-registry', token, signal),
   capabilities: (t: string, s: AbortSignal) => request<Record<string, 'available' | 'unavailable'>>('system/capabilities', t, s),
   info: (t: string, s: AbortSignal) => request<Info>('system/info', t, s),
   metrics: (t: string, s: AbortSignal) => request<Metrics>('system/metrics', t, s),

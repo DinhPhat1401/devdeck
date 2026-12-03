@@ -4,6 +4,7 @@
     <Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../src/DevDeck.Tray/HostConfiguration.cs" Link="HostConfiguration.cs" />
     <Compile Include="../../src/DevDeck.Tray/RuntimeState.cs" Link="RuntimeState.cs" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />

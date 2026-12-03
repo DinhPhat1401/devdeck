@@ -1,3 +1,13 @@
+# Phase 10 — independent installation candidate (2026-12-03)
+
+Final Phase10 software evidence: backend58, Agent47, Tray9, frontend37, Playwright21 all pass; Android12 tests per variant plus six physical instrumentation checks repeated against two independent Host identities. Builds/installer compile pass. Signing/legal/independent-security/physical installation gates remain open. See PHASE10_REPORT.md.
+
+Phase9.2 was pushed as da74c37. Phase10 remains uncommitted. Capability states, optional manufacturer-gated G-Helper, native setup/application approval, generic new-layout templates, Android onboarding/persisted disconnect/Host-scoped hints, backed-up configuration migration, x64 packaging and distribution documentation are implemented. Actual final verification/artifact records are in PHASE10_REPORT.md and ../audit/phase10/evidence/results.json. No public-release approval is implied.
+
+Physical evidence is limited to isolated checks on the development Windows laptop and authorized Xiaomi Android14. Clean VM lifecycle, second computer, old Android, camera/human UI, real LAN/DHCP/failover, multiple monitor/hub/audio and sleep/logon matrices remain open. Signing, source license, legacy dependency/embedded-native legal clearance and independent security re-audit block public release. Next phase:10.1; not implemented here.
+
+---
+
 # DEVDECK progress
 
 ## Phase 9.2 — owner-approved pairing and connection lifecycle

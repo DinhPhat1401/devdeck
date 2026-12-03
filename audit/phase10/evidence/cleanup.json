@@ -1,0 +1,8 @@
+{
+  "firewallChanged": false,
+  "phoneDataRetained": true,
+  "scope": "Only isolated test fixture lifecycle and authorized retained-data APK installation; reverse mapping cleanup verified separately.",
+  "normalStartupChanged": false,
+  "fixtureListenerCount": 0,
+  "realUserProfileDeleted": false
+}

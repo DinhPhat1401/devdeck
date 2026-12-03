@@ -28,7 +28,9 @@ public class WindowsAgentClient {
             this(id, brightness, writable, minimum, "internal", null, null);
         }
     }
-    public record Capability(boolean available, String reason, java.time.Instant checkedAt) {}
+    public record Capability(boolean available, String reason, java.time.Instant checkedAt, String status) {
+        public Capability(boolean available, String reason, java.time.Instant checkedAt) { this(available, reason, checkedAt, available ? "SUPPORTED" : "TEMPORARILY_UNAVAILABLE"); }
+    }
     public record AudioSession(String id, long processId, String processName, String displayName, int volume, boolean muted) {}
     public record AudioSessions(Capability capability, String deviceId, List<AudioSession> sessions) {}
     public record Microphone(Capability capability, Playback defaultDevice, Boolean muted) {}
@@ -44,6 +46,13 @@ public class WindowsAgentClient {
         try { return client().get().uri("/network/interfaces").retrieve().body(new org.springframework.core.ParameterizedTypeReference<List<LanInterface>>() {}); }
         catch (RestClientException ex) { return List.of(); }
     }
+    public record HardwareCapability(String id, String status, String reason, java.time.Instant checkedAt) {}
+    public record CapabilityRegistry(int version, boolean probing, List<HardwareCapability> capabilities) {}
+    public CapabilityRegistry capabilityRegistry() { return call(HttpMethod.GET, "/capability-registry", null, CapabilityRegistry.class); }
+    public record CapabilityProbe(boolean scheduled) {}
+    public void probeCapabilities() { call(HttpMethod.POST, "/capability-registry/probe", null, CapabilityProbe.class); }
+    public record ApplicationCandidate(String id, String name, String icon, String executable, String status) {}
+    public List<ApplicationCandidate> discoverApplications() { return List.of(call(HttpMethod.GET, "/applications/discover", null, ApplicationCandidate[].class)); }
     public record AdbStatus(String state, boolean available, boolean deviceSelected, int devicePort, int hostPort,
                             java.time.Instant checkedAt, String reason) {}
     public record SessionVolume(@NotNull @Min(0) @Max(100) Integer volume) {}

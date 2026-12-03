@@ -36,6 +36,8 @@ internal sealed class HostTray : ApplicationContext
         _data = dataRoot;
         var menu = new ContextMenuStrip();
         menu.Items.Add(_state);
+        Add(menu, "Setup / Compatibility", ShowSetup);
+        Add(menu, "Approved Applications", () => { try { using var window = new ApplicationsWindow(_data); window.ShowDialog(); } catch (Exception) { MessageBox.Show("Start Host first."); } return Task.CompletedTask; });
         Add(menu, "Start DEVDECK", () => Run("start", false));
         Add(menu, "Stop DEVDECK", () => Run("stop", false));
         Add(menu, "Restart DEVDECK", () => Run("restart", false));
@@ -69,15 +71,18 @@ internal sealed class HostTray : ApplicationContext
         _timer.Tick += (_, _) => Refresh();
         _timer.Start();
         Refresh();
-        if (autostart) {
+        if (autostart || !File.Exists(Path.Combine(_data,"onboarding.json"))) {
             EventHandler? boot = null;
             boot = async (_, _) => {
                 Application.Idle -= boot;
-                if (RuntimeState.Read(_data) is "Stopped" or "Status unavailable") await Run("start", false);
+                if (!File.Exists(Path.Combine(_data,"onboarding.json"))) await ShowSetup();
+                else if (autostart && (RuntimeState.Read(_data) is "Stopped" or "Status unavailable")) await Run("start", false);
             };
             Application.Idle += boot;
         }
     }
+
+    private Task ShowSetup() { using var window = new FirstRunWindow(_data, (script, show, args) => Run(script, show, args)); window.ShowDialog(); return Task.CompletedTask; }
 
     private Task ShowConnectivityWindow(bool lan) {
         try { using Form window = lan ? new LanConfigurationWindow(_data) : new UsbRegistrationWindow(_data); window.ShowDialog(); }

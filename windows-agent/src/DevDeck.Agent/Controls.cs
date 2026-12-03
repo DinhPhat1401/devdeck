@@ -7,7 +7,9 @@ public record BrightnessRequest(int? Brightness);
 public record SessionVolumeRequest(int? Volume);
 public record MicrophoneMuteRequest(bool? Muted);
 public record ProfileRequest(string? Profile);
-public record FeatureCapability(bool Available, string? Reason, DateTimeOffset CheckedAt);
+public record FeatureCapability(bool Available, string? Reason, DateTimeOffset CheckedAt) {
+    public string Status { get; init; } = Available ? "SUPPORTED" : "TEMPORARILY_UNAVAILABLE";
+}
 public record AudioSessionItem(string Id, uint ProcessId, string ProcessName, string DisplayName, int Volume, bool Muted);
 public record AudioSessionsState(FeatureCapability Capability, string? DeviceId, AudioSessionItem[] Sessions);
 public record MicrophoneState(FeatureCapability Capability, Playback? DefaultDevice, bool? Muted);
@@ -57,7 +59,7 @@ public static class Controls {
                 return Results.StatusCode(503);
             }
         });
-        group.MapGet("/audio", (IAudioProvider p) => p.Read());
+        group.MapGet("/audio", (IAudioProvider p, HardwareCapabilityRegistry registry) => registry.Audio(p));
         group.MapGet("/audio/sessions", (IAudioSessionProvider p) => p.Read());
         group.MapPut("/audio/sessions/{id}/volume", (string id, SessionVolumeRequest r, IAudioSessionProvider p) =>
             IsOpaqueId(id) && r.Volume is >= 0 and <= 100 ? Results.Ok(p.SetVolume(id, r.Volume.Value)) : Results.BadRequest());
@@ -67,10 +69,10 @@ public static class Controls {
         group.MapGet("/hardware/sensors", (HardwareTelemetryStore store) => store.Latest);
         group.MapPut("/audio/volume", (VolumeRequest r, IAudioProvider p) => r.Volume is >= 0 and <= 100 ? Results.Ok(p.Set(r.Volume, null)) : Results.BadRequest());
         group.MapPut("/audio/mute", (MuteRequest r, IAudioProvider p) => r.Muted.HasValue ? Results.Ok(p.Set(null, r.Muted)) : Results.BadRequest());
-        group.MapGet("/displays", (IDisplayProvider p) => p.Read(minimum));
+        group.MapGet("/displays", (IDisplayProvider p, HardwareCapabilityRegistry registry) => registry.Displays(p, minimum));
         group.MapPut("/displays/{id}/brightness", (string id, BrightnessRequest r, IDisplayProvider p) =>
             IsOpaqueId(id) && r.Brightness is int value && value >= minimum && value <= 100 ? Results.Ok(p.Set(id, value, minimum)) : Results.BadRequest());
-        group.MapGet("/performance", (IPerformanceProvider p) => p.Read());
+        group.MapGet("/performance", (IPerformanceProvider p, HardwareCapabilityRegistry registry) => registry.Feature("performance.asus.profile", p.Read, value => value.Capability));
         group.MapPost("/performance/profile", (ProfileRequest r, IPerformanceProvider p) =>
             r.Profile is not null && IsProfile(r.Profile) ? Results.Ok(p.SetProfile(r.Profile)) : Results.BadRequest());
         group.MapGet("/media", (IMediaProvider p) => new { capability = p.Capability() });

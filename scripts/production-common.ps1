@@ -28,8 +28,9 @@ function Unprotect-LocalSecret([string]$Value) {
 }
 
 function Get-ProductionConfig([string]$DataRoot) {
+    if ((Get-Item -LiteralPath (Join-Path $DataRoot "production.json")).Length -gt 65536) { throw "Production configuration exceeds size limit." }
     $config = Get-Content -LiteralPath (Join-Path $DataRoot 'production.json') -Raw | ConvertFrom-Json -AsHashtable
-    if ($config.version -ne 1 -or $config.web -isnot [bool] -or $config.wifiEnabled -isnot [bool] -or $config.wifiAddress -isnot [string]) {
+    if ($config.version -notin @(1,2) -or $config.web -isnot [bool] -or $config.wifiEnabled -isnot [bool] -or $config.wifiAddress -isnot [string]) {
         throw 'Invalid production configuration. Run setup.ps1 -Production.'
     }
     $ports = @($config.httpPort, $config.agentPort, $config.usbPort, $config.wifiPort)
@@ -88,4 +89,17 @@ function Write-ProductionEvent([string]$DataRoot, [string]$Event, [string]$Resul
         [IO.File]::Move($file, "$file.1", $true)
     }
     @{timestamp=[DateTimeOffset]::UtcNow.ToString('O'); event=$Event; result=$Result} | ConvertTo-Json -Compress | Add-Content -LiteralPath $file
+}
+
+function Update-ProductionSchema([string]$DataRoot) {
+    $config=Get-ProductionConfig $DataRoot
+    if ($config.version -eq 2) { return }
+    $source=Join-Path $DataRoot 'production.json'
+    $backupRoot=Join-Path $DataRoot 'backups'
+    New-Item -ItemType Directory -Path $backupRoot -Force | Out-Null
+    $backup=Join-Path $backupRoot ('production-v1-' + [guid]::NewGuid().ToString('N') + '.json')
+    Copy-Item -LiteralPath $source -Destination $backup -ErrorAction Stop
+    # Version 2 changes the managed schema boundary, not identity, credentials or user definitions.
+    $config.version=2
+    Write-JsonAtomic $source $config
 }

@@ -12,7 +12,10 @@ record RegisteredApp(String id, String name, String icon, String executable, URI
     RegisteredApp {
         if (id == null || !id.matches(ID) || name == null || name.isBlank() || icon == null || icon.isBlank())
             throw new IllegalArgumentException("Invalid app metadata");
-        arguments = arguments == null ? List.of() : List.copyOf(arguments);
+        arguments = arguments == null ? List.of() : arguments;
+        if (name.length() > 128 || icon.length() > 64 || arguments.size() > 32 || arguments.stream().anyMatch(a -> a == null || a.length() > 2048 || a.indexOf(0) >= 0))
+            throw new IllegalArgumentException("Application definition exceeds safe bounds");
+        arguments = List.copyOf(arguments);
         if ((executable == null) == (url == null))
             throw new IllegalArgumentException("Specify exactly one app target");
         if (url != null && (!"https".equalsIgnoreCase(url.getScheme()) || url.getHost() == null
@@ -23,6 +26,7 @@ record RegisteredApp(String id, String name, String icon, String executable, URI
             throw new IllegalArgumentException("Expected an absolute local executable path");
     }
 
-    record Summary(String id, String name, String icon, boolean enabled, String kind) {}
-    Summary summary() { return new Summary(id, name, icon, enabled, url == null ? "application" : "website"); }
+    record Summary(String id, String name, String icon, boolean enabled, String kind, String availability) {}
+    Summary summary() { boolean present = executable == null || java.nio.file.Files.isRegularFile(Path.of(executable));
+        return new Summary(id, name, icon, enabled && present, url == null ? "application" : "website", !enabled ? "DISABLED_BY_CONFIGURATION" : present ? "AVAILABLE" : "MISSING"); }
 }

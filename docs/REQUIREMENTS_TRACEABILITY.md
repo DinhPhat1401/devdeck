@@ -1,3 +1,23 @@
+# Phase 10 requirement mapping
+
+| Checkpoint | Implementation/evidence | Limit |
+| --- | --- | --- |
+| A hardware independence | WindowsHardwareIdentity, HardwareCapabilityRegistry, CapabilityRegistryService; provider/JUnit tests | No physical multi-vendor certification |
+| B independent config | per-user setup/DPAPI, sanitized templates, schema-v2 backup/migration | No portable credential copy between machines |
+| C first run | FirstRunWindow via existing tray/supervisor/OwnerClient | Native GUI/disposable-VM walkthrough pending |
+| D Android | unpaired redirect, QR/discovery/manual hints, paused profile and explicit replacement, Host-scoped native clients, WebView baseline | One active Host, old Android/tablets untested |
+| E portable apps/macros | narrow Windows App Paths discovery, native local approval, bounded atomic revision writes, generic templates, existing macro allowlists | No remote executable registration; missing apps unavailable |
+| F installer | win-x64/Windows11 gates, runtime manifest, optional shortcuts/startup, preserved per-user data and explicit deletion | External prerequisites not auto-provisioned; full install/upgrade/uninstall pending |
+| G APK | stable com.devdeck.app, code11/name1.10.0-rc, bundled notices/assets, debug/unsigned variants | Legitimate production signing not supplied |
+| H public source | reachable-history pattern review, current privacy redaction, ignores/examples, clean-source package | Historical personal directory remains in commit; no rewrite/secret-absence proof |
+| I licenses | resolved inventory/CycloneDX, package texts, pinned upstream notices | Mono.Posix/native-source/legal clearance and owner project license pending |
+| J docs | README/CHANGELOG/contribution/security/install/user/compatibility/pairing/troubleshooting/release/dev/Vietnamese quickstart | Historical reports kept historical |
+| K compatibility | builds/tests plus isolated authorized-device checks | No second physical PC/network/old Android claim |
+
+Final counts/artifacts: PHASE10_REPORT.md and ../audit/phase10/evidence/results.json. NOT READY for public release; Phase10.1 follows.
+
+---
+
 ## Phase 9.2 implementation mapping
 
 | Requirement | Implementation | Evidence / limit |

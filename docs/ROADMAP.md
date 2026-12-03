@@ -1,3 +1,11 @@
+# Current checkpoint — Phase 10
+
+Phase9/9.1/9.2 evidence was reviewed; Phase9.2 source da74c37 is pushed. Phase10 adds hardware independence, independent setup/configuration, portable local approvals, Controller first-run/replacement, runtime/installer constraints, notices/SBOM and distribution documentation. It remains an internal uncommitted candidate. See PHASE10_REPORT.md, COMPATIBILITY.md and RELEASE_READINESS.md.
+
+**Next: Phase10.1 — Final Integration, Physical Validation and Independent Release Re-Audit.** No public release until real installation/network/hardware matrix, production signing, source-license decision, redistribution obligations and independent security gates are closed. Historical milestones below do not override this gate.
+
+---
+
 # Roadmap
 
 | Scope | Status |

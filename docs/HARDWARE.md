@@ -1,3 +1,13 @@
+# Phase 10 hardware independence
+
+The ASUS K6502VU is a development/validation target, not a universal prerequisite. Optional ASUS performance integration first checks WMI manufacturer and stays UNKNOWN if detection fails, UNSUPPORTED on non-ASUS, or DISABLED_BY_CONFIGURATION until verified. Ordinary audio/display/media/app startup requires no G-Helper. No third-party utility/driver, EC write, power-plan change or automatic elevation is introduced.
+
+GET /api/v1/system/capability-registry provides stable capability IDs with SUPPORTED, UNSUPPORTED, TEMPORARILY_UNAVAILABLE, PERMISSION_REQUIRED, DISABLED_BY_CONFIGURATION or UNKNOWN plus explanations/timestamps/hardware status. Missing sensors stay null; real zero remains available. Agent registry GET reads observations/shared sensor cache; explicit owner detection is single-flight/throttled. GPU AUTO does not claim reliable sleep state or enable broad polling. Access-denied sensors are distinguished when the provider supplies that evidence. No battery on desktops is normal.
+
+The physical checklist in this file remains open for other CPUs/vendors, integrated-only/multiple GPUs, absent battery/sensors, one/multiple monitors, USB hubs, external audio and sleep/resume. Provider tests are not physical certification. See COMPATIBILITY.md and PHASE10_REPORT.md.
+
+---
+
 # Hardware compatibility
 
 ## Phase 9.1 sensor contract correction

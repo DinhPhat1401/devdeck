@@ -1,3 +1,24 @@
+# Current release gate — Phase 10
+
+**NOT READY FOR PUBLIC DISTRIBUTION / PRODUCTION.** Internal 1.10.0-rc candidates may be built for controlled evaluation; no release is published. Phase9.2 da74c37 was pushed before Phase10, which remains uncommitted.
+
+| Gate | Current decision |
+| --- | --- |
+| Reproducible local product packaging | Candidate builds/evidence required in PHASE10_REPORT.md; no developer runtime profiles bundled |
+| Hardware independence | Provider/capability tests; no universal hardware claim |
+| Independent identity/configuration | Isolated UUID/SPKI/DACL/renewal/migration tests; second-PC validation open |
+| Windows native first-run/installer lifecycle | Implementation/compilation; clean-VM GUI install/upgrade/uninstall/logon NOT TESTED |
+| Android distribution | Stable ID/code11; debug test build and unsigned release only; legitimate release signing unavailable |
+| Source license | Owner decision pending; no project LICENSE applied |
+| Third-party redistribution | Resolved inventory/notices; Mono.Posix exact terms and embedded native/MPL/LGPL source obligations not fully cleared |
+| Security re-audit | Independent protocol-v2 pairing/permissions/discovery/USB re-audit required |
+| Physical matrix | One authorized Android14 phone/development laptop; other PCs/Android versions/LAN transitions/hubs/monitors/sleep open |
+| Publication | None authorized for Phase10; no upload/public visibility/history rewrite/force-push |
+
+See INSTALLATION.md, RELEASE_GUIDE.md, COMPATIBILITY.md, TEST_MATRIX.md and ../THIRD_PARTY_NOTICES.md. Phase10.1 is the next independent validation checkpoint. Historical decisions below are retained as historical evidence only.
+
+---
+
 # Current release gate — Phase 9.2
 
 **NOT READY FOR PRODUCTION. Independent security re-audit required after the new pairing, credential, permission, discovery and USB lifecycle changes.** Build/test results are evidence for software checks only. Physical LAN/DHCP/failover, sleep/logon, clean installation and signed release gates require separate verification. Historical decisions below do not approve this working tree. See [PAIRING.md](PAIRING.md), [THREAT_MODEL.md](THREAT_MODEL.md) and [PROGRESS.md](PROGRESS.md).

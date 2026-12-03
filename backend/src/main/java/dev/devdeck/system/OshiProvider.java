@@ -16,6 +16,8 @@ class OshiProvider {
     private Info info;
     private long infoTime;
     private long[] previousTicks;
+    private volatile Boolean batteryPresent;
+    Boolean batteryPresent() { return batteryPresent; }
     private Map<String, Counters> previousNetwork = Map.of();
     private record Counters(long time, long received, long sent) {}
 
@@ -85,9 +87,10 @@ class OshiProvider {
             int result = oshi.jna.platform.windows.PowrProf.INSTANCE.CallNtPowerInformation(
                     com.sun.jna.platform.win32.PowrProf.POWER_INFORMATION_LEVEL.SystemBatteryState,
                     null, 0, state.getPointer(), state.size());
-            if (result != 0) return null;
+            if (result != 0) { batteryPresent = null; return null; }
             state.read();
-            if (state.batteryPresent == 0) return null;
+            batteryPresent = state.batteryPresent != 0;
+            if (!batteryPresent) return null;
             Double percentage = state.maxCapacity > 0 && state.remainingCapacity >= 0
                     && state.remainingCapacity <= state.maxCapacity
                     ? 100.0 * state.remainingCapacity / state.maxCapacity : null;

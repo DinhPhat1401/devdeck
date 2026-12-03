@@ -3,7 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 
 [System.Runtime.Versioning.SupportedOSPlatform("windows")]
-public sealed class GHelperPerformanceProvider : IPerformanceProvider
+public sealed class GHelperPerformanceProvider(IHostHardwareIdentity identity) : IPerformanceProvider
 {
     private static readonly string[] Profiles = ["silent", "balanced", "turbo"];
     private const int SilentKey = 0x7F;
@@ -13,7 +13,7 @@ public sealed class GHelperPerformanceProvider : IPerformanceProvider
     public PerformanceState Read()
     {
         var probe = Inspect();
-        return new PerformanceState(new FeatureCapability(probe.Available, probe.Reason, DateTimeOffset.UtcNow),
+        return new PerformanceState(new FeatureCapability(probe.Available, probe.Reason, DateTimeOffset.UtcNow) { Status = probe.State },
             probe.Version, null, probe.Available ? Profiles : []);
     }
 
@@ -34,11 +34,13 @@ public sealed class GHelperPerformanceProvider : IPerformanceProvider
             "The documented G-Helper command was sent; the active profile could not be verified.");
     }
 
-    private static Probe Inspect()
+    private Probe Inspect()
     {
+        if (string.IsNullOrWhiteSpace(identity.Manufacturer)) return Probe.Unavailable(null, "Host manufacturer could not be detected; vendor controls remain disabled.", "UNKNOWN");
+        if (!WindowsHardwareIdentity.IsAsus(identity.Manufacturer)) return Probe.Unavailable(null, "ASUS profile commands are not supported on this manufacturer. General Windows controls remain available.", "UNSUPPORTED");
         var expectedVersion = Environment.GetEnvironmentVariable("DEVDECK_GHELPER_VERIFIED_VERSION");
         if (!TryVersion(expectedVersion, out var verified))
-            return Probe.Unavailable(null, "Set DEVDECK_GHELPER_VERIFIED_VERSION to the exact installed version only after confirming its documented profile hotkeys.");
+            return Probe.Unavailable(null, "Optional G-Helper integration is disabled until the owner verifies its installed version and documented hotkeys.", "DISABLED_BY_CONFIGURATION");
 
         Process? match = null;
         string? actualVersion = null;
@@ -134,8 +136,8 @@ public sealed class GHelperPerformanceProvider : IPerformanceProvider
     private static string Normalize(Version version) =>
         $"{version.Major}.{version.Minor}.{Math.Max(0, version.Build)}.{Math.Max(0, version.Revision)}";
 
-    private sealed record Probe(bool Available, string? Reason, string? Version)
+    private sealed record Probe(bool Available, string? Reason, string? Version, string State = "SUPPORTED")
     {
-        internal static Probe Unavailable(string? version, string reason) => new(false, reason, version);
+        internal static Probe Unavailable(string? version, string reason, string state = "TEMPORARILY_UNAVAILABLE") => new(false, reason, version, state);
     }
 }

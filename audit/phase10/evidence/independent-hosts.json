@@ -1,0 +1,8 @@
+{
+  "independentServerIds": true,
+  "identicalControllerApk": true,
+  "independentPublicKeys": true,
+  "nativeProtocolTestsPerHost": 6,
+  "independentGeneratedSecrets": true,
+  "humanReplacementUiVerified": false
+}

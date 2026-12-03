@@ -44,6 +44,11 @@ function Shell() {
   const health = useHealth()
   const authenticated = useConnection(s => s.authenticated)
   const state = useConnection(s => s.state)
+  const initialized = useConnection(s => s.initialized)
+  const paired = useConnection(s => s.paired)
+  useEffect(() => {
+    if (Capacitor.isNativePlatform() && initialized && !paired && pathname !== '/connection') navigate('/connection', { replace: true })
+  }, [initialized, paired, pathname, navigate])
   const activeTransport = useConnection(s => s.activeTransport)
   const online = Capacitor.isNativePlatform()
     ? authenticated && (state === 'CONNECTED_USB' || state === 'CONNECTED_WIFI')
@@ -83,7 +88,7 @@ function Shell() {
         {Capacitor.isNativePlatform() && activeTransport === 'usb' ? <Usb size={15}/> :
           Capacitor.isNativePlatform() && activeTransport === 'wifi' ? <Wifi size={15}/> : null}
         <span role="status">{statusLabel}</span>
-        {Capacitor.isNativePlatform() ? <button onClick={() => void connectionManager.reconnect()} aria-label="Reconnect" title="Reconnect"><RefreshCw size={15}/></button> :
+        {Capacitor.isNativePlatform() ? <button onClick={() => void connectionManager.resumeConnection()} aria-label="Reconnect" title="Reconnect"><RefreshCw size={15}/></button> :
           <button onClick={() => void health.refetch()} aria-label="Check again" title="Check again"><RefreshCw size={15}/></button>}</div></header>
       <main key={pathname}><h1>{current?.title}</h1>
         <Suspense fallback={<p>Loading page…</p>}><Routes>{pages.map(p => <Route key={p.path} path={p.path} element={p.component}/>)}<Route path="*" element={<Navigate to="/" replace/>}/></Routes></Suspense>

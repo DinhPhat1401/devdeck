@@ -1,3 +1,15 @@
+# Phase 10 Controller first run and changing Hosts
+
+With no trusted native Host, Controller opens Connection setup. QR scanning and manual full trusted payload are supported; discovery/manual private addresses are untrusted routing hints only. Windows Tray → Setup / Compatibility links USB registration, private LAN and existing owner-approved pairing. Each independent Host initializes its own UUID/SPKI/secrets. No developer endpoint is preselected.
+
+Disconnect persists a paused state without deleting credentials; network/resume events do not reconnect it until explicit Reconnect. Change computer pauses the old Host and opens pairing; the new trusted QR determines the expected hostname/SPKI/server ID. Native DNS hints and HTTP caches are scoped to that intended ID, never the previous profile's identity. New approved credentials replace the active encrypted profile atomically. Only one Host is active; no simultaneous multi-Host feature is claimed. Returning to a previous replacement requires pairing again. UI preferences/layout caches remain scoped appropriately.
+
+Forget/Unpair clears local Keystore-backed credentials. If the paused/offline old Host cannot confirm revocation, explicitly revoke on that Windows Host in Trusted Devices. Do not send its token to another endpoint. Signed APK updates with matching identity preserve pairing; unsigned artifacts are not installable releases. See INSTALLATION.md and RELEASE_GUIDE.md.
+
+Protocol-v2 security requirements below remain authoritative: discovery never grants trust, Controller permissions never grant owner administration, and no token is issued before matching explicit Windows approval.
+
+---
+
 # Device pairing and trust (protocol v2)
 
 Phase 9.2 changes the previous invitation exchange. Old permanent controller tokens require secure re-pairing. Pairing is closed at every process start; environment pairing codes no longer open it. This security change requires an independent re-audit before release.

@@ -76,6 +76,22 @@ class PairingSecurityApiTests {
         mvc.perform(get("/api/v1/local/devices").with(req -> { management().postProcessRequest(req); req.setLocalPort(8444); req.setSecure(true); return req; }).header("Authorization", OWNER)).andExpect(status().isForbidden());
         mvc.perform(get("/api/v1/local/devices").with(management()).header("Authorization", OWNER).header("Origin", "https://evil.invalid")).andExpect(status().isForbidden());
     }
+    @Test void setupPathsRequireLocalOwnerAndApplicationWritesUseRevision() throws Exception {
+        var issued = devices.issue("Controller", PermissionProfile.FULL_CONTROL);
+        try {
+            for (String path : java.util.List.of("applications", "applications/discover", "setup/capabilities")) {
+                mvc.perform(get("/api/v1/local/" + path).with(management()).header("Authorization", "Bearer " + issued.token())).andExpect(status().isForbidden());
+                mvc.perform(get("/api/v1/local/" + path).with(management()).header("Authorization", OWNER).header("Origin", "https://evil.invalid")).andExpect(status().isForbidden());
+            }
+            var response = mvc.perform(get("/api/v1/local/applications").with(management()).header("Authorization", OWNER)).andExpect(status().isOk()).andReturn();
+            String revision = mapper.readTree(response.getResponse().getContentAsByteArray()).get("data").get("revision").asText();
+            var body = mapper.createObjectNode(); body.put("revision",revision);
+            var app = body.putObject("application"); app.put("id","portable-site"); app.put("name","Portable website"); app.put("icon","globe"); app.put("url","https://example.org"); app.putArray("arguments"); app.put("enabled",false);
+            mvc.perform(put("/api/v1/local/applications").with(management()).header("Authorization", OWNER).contentType("application/json").content(mapper.writeValueAsBytes(body))).andExpect(status().isOk());
+            mvc.perform(put("/api/v1/local/applications").with(management()).header("Authorization", OWNER).contentType("application/json").content(mapper.writeValueAsBytes(body))).andExpect(status().isConflict()).andExpect(jsonPath("$.success").value(false));
+            mvc.perform(get("/api/v1/system/capability-registry").header("Authorization", "Bearer " + issued.token())).andExpect(status().isOk());
+        } finally { devices.revoke(issued.id()); }
+    }
     @Test void expiredTokensInvalidPayloadAndDisabledPairingFailConsistently() throws Exception {
         pairing.cancel();
         var body = new PairingController.Begin("00000000-0000-0000-0000-000000000000", "A".repeat(43), "Phone", PermissionProfile.MONITOR_ONLY);

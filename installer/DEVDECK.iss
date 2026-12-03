@@ -8,13 +8,14 @@
 [Setup]
 AppId=DEVDECK.Host
 AppName=DEVDECK Host
-AppVersion=1.9.2-rc
+AppVersion=1.10.0-rc
 DefaultDirName={localappdata}\Programs\DEVDECK Host
 DefaultGroupName=DEVDECK Host
 OutputDir={#InstallerOutput}
-OutputBaseFilename=DEVDECK-Setup-v1.9.2-rc
-ArchitecturesAllowed=x64compatible
-ArchitecturesInstallIn64BitMode=x64compatible
+OutputBaseFilename=DEVDECK-Setup-v1.10.0-rc
+ArchitecturesAllowed=x64os
+ArchitecturesInstallIn64BitMode=x64os
+MinVersion=10.0.22000
 PrivilegesRequired=lowest
 Compression=lzma2
 SolidCompression=yes
@@ -42,7 +43,6 @@ Filename: "{app}\tray\DevDeck.Tray.exe"; Description: "Open DEVDECK in the notif
 
 [UninstallRun]
 Filename: "pwsh.exe"; Parameters: "-NoProfile -NonInteractive -File ""{app}\scripts\autostart.ps1"" -Action Remove"; Flags: runhidden waituntilterminated; RunOnceId: "remove-logon"
-Filename: "pwsh.exe"; Parameters: "-NoProfile -NonInteractive -File ""{app}\scripts\disconnect-usb.ps1"" -DataRoot ""{localappdata}\DEVDECK\production"""; Flags: runhidden waituntilterminated; RunOnceId: "remove-usb"
 
 [Code]
 function RuntimePresent(): Boolean;
@@ -58,6 +58,10 @@ var
   Code: Integer;
 begin
   Result := False;
+  if IsArm64 then begin
+    MsgBox('This candidate supports Windows 11 x64 only. ARM64 is not validated.', mbError, MB_OK);
+    exit;
+  end;
   if not RuntimePresent() then begin
     MsgBox('Install the x64 .NET Desktop Runtime 10 and ASP.NET Core Runtime 10 before installing DEVDECK.', mbError, MB_OK);
     exit;
@@ -89,10 +93,20 @@ begin
     Result := 'DEVDECK could not stop its owned processes. Check the logs and stop DEVDECK before trying again.';
 end;
 
+function DeleteUserData(): Boolean;
+var Code: Integer;
+begin
+  Result := Exec('pwsh.exe', ExpandConstant('-NoProfile -NonInteractive -File "{app}\scripts\remove-user-data.ps1" -ConfirmDeletion'), '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0);
+  if not Result then MsgBox('User data could not be safely removed. It was retained wholly or partly. Review the private data directory manually before retrying.', mbError, MB_OK);
+end;
+
 function InitializeUninstall(): Boolean;
 begin
   if CheckForMutexes('Local\DEVDECK.Tray.' + GetUserNameString()) then begin
     MsgBox('Choose Exit DEVDECK from the notification area before uninstalling.', mbError, MB_OK);
     Result := False;
   end else Result := StopExisting();
+  if Result and (not UninstallSilent) and FileExists(ExpandConstant('{localappdata}\DEVDECK\production\production.json')) then
+    if MsgBox('Delete this Windows user''s DEVDECK identity, paired devices, macros and preferences permanently? Choose No to retain data for reinstall.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
+      Result := DeleteUserData();
 end;

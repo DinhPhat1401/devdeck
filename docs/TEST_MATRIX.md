@@ -1,3 +1,27 @@
+# Phase 10 current verification matrix
+
+Final Phase10 software evidence: backend58, Agent47, Tray9, frontend37, Playwright21 all pass; Android12 tests per variant plus six physical instrumentation checks repeated against two independent Host identities. Builds/installer compile pass. Signing/legal/independent-security/physical installation gates remain open. See PHASE10_REPORT.md.
+
+See ../audit/phase10/evidence/results.json and PHASE10_REPORT.md for final measured results/artifacts. Software checks do not certify physical scenarios.
+
+| Check | Evidence type |
+| --- | --- |
+| Backend registry/capability/owner boundary/security regressions | JUnit/MockMvc plus real-loopback client tests |
+| Agent manufacturer/no-GHelper/cached zero/disabled GPU | xUnit fake-provider tests, actual Release compile |
+| Native tray configuration bounds/stopped-profile lease/backup | xUnit plus actual WinForms Release build; GUI manual validation open |
+| Frontend lint/strict build/unit tests | Includes persisted pause and in-flight probe versus Disconnect regression |
+| Responsive UI/onboarding | Edge touch E2E640×360,800×360,360×640 |
+| Android debug/release JVM + APK builds | Actual Gradle output, no fabricated release signature |
+| Physical Xiaomi API34 | Six isolated instrumentation tests, retained-data install, approved tunnel restore |
+| Independent profiles / same-key renewal / DACL | Actual private test directories, ordinary Windows user |
+| Config migration | Backup, private state/extension preservation, idempotence and rejection |
+| Installer GUI / upgrade / deletion / autostart / sleep | NOT TESTED physically; script mocks/compilation are separate |
+| Other PC/CPU/GPU/battery/monitor/audio/Android/tablet/network | NOT TESTED physically or EXPECTED COMPATIBLE as scoped in COMPATIBILITY.md |
+
+Do not mark public readiness until remaining physical and independent-security/legal/signing checks pass. Historical phase matrix follows.
+
+---
+
 ## Phase 9.2 current security and connectivity matrix
 
 | Area | Automated evidence | Physical status |

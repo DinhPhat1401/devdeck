@@ -8,7 +8,7 @@ A source copy under `P:/DevDeck/.tools/phase9-audit` excluded .git, .tools, .cac
 
 ```powershell
 $env:PATH = 'P:/DevDeck/.tools/dotnet;' + $env:PATH
-$env:MAVEN_OPTS = '-DforkCount=0 -javaagent:C:/Users/jicam/.m2/repository/org/mockito/mockito-core/5.17.0/mockito-core-5.17.0.jar'
+$env:MAVEN_OPTS = '-DforkCount=0 -javaagent:<USER_HOME>/.m2/repository/org/mockito/mockito-core/5.17.0/mockito-core-5.17.0.jar'
 $env:NuGetAudit = 'false'
 & P:/DevDeck/.tools/phase9-audit/scripts/build.ps1
 ```

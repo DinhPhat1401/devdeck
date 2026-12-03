@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "candidate": "1.10.0-rc",
+  "host": { "os": "Windows 11", "architecture": "x64", "interactiveUserRequired": true },
+  "bundledRuntimes": [],
+  "required": [
+    { "id": "java", "major": 21, "architecture": "x64", "distribution": "Owner-selected Java 21 provider; no redistribution assumed", "officialDownload": "https://adoptium.net/temurin/releases/?version=21" },
+    { "id": "aspnet-runtime", "major": 10, "architecture": "x64", "officialDownload": "https://dotnet.microsoft.com/download/dotnet/10.0" },
+    { "id": "desktop-runtime", "major": 10, "architecture": "x64", "officialDownload": "https://dotnet.microsoft.com/download/dotnet/10.0" },
+    { "id": "powershell", "minimum": "7.4", "architecture": "x64", "officialDownload": "https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows" }
+  ],
+  "optional": [
+    { "id": "adb-platform-tools", "purpose": "Explicitly selected physical USB device reverse tunnel; not needed for Wi-Fi-only", "bundled": false, "officialDownload": "https://developer.android.com/tools/releases/platform-tools" },
+    { "id": "usb-driver", "purpose": "Device-vendor driver only when Windows requires it", "bundled": false, "officialDownload": "https://developer.android.com/studio/run/oem-usb" },
+    { "id": "g-helper", "purpose": "Optional compatible ASUS profile hotkeys; version/hotkeys must be explicitly verified", "bundled": false, "officialDownload": "https://github.com/seerge/g-helper" }
+  ],
+  "nativeLibraryReview": "Inspect actual win-x64 package and upstream native notices. No separate VC++ installer was proven necessary in this environment; clean-machine verification remains open. Do not silently install a guessed runtime.",
+  "developmentOnly": ["Node.js", "Maven", ".NET SDK", "Android Studio/SDK", "Gradle wrapper", "Inno Setup compiler"],
+  "automaticDownloads": false
+}

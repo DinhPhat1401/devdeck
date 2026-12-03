@@ -1,3 +1,13 @@
+# Phase 10 distribution security scope
+
+Root SECURITY.md defines private reporting. Public release is blocked pending independent security/legal/signing/physical validation. No project license/signing identity is silently created. Clean-source packaging excludes private profiles, ADB selections, credentials, keys and environment/SDK configuration. Runtime identities remain unique/private per installation.
+
+New setup/application endpoints require the existing separately authenticated loopback owner boundary; FULL_CONTROL and browser Origins cannot administer it. Application approval uses bounded fixed definitions and atomic revision checks. Native replacement uses the new Host's expected identity for route hints/cache, preserving TLS hostname and provisioned SPKI validation. Disconnect stops reconnection and invalidates in-flight probes/commands.
+
+History review found a historical personal-directory documentation example, not a confirmed credential by the limited scanner. Current text is sanitized; old Git exposure remains. No automatic history rewrite/force-push or unsupported claim of secret absence. See ../audit/phase10/README.md and RELEASE_READINESS.md.
+
+---
+
 # Security
 
 ## Phase 9.2 security model supersedes legacy pairing

@@ -37,4 +37,20 @@ class WindowsAgentClientTests {
         var client = new WindowsAgentClient("noncredential-audit-test", port);
         assertFalse(assertThrows(WindowsAgentClient.AgentOperationException.class, () -> client.mediaCommand("next")).outcomeUnknown());
     }
+    @Test void readsNewCapabilityAndDiscoveryContractsWithoutBreakingSensorMapping() throws Exception {
+        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        var responses = java.util.Map.of(
+          "/internal/capability-registry", "{\"version\":1,\"probing\":false,\"capabilities\":[{\"id\":\"audio.master\",\"status\":\"TEMPORARILY_UNAVAILABLE\",\"reason\":\"No endpoint\",\"checkedAt\":\"2026-12-03T00:00:00Z\"}]}",
+          "/internal/capability-registry/probe", "{\"scheduled\":true}",
+          "/internal/applications/discover", "[]",
+          "/internal/hardware/sensors", "{\"sampledAt\":\"2026-12-03T00:00:00Z\",\"sensors\":[],\"capabilities\":{\"cpuTemperature\":{\"status\":\"unavailable\",\"reason\":\"Permission required\",\"sampledAt\":\"2026-12-03T00:00:00Z\",\"capabilityStatus\":\"PERMISSION_REQUIRED\"}}}");
+        responses.forEach((path,json)->server.createContext(path,exchange->{ var bytes=json.getBytes(java.nio.charset.StandardCharsets.UTF_8); exchange.getResponseHeaders().add("Content-Type","application/json"); exchange.sendResponseHeaders(200,bytes.length); exchange.getResponseBody().write(bytes); exchange.close(); }));
+        server.start();
+        try {
+            var client = new WindowsAgentClient("noncredential-audit-test", server.getAddress().getPort());
+            assertEquals("audio.master",client.capabilityRegistry().capabilities().getFirst().id());
+            client.probeCapabilities(); assertTrue(client.discoverApplications().isEmpty());
+            assertEquals("unavailable",client.hardwareSensors().capabilities().get("cpuTemperature").status());
+        } finally { server.stop(0); }
+    }
 }

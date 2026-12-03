@@ -21,7 +21,7 @@ test('native onboarding fits and discovery cannot grant trust without Windows pr
       },
     }
   })
-  await page.goto('/connection')
+  await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Connect your computer' })).toBeVisible()
   const request = page.getByRole('button', { name: 'Verify Host and request pairing' })
   await expect(request).toBeDisabled()
