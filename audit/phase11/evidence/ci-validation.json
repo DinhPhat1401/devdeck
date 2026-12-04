@@ -1,0 +1,6 @@
+{
+  "status": "PASS",
+  "parser": "yaml@2.8.2",
+  "scope": "YAML syntax and workflow permission/trigger checks only",
+  "remoteExecution": "NOT_RUN"
+}

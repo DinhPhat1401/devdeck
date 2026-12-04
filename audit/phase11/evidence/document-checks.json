@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "reportsChecked": [
+    "README.md",
+    "RELEASE_NOTES.md",
+    "docs/RELEASE_BUILD_REPORT.md",
+    "docs/PUBLICATION_CHECKLIST.md"
+  ],
+  "scope": "Local Markdown link targets; not remote CI/hardware proof"
+}

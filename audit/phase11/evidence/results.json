@@ -1,0 +1,80 @@
+{
+  "productVersion": "1.10.0-rc.1",
+  "baseline": "14f6c14be206ff930fd7d326c071f549ecd1228b",
+  "sourceState": "WORKING_TREE_SNAPSHOT; baseline plus source-manifest hashes",
+  "tests": {
+    "backendPassed": 58,
+    "agentPassed": 47,
+    "trayPassed": 9,
+    "vitestPassed": 37,
+    "playwrightPassed": 21,
+    "androidDebugJvmPassed": 12,
+    "androidReleaseJvmPassed": 12
+  },
+  "builds": "PASS",
+  "releaseGuardTests": "PASS",
+  "exactPortableZipSmoke": "PASS",
+  "exactInstallerInstall": "NOT_PERFORMED",
+  "exactAndroidInstall": "NOT_PERFORMED",
+  "physicalWifiUsbSwitch": "NOT_PERFORMED",
+  "ciRemoteRun": "NOT_RUN",
+  "knownPhysicalDisplayFailure": "UNRESOLVED RA-101-004; not waived by passing baseline",
+  "releaseStatus": "NOT READY",
+  "artifacts": [
+    {
+      "name": "DEVDECK-1.10.0-rc.1-debug.apk",
+      "sizeBytes": 5839535,
+      "sha256": "8e82b69eccc017990de3bedd58a80daa773d76a74eebeb81bfb5fb81ce8c2e30",
+      "signingStatus": "VERIFIED_DEBUG_TEST_IDENTITY",
+      "android": {
+        "targetSdk": 36,
+        "versionName": "1.10.0-rc.1",
+        "applicationId": "com.devdeck.app",
+        "webviewMinimum": 111,
+        "freshInstallSmoke": "NOT_PERFORMED",
+        "bundledAssets": true,
+        "declaredMinSdk": 24,
+        "remoteServerUrl": false,
+        "signerCertificateSha256": "1060ea878957c4b28f308c3a5ee31d5c2079a739e5058b46eb41ce2389431e3f",
+        "releaseCleartext": "DEBUG_VARIANT",
+        "physicallyVerifiedVersionsForThisArtifact": [],
+        "versionCode": 12
+      }
+    },
+    {
+      "name": "DEVDECK-1.10.0-rc.1-release-unsigned.apk",
+      "sizeBytes": 4564323,
+      "sha256": "a94c7905903ed88b527244cd21ee3b8e8fa1aecd4bbc40e1922ae07775fcdf93",
+      "signingStatus": "UNSIGNED_NOT_INSTALLABLE",
+      "android": {
+        "targetSdk": 36,
+        "versionName": "1.10.0-rc.1",
+        "applicationId": "com.devdeck.app",
+        "webviewMinimum": 111,
+        "freshInstallSmoke": "NOT_PERFORMED",
+        "bundledAssets": true,
+        "declaredMinSdk": 24,
+        "remoteServerUrl": false,
+        "signerCertificateSha256": null,
+        "releaseCleartext": false,
+        "physicallyVerifiedVersionsForThisArtifact": [],
+        "versionCode": 12
+      }
+    },
+    {
+      "name": "DEVDECK-1.10.0-rc.1-windows.zip",
+      "sizeBytes": 36520377,
+      "sha256": "95591512a42e42156d52343553266aa27e41c1b0ca32ec7e6b4d84451e20adac",
+      "signingStatus": "NOT_APPLICABLE",
+      "android": null
+    },
+    {
+      "name": "DEVDECK-Setup-v1.10.0-rc.1.exe",
+      "sizeBytes": 36398090,
+      "sha256": "1e98623ec8cb2a56c8e24f07a1903bedbe9ed2dab182fe0288d060890edba621",
+      "signingStatus": "NotSigned",
+      "android": null
+    }
+  ],
+  "phase11CommittedOrPushed": false
+}

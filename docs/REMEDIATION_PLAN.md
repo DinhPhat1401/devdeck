@@ -1,3 +1,11 @@
+# Current Phase11 remediation status
+
+Resumed source work: RA-101-001 VERIFIED_FIXED in mocked and actual private production-profile benchmark; RA-101-002 VERIFIED_FIXED_SOFTWARE with40 foreign mutation rejections/owned cases (real logon remains pending); RA-101-004 VERIFIED_FIXED_TARGET with60 Agent tests and actual internal display68→67→68 readback. Omitted WMI output handling was also corrected; missing return alone never confirms success. No deployed/distributed fix is claimed.
+
+RA-101-003 PARTIALLY_REMEDIATED: Jackson2.21.7/Tomcat10.1.59/Log4j2.25.5,19 of21 feed matches gone. Two Spring6.2.19 matches have no current view-fragment/XSLT prerequisite but need independent scoped review/maintenance decision;6.2.20 is enterprise-only, no forced major/commercial change. Next required work remains that decision plus signing/license/native clearance and exact-artifact/physical/clean-OS gates. See PHASE11_RESUME_REPORT.md and fresh evidence under audit/phase11/resume. Do not relabel existing pre-fix artifacts or waive release gates. Historical proposals below are preserved.
+
+---
+
 # Phase 10.1 — controlled remediation queue
 
 Baseline637ddeb; verification only, **no product fixes applied**. Current decision NOT READY. Findings: [FINAL_REAUDIT.md](FINAL_REAUDIT.md), machine evidence `audit/phase101/evidence/findings.json`. This plan does not authorize publishing or Phase11. Earlier plans are preserved below.

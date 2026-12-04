@@ -1,3 +1,7 @@
+# Pairing — current candidate and verification limits
+
+Phase11 uses the existing protocol-v2 trust/owner boundary without changes. Version1.10.0-rc.1/code12 is not a signed stable APK. Existing-install native tests and isolated TLS/owner/revoke fixtures passed; exact fresh APK human QR, physical Wi-Fi/DHCP/failover and clean installation are NOT VERIFIED. Secure credentials/identity must not be reset to make tests pass. No ordinary FULL_CONTROL device may approve pairing. See FINAL_SECURITY_VALIDATION.md and PUBLICATION_CHECKLIST.md; historical Phase10 behavior below remains the design reference.
+
 # Phase 10 Controller first run and changing Hosts
 
 With no trusted native Host, Controller opens Connection setup. QR scanning and manual full trusted payload are supported; discovery/manual private addresses are untrusted routing hints only. Windows Tray → Setup / Compatibility links USB registration, private LAN and existing owner-approved pairing. Each independent Host initializes its own UUID/SPKI/secrets. No developer endpoint is preselected.

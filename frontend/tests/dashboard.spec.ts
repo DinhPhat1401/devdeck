@@ -10,7 +10,7 @@ const metricsContract = JSON.parse(readFileSync(new URL('../../contracts/telemet
 async function navigate(page: Page, label: string) {
   const menu = page.getByRole('button', { name: 'Navigation menu' })
   if (await menu.isVisible()) await menu.click()
-  await page.getByRole('navigation').getByRole('link', { name: label, exact: true }).click()
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: label, exact: true }).click()
 }
 
 test('all ten pages fit the viewport and unavailable controls stay disabled', async ({ page }) => {

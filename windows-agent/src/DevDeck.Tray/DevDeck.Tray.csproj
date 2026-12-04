@@ -3,10 +3,14 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>Assets/devdeck.ico</ApplicationIcon>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Assets/devdeck.ico" LogicalName="DevDeck.Brand.ico" />
+    <EmbeddedResource Include="../../../shared/localization/vi.json" LogicalName="DevDeck.Localization.vi.json" />
     <PackageReference Include="QRCoder" Version="1.7.0" />
   </ItemGroup>
 </Project>

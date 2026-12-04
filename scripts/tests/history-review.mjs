@@ -1,6 +1,8 @@
 // Read-only review of reachable Git blobs. Findings contain paths/object IDs, never matched values.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+const output=process.argv[2]??'audit/phase10/evidence/history-review.json'
 const git = args => execFileSync('git', args, { maxBuffer: 128 * 1024 * 1024 })
 const rows = git(['rev-list', '--objects', '--all']).toString().trim().split('\n')
 const objects = rows.map(row => ({ id: row.slice(0, 40), path: row.slice(41) }))
@@ -29,6 +31,6 @@ const affectedCommits = Object.fromEntries(paths.map(path => [path, git(['log', 
 const result = { reachableCommits: Number(git(['rev-list', '--all', '--count'])), scannedBlobs: blobs,
   status: findings.length ? 'REVIEW_REQUIRED' : 'NO_PATTERN_FINDINGS', findings, affectedCommits,
   scope: 'Reachable local refs only; pattern review is not proof of absence. No history rewritten and no secrets reproduced.' }
-mkdirSync('audit/phase10/evidence', { recursive: true })
-writeFileSync('audit/phase10/evidence/history-review.json', JSON.stringify(result, null, 2) + '\n')
+mkdirSync(path.dirname(output), { recursive: true })
+writeFileSync(output, JSON.stringify(result, null, 2) + '\n')
 console.log(JSON.stringify({ commits: result.reachableCommits, blobs, findingPaths: paths.length, sensitiveMaterialPaths: findings.filter(row => row.categories.some(value => /private-key|credential|sensitive-file/.test(value))).map(row => row.path) }))

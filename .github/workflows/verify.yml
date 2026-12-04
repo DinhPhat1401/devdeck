@@ -1,0 +1,64 @@
+name: Verify and prepare candidates
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      prepare_candidate:
+        description: Prepare unsigned NOT READY candidate files as a temporary workflow artifact
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4, resolved 2026-12-03
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: '10.0.404'
+      - name: Verify Android build tools and dependencies
+        run: |
+          if (!$env:ANDROID_HOME) { throw 'Use a Windows runner with an approved Android SDK installation.' }
+          & "$env:ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" 'platforms;android-36' 'build-tools;36.0.0' 'platform-tools'
+          if ($LASTEXITCODE -ne 0) { throw 'Android SDK provisioning failed.' }
+          npm.cmd --prefix frontend ci
+          if ($LASTEXITCODE -ne 0) { throw 'npm ci failed.' }
+          & scripts/check-release-version.ps1
+          dotnet restore windows-agent/DevDeck.slnx --locked-mode
+          if ($LASTEXITCODE -ne 0) { throw 'Solution lock validation failed.' }
+          dotnet restore windows-agent/src/DevDeck.Tray/DevDeck.Tray.csproj --locked-mode
+          if ($LASTEXITCODE -ne 0) { throw 'Tray lock validation failed.' }
+      - name: Verify all software builds
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.prepare_candidate }}
+        run: ./scripts/build.ps1
+      - name: Prepare unsigned evaluation candidate
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.prepare_candidate }}
+        run: ./scripts/build-release.ps1
+      - name: Retain explicitly requested candidate only
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.prepare_candidate && success() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: DEVDECK-NOT-READY-evaluation
+          path: dist/release/
+          if-no-files-found: error
+          retention-days: 7
+# No push/tag trigger, repository writes, release publication, signing secrets or physical hardware commands.

@@ -1,3 +1,4 @@
+import { useT } from '../../i18n'
 import { useEffect, useState, type CSSProperties, type ChangeEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core'
@@ -35,6 +36,7 @@ export function Dashboard() {
 }
 
 function DashboardEditor({ server }: { server: string | null }) {
+  const t = useT()
   const token = useSession(s => s.token)
   const ready = useControlAccess('FULL_CONTROL')
   const generation = useConnection(s => s.generation)
@@ -86,7 +88,7 @@ function DashboardEditor({ server }: { server: string | null }) {
   function revise(widget: Widget) { replaceWidgets(page.widgets.map(item => item.id === widget.id ? widget : item)) }
   function modifyName(kind: 'workspace' | 'page', add: boolean) {
     const current = kind === 'workspace' ? workspace.name : page.name
-    const name = window.prompt(add ? 'New ' + kind + ' name' : 'Rename ' + kind, add ? '' : current)?.trim()
+    const name = window.prompt(t(add ? kind === 'workspace' ? 'New workspace name' : 'New page name' : kind === 'workspace' ? 'Rename workspace prompt' : 'Rename page prompt'), add ? '' : current)?.trim()
     if (!name || name.length > 50) return
     const id = crypto.randomUUID()
     if (kind === 'workspace') {
@@ -100,7 +102,7 @@ function DashboardEditor({ server }: { server: string | null }) {
     } else replacePage({ ...page, name })
   }
   function remove(kind: 'workspace' | 'page') {
-    if (!window.confirm('Remove this ' + kind + ' and its widgets?')) return
+    if (!window.confirm(t(kind === 'workspace' ? 'Remove this workspace and its widgets?' : 'Remove this page and its widgets?'))) return
     setDraft({ ...layout, workspaces: kind === 'workspace' ? layout.workspaces.filter(w => w.id !== workspace.id)
       : layout.workspaces.map(w => w.id === workspace.id ? { ...w, pages: w.pages.filter(p => p.id !== page.id) } : w) })
   }
@@ -133,37 +135,37 @@ function DashboardEditor({ server }: { server: string | null }) {
   return <section className="deck-board">
     {!draft && page.widgets.some(item => metricKinds.includes(item.type)) && <TelemetrySubscription/>}
     <div className="panel deck-tools">
-      <label>Workspace layout <select value={workspace.id} onChange={e => choose(e.target.value)}>
+      <label>{t("Workspace layout ")}<select value={workspace.id} onChange={e => choose(e.target.value)}>
         {layout.workspaces.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}</select></label>
-      <label>Dashboard page <select value={page.id} onChange={e => choose(workspace.id, e.target.value)}>
+      <label>{t("Dashboard page ")}<select value={page.id} onChange={e => choose(workspace.id, e.target.value)}>
         {workspace.pages.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-      {!draft ? <button onClick={() => { setDraft(layout); setError('') }}>Edit layout</button> : <>
-        <button disabled={!ready || save.isPending} onClick={() => save.mutate(draft)}>{save.isPending ? 'Saving…' : 'Save layout'}</button>
-        <button disabled={save.isPending} onClick={() => { setDraft(undefined); setSettings(undefined); setError('') }}>Cancel editing</button>
+      {!draft ? <button onClick={() => { setDraft(layout); setError('') }}>{t("Edit layout")}</button> : <>
+        <button disabled={!ready || save.isPending} onClick={() => save.mutate(draft)}>{save.isPending ? t("Saving…") : t("Save layout")}</button>
+        <button disabled={save.isPending} onClick={() => { setDraft(undefined); setSettings(undefined); setError('') }}>{t("Cancel editing")}</button>
       </>}
-      <button onClick={exportFile}>Export layout</button>
-      {!ready && <small>Viewing saved or default layout offline. Connect to save changes.</small>}
-      {query.isError && ready && <small>Shared layout unavailable. Showing last known layout.</small>}
+      <button onClick={exportFile}>{t("Export layout")}</button>
+      {!ready && <small>{t("Viewing saved or default layout offline. Connect to save changes.")}</small>}
+      {query.isError && ready && <small>{t("Shared layout unavailable. Showing last known layout.")}</small>}
     </div>
     {edit && <div className="panel deck-tools" inert={save.isPending}>
-      <button disabled={layout.workspaces.length >= 8} onClick={() => modifyName('workspace', true)}>Add workspace</button>
-      <button onClick={() => modifyName('workspace', false)}>Rename workspace</button>
-      <button disabled={layout.workspaces.length <= 1} onClick={() => remove('workspace')}>Remove workspace</button>
-      <button disabled={workspace.pages.length >= 8} onClick={() => modifyName('page', true)}>Add page</button>
-      <button onClick={() => modifyName('page', false)}>Rename page</button>
-      <button disabled={workspace.pages.length <= 1} onClick={() => remove('page')}>Remove page</button>
-      <label>Widget <select value={type} onChange={e => setType(e.target.value as Kind)}>
-        {Object.entries(registry).map(([id, item]) => <option value={id} key={id}>{item.title}</option>)}</select></label>
+      <button disabled={layout.workspaces.length >= 8} onClick={() => modifyName('workspace', true)}>{t("Add workspace")}</button>
+      <button onClick={() => modifyName('workspace', false)}>{t("Rename workspace")}</button>
+      <button disabled={layout.workspaces.length <= 1} onClick={() => remove('workspace')}>{t("Remove workspace")}</button>
+      <button disabled={workspace.pages.length >= 8} onClick={() => modifyName('page', true)}>{t("Add page")}</button>
+      <button onClick={() => modifyName('page', false)}>{t("Rename page")}</button>
+      <button disabled={workspace.pages.length <= 1} onClick={() => remove('page')}>{t("Remove page")}</button>
+      <label>{t("Widget ")}<select value={type} onChange={e => setType(e.target.value as Kind)}>
+        {Object.entries(registry).map(([id, item]) => <option value={id} key={id}>{t(item.title)}</option>)}</select></label>
       <button disabled={page.widgets.length >= 24} onClick={() => {
         const item = createWidget(type)
         replaceWidgets([...page.widgets, item]); setSettings(item.id)
-      }}>Add widget</button>
-      <label>Import layout <input type="file" accept=".json,application/json" onChange={e => void importFile(e)}/></label>
-      <button onClick={() => { if (window.confirm('Reset the draft to the default layout?')) {
+      }}>{t("Add widget")}</button>
+      <label>{t("Import layout ")}<input type="file" accept=".json,application/json" onChange={e => void importFile(e)}/></label>
+      <button onClick={() => { if (window.confirm(t('Reset the draft to the default layout?'))) {
         setDraft({ ...defaultLayout(), revision: layout.revision }); setSettings(undefined)
-      } }}>Reset layout</button>
+      } }}>{t("Reset layout")}</button>
     </div>}
-    {error && <p className="panel" role="alert">{error}</p>}
+    {error && <p className="panel" role="alert">{t(error)}</p>}
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={({ active, over }) => {
       if (edit && over) replaceWidgets(moveWidget(page.widgets, String(active.id), String(over.id)))
     }}>
@@ -184,7 +186,7 @@ function DashboardEditor({ server }: { server: string | null }) {
           }}/>)}
       </div>
     </DndContext>
-    {!page.widgets.length && <div className="panel"><Grid2X2 size={20}/><p>No widgets on this page.</p></div>}
+    {!page.widgets.length && <div className="panel"><Grid2X2 size={20}/><p>{t("No widgets on this page.")}</p></div>}
   </section>
 }
 
@@ -192,6 +194,7 @@ function Tile({ widget, edit, optionsOpen, settings, revise, remove, duplicate, 
   widget: Widget; edit: boolean; optionsOpen: boolean; settings: () => void; revise: (widget: Widget) => void
   remove: () => void; duplicate?: () => void; move: (direction: number) => void
 }) {
+  const t = useT()
   const { setNodeRef, setActivatorNodeRef, attributes, listeners, transform, isDragging } = useDraggable({ id: widget.id, disabled: !edit })
   const { setNodeRef: dropRef, isOver } = useDroppable({ id: widget.id, disabled: !edit })
   const Icon = symbols[widget.icon ?? registry[widget.type].icon]
@@ -204,25 +207,25 @@ function Tile({ widget, edit, optionsOpen, settings, revise, remove, duplicate, 
     <div className="deck-title"><Icon size={18}/><h2>{widget.title}</h2></div>
     {edit ? <>
       <div className="deck-tools">
-        <button className="deck-drag" aria-label={'Drag ' + widget.title} ref={setActivatorNodeRef} {...attributes} {...listeners}><Grip size={18}/></button>
-        <button aria-label={'Move ' + widget.title + ' earlier'} onClick={() => move(-1)}>↑</button>
-        <button aria-label={'Move ' + widget.title + ' later'} onClick={() => move(1)}>↓</button>
-        <button aria-expanded={optionsOpen} onClick={settings}>Widget settings</button>
-        <button onClick={duplicate} disabled={!duplicate}>Duplicate</button><button onClick={remove}>Remove widget</button>
+        <button className="deck-drag" aria-label={t("Drag ") + widget.title} ref={setActivatorNodeRef} {...attributes} {...listeners}><Grip size={18}/></button>
+        <button aria-label={t("Move ") + widget.title + t(" earlier")} onClick={() => move(-1)}>↑</button>
+        <button aria-label={t("Move ") + widget.title + t(" later")} onClick={() => move(1)}>↓</button>
+        <button aria-expanded={optionsOpen} onClick={settings}>{t("Widget settings")}</button>
+        <button onClick={duplicate} disabled={!duplicate}>{t("Duplicate")}</button><button onClick={remove}>{t("Remove widget")}</button>
       </div>
       {optionsOpen && <div className="deck-fields">
-        <label>Title <input maxLength={60} value={widget.title} onChange={e => revise({ ...widget, title: e.target.value })}/></label>
-        <label>Icon <select value={widget.icon ?? registry[widget.type].icon} onChange={e => revise({ ...widget, icon: e.target.value as Widget['icon'] })}>
+        <label>{t("Title ")}<input maxLength={60} value={widget.title} onChange={e => revise({ ...widget, title: e.target.value })}/></label>
+        <label>{t("Icon ")}<select value={widget.icon ?? registry[widget.type].icon} onChange={e => revise({ ...widget, icon: e.target.value as Widget['icon'] })}>
           {icons.map(icon => <option key={icon}>{icon}</option>)}</select></label>
-        <label>Color <input type="color" value={widget.color ?? '#94b8ff'} onChange={e => revise({ ...widget, color: e.target.value })}/></label>
-        <label>Width in columns <select value={widget.width} onChange={e => revise(resizeWidget(widget, Number(e.target.value), widget.height))}>
+        <label>{t("Color ")}<input type="color" value={widget.color ?? '#94b8ff'} onChange={e => revise({ ...widget, color: e.target.value })}/></label>
+        <label>{t("Width in columns ")}<select value={widget.width} onChange={e => revise(resizeWidget(widget, Number(e.target.value), widget.height))}>
           {[1, 2, 3, 4].map(size => <option key={size}>{size}</option>)}</select></label>
-        <label>Height in rows <select value={widget.height} onChange={e => revise(resizeWidget(widget, widget.width, Number(e.target.value)))}>
+        <label>{t("Height in rows ")}<select value={widget.height} onChange={e => revise(resizeWidget(widget, widget.width, Number(e.target.value)))}>
           {[1, 2, 3].map(size => <option key={size}>{size}</option>)}</select></label>
-        {registry[widget.type].source && <label>{registry[widget.type].source}<input value={widget.source ?? ''} maxLength={160}
+        {registry[widget.type].source && <label>{t(registry[widget.type].source)}<input value={widget.source ?? ''} maxLength={160}
           onChange={e => revise({ ...widget, source: e.target.value || null })}/></label>}
-        <label>Refresh interval <select value={widget.refreshMs ?? ''} onChange={e => revise({ ...widget, refreshMs: Number(e.target.value) || null })}>
-          <option value="">Default</option>{[1000, 2000, 3000, 5000, 10000, 30000].map(ms => <option value={ms} key={ms}>{ms / 1000}s</option>)}</select></label>
+        <label>{t("Refresh interval ")}<select value={widget.refreshMs ?? ''} onChange={e => revise({ ...widget, refreshMs: Number(e.target.value) || null })}>
+          <option value="">{t("Default")}</option>{[1000, 2000, 3000, 5000, 10000, 30000].map(ms => <option value={ms} key={ms}>{ms / 1000}{t("s")}</option>)}</select></label>
       </div>}
     </> : <div className="deck-value"><WidgetContent widget={widget}/></div>}
   </article>

@@ -1,0 +1,31 @@
+{
+  "result": "PASS",
+  "meaning": "Required assembly/tests passed; security/physical/signing/license release gates remain open",
+  "sourceState": "WORKING_TREE_SNAPSHOT; baseline plus source-manifest hashes",
+  "buildTimestampUtc": "2026-12-03T12:07:15.7782176+00:00",
+  "environment": {
+    "java": "java version \"21.0.11\" 2026-04-21 LTS\r\nJava(TM) SE Runtime Environment (build 21.0.11+9-LTS-211)\r\nJava HotSpot(TM) 64-Bit Server VM (build 21.0.11+9-LTS-211, mixed mode, sharing)",
+    "node": "v24.16.0",
+    "dotnetSdk": "10.0.404",
+    "maven": "Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)",
+    "powerShell": "7.6.9",
+    "os": "Microsoft Windows 10.0.26300",
+    "architecture": "X64",
+    "androidPlatform": 36,
+    "androidBuildTools": "36.0.0",
+    "gradle": "8.14.3",
+    "nodeRequiredAtRuntime": false
+  },
+  "commands": [
+    "check-release-version.ps1",
+    "prepare-release-source.ps1",
+    "dotnet restore --locked-mode (solution and Tray)",
+    "build.ps1 (all required tests and Android; no reuse/skip)",
+    "build-installer.ps1",
+    "package-review.mjs",
+    "finalize-release.ps1"
+  ],
+  "exactArtifactInstallSmoke": "NOT_PERFORMED",
+  "physicalTests": "NOT_PERFORMED",
+  "logPolicy": "Raw build log retained privately under workspace/.tools; no upload"
+}

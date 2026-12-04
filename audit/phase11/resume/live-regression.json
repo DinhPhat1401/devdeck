@@ -1,0 +1,55 @@
+{
+  "backendSha256": "13DADC35B4D1A8B8E613EA28262B1CAC141FD32A5CFD71A1CF07E90EB854DC27",
+  "agentSha256": "1CFF2B3BCC47D3722AEA340D2B9327DBDB6C0235A443894F5942904703E17763",
+  "approval": "Existing explicit approval: safe volume/mute/brightness followed by restore; only internal brightness was written",
+  "testScope": "PATCHED_TEST_OVERLAY_NOT_RELEASE",
+  "protocol": {
+    "status": "PASS",
+    "checks": [
+      "loopback health",
+      "anonymous TLS API denied",
+      "short-lived browser grant stays local and cannot administer",
+      "no grant before owner approval",
+      "production controller token requires TLS",
+      "real flat SSE delivered and terminated after revocation",
+      "access and refresh rejected after revocation"
+    ]
+  },
+  "unexecuted": [
+    "audio already verified",
+    "external monitor writes",
+    "media",
+    "microphone",
+    "G-Helper",
+    "real macros",
+    "installer/Android install",
+    "startup/firewall changes",
+    "physical Wi-Fi/USB switch"
+  ],
+  "benchmark": {
+    "status": "PASS",
+    "preferenceRestored": true,
+    "source": "Actual updated benchmark script; no fabricated values exported",
+    "modeSamples": 3
+  },
+  "hardware": [
+    {
+      "status": "PASS",
+      "panelCount": 1,
+      "internalCount": 1,
+      "test": "DISPLAY_DISCOVERY"
+    },
+    {
+      "status": "PASS",
+      "original": 68,
+      "requested": 67,
+      "actual": 67,
+      "test": "INTERNAL_BRIGHTNESS"
+    },
+    {
+      "status": "PASS",
+      "restored": 68,
+      "test": "BRIGHTNESS_RESTORE"
+    }
+  ]
+}

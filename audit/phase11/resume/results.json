@@ -1,0 +1,117 @@
+{
+  "phase": 11,
+  "baseline": "14f6c14be206ff930fd7d326c071f549ecd1228b",
+  "sourceState": "Existing uncommitted Phase11 edits preserved; resumed source remediation uncommitted",
+  "status": "NOT READY",
+  "backend": {
+    "cleanVerifyPassed": 58,
+    "additionalViewConfigurationPassed": 1
+  },
+  "agent": {
+    "passed": 60
+  },
+  "scripts": {
+    "ownershipRejectedCases": 40,
+    "ownedAndAbsentCases": "PASS",
+    "benchmarkAuth": "PASS",
+    "lifecycle": "PASS",
+    "noticeEvidenceGuard": "PASS"
+  },
+  "liveRegression": {
+    "backendSha256": "13DADC35B4D1A8B8E613EA28262B1CAC141FD32A5CFD71A1CF07E90EB854DC27",
+    "agentSha256": "1CFF2B3BCC47D3722AEA340D2B9327DBDB6C0235A443894F5942904703E17763",
+    "approval": "Existing explicit approval: safe volume/mute/brightness followed by restore; only internal brightness was written",
+    "testScope": "PATCHED_TEST_OVERLAY_NOT_RELEASE",
+    "protocol": {
+      "status": "PASS",
+      "checks": [
+        "loopback health",
+        "anonymous TLS API denied",
+        "short-lived browser grant stays local and cannot administer",
+        "no grant before owner approval",
+        "production controller token requires TLS",
+        "real flat SSE delivered and terminated after revocation",
+        "access and refresh rejected after revocation"
+      ]
+    },
+    "unexecuted": [
+      "audio already verified",
+      "external monitor writes",
+      "media",
+      "microphone",
+      "G-Helper",
+      "real macros",
+      "installer/Android install",
+      "startup/firewall changes",
+      "physical Wi-Fi/USB switch"
+    ],
+    "benchmark": {
+      "status": "PASS",
+      "preferenceRestored": true,
+      "source": "Actual updated benchmark script; no fabricated values exported",
+      "modeSamples": 3
+    },
+    "hardware": [
+      {
+        "status": "PASS",
+        "panelCount": 1,
+        "internalCount": 1,
+        "test": "DISPLAY_DISCOVERY"
+      },
+      {
+        "status": "PASS",
+        "original": 68,
+        "requested": 67,
+        "actual": 67,
+        "test": "INTERNAL_BRIGHTNESS"
+      },
+      {
+        "status": "PASS",
+        "restored": 68,
+        "test": "BRIGHTNESS_RESTORE"
+      }
+    ]
+  },
+  "findings": {
+    "RA-101-001": "VERIFIED_FIXED_SOURCE_AND_PRIVATE_RUNTIME",
+    "RA-101-002": "VERIFIED_FIXED_SOFTWARE_REAL_LOGON_PENDING",
+    "RA-101-004": "VERIFIED_FIXED_TARGET_INTERNAL_PANEL",
+    "RA-101-003": "PARTIALLY_REMEDIATED_TWO_CONDITIONAL_MATCHES_REVIEW_PENDING"
+  },
+  "advisories": {
+    "queries": 144,
+    "queryErrors": 0,
+    "noLongerMatched": 19,
+    "remainingIds": [
+      "GHSA-j9f9-w8pj-32f8",
+      "GHSA-pc63-qcmh-9cmg"
+    ]
+  },
+  "oldDistribution": {
+    "directory": "dist/release/1.10.0-rc.1",
+    "status": "HISTORICAL_PRE_REMEDIATION_NOT_UPDATED",
+    "sourceManifestSha256": "53b9ddaec1f5e8a2cfcf97767ba82210d5c41bbda63a9b4ee9f410e180563a69",
+    "artifacts": [
+      {
+        "name": "DEVDECK-1.10.0-rc.1-debug.apk",
+        "sha256": "8e82b69eccc017990de3bedd58a80daa773d76a74eebeb81bfb5fb81ce8c2e30"
+      },
+      {
+        "name": "DEVDECK-1.10.0-rc.1-release-unsigned.apk",
+        "sha256": "a94c7905903ed88b527244cd21ee3b8e8fa1aecd4bbc40e1922ae07775fcdf93"
+      },
+      {
+        "name": "DEVDECK-1.10.0-rc.1-windows.zip",
+        "sha256": "95591512a42e42156d52343553266aa27e41c1b0ca32ec7e6b4d84451e20adac"
+      },
+      {
+        "name": "DEVDECK-Setup-v1.10.0-rc.1.exe",
+        "sha256": "1e98623ec8cb2a56c8e24f07a1903bedbe9ed2dab182fe0288d060890edba621"
+      }
+    ]
+  },
+  "freshDistributionProduced": false,
+  "committed": false,
+  "pushed": false,
+  "published": false
+}

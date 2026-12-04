@@ -1,0 +1,25 @@
+{
+  "sha256": "c987c9d418d77ad2cce979b5115a8529478af665ce2b6f385058fda3fdd5c402",
+  "restartHealth": "PASS",
+  "protocol": {
+    "status": "PASS",
+    "checks": [
+      "loopback health",
+      "anonymous TLS API denied",
+      "short-lived browser grant stays local and cannot administer",
+      "no grant before owner approval",
+      "production controller token requires TLS",
+      "real flat SSE delivered and terminated after revocation",
+      "access and refresh rejected after revocation"
+    ]
+  },
+  "bundledAssets": "PASS",
+  "scope": "Exact portable ZIP extracted and verified; ordinary-user loopback-only disposable profile; no device mapping/real controls",
+  "artifact": "DEVDECK-1.10.0-rc.4-windows.zip",
+  "installerInstalled": false,
+  "physicalWifiUsbSwitching": "NOT_PERFORMED",
+  "status": "PASS",
+  "identityRetention": "PASS",
+  "androidInstalled": false,
+  "ownedShutdown": "PASS"
+}

@@ -1,3 +1,4 @@
+import { useT, useLanguage } from './i18n'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -17,6 +18,7 @@ import { connectionManager, useConnection } from './features/connectivity/transp
 
 import { DeviceRuntime, DisplayPreferences } from './features/dashboard/DeviceRuntime'
 import './styles.css'
+import './polish.css'
 
 const RuntimeDiagnostics = lazy(() => import("./features/connectivity/RuntimeDiagnostics").then(module => ({ default: module.RuntimeDiagnostics })))
 const Dashboard = lazy(() => import('./features/dashboard/Dashboard').then(module => ({ default: module.Dashboard })))
@@ -36,7 +38,18 @@ const pages = [
   { path: '/diagnostics', title: 'Runtime Diagnostics', label: 'Diagnostics', icon: Activity, component: <RuntimeDiagnostics/> },
   { path: '/connection', title: 'Connection Settings', label: 'Connection', icon: Link2, component: <ConnectionSettings/> },
 ]
+const descriptions: Record<string, string> = {
+  '/': 'Your workstation, at a glance.', '/dashboard': 'A control surface that works the way you do.',
+  '/apps': 'Your locally approved applications, one touch away.', '/monitor': 'Live resources. Clear signals. No guessed readings.',
+  '/control': 'Adjust supported devices with verified feedback.', '/workspace': 'Bring your approved tools together.',
+  '/media': 'Simple controls for your current session.', '/settings': 'Make this screen feel like yours.',
+  '/macros': 'Repeat your workflow, with control over every step.', '/diagnostics': 'Understand the connection behind your controls.',
+  '/connection': 'One trusted computer. USB or private Wi-Fi.',
+}
 function Shell() {
+  const t = useT()
+  const language = useLanguage(s => s.language)
+  useEffect(() => { document.documentElement.lang = language }, [language])
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
   const navigate = useNavigate()
@@ -73,26 +86,34 @@ function Shell() {
     return () => { disposed = true; removeBack?.(); removeState?.() }
   }, [navigate])
   return <div className="shell"><DeviceRuntime dashboard={pathname === "/" || pathname === "/dashboard"}/>
+    <a className="skip-link" href="#main-content">{t("Skip to content")}</a>
     <aside className={open ? 'rail expanded' : 'rail'}>
-      <div className="brand"><span className="brand-icon"><Command size={22}/></span><b>DEV<span>DECK</span></b>
-        <button className="menu-toggle" aria-expanded={open} aria-controls="navigation" aria-label="Navigation menu" onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button></div>
-      <nav id="navigation" aria-label="Main navigation">{pages.map(({path,label,icon: Icon}) =>
-        <NavLink to={path} end key={path} title={label} aria-label={label} onClick={() => setOpen(false)}>
-          <Icon size={19}/><span>{label}</span><small className="nav-short" aria-hidden="true">{{
+      <div className="brand"><span className="brand-icon"><Command size={22}/></span><b>{t("DEV")}<span>{t("DECK")}</span></b>
+        <button className="menu-toggle" aria-expanded={open} aria-controls="navigation" aria-label={t("Navigation menu")} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button></div>
+      <nav id="navigation" aria-label={t("Main navigation")}>{pages.map(({path,label,icon: Icon}) =>
+        <NavLink to={path} end key={path} title={t(label)} aria-label={t(label)} onClick={() => setOpen(false)}>
+          <Icon size={19}/><span>{t(label)}</span><small className="nav-short" aria-hidden="true">{t({
             '/': 'Home', '/dashboard': 'Deck', '/apps': 'Apps', '/monitor': 'Monitor', '/control': 'Control',
             '/workspace': 'Code', '/macros': 'Macros', '/diagnostics': 'Diag', '/media': 'Media', '/settings': 'Settings', '/connection': 'Link',
-          }[path]}</small></NavLink>)}</nav>
+          }[path] ?? '')}</small></NavLink>)}</nav>
+      <div className="rail-footer"><span className="dot"/><div><b>{t("LOCAL WORKSPACE")}</b><small>{t("USB · Private Wi-Fi")}</small></div></div>
     </aside>
-    <div className="surface"><header><div className="crumb"><Command size={15}/><span>Console</span><ChevronRight size={14}/><b>{current?.label}</b></div>
+    <div className="surface"><header><div className="crumb"><Command size={15}/><span>{t("Console")}</span><ChevronRight size={14}/><b>{t(current?.label ?? '')}</b></div>
       <div className="connection"><span className={online ? 'dot online' : 'dot'}/>
+        <small className="connection-kind">{Capacitor.isNativePlatform() ? t("LINK") : t("HOST")}</small>
         {Capacitor.isNativePlatform() && activeTransport === 'usb' ? <Usb size={15}/> :
           Capacitor.isNativePlatform() && activeTransport === 'wifi' ? <Wifi size={15}/> : null}
-        <span role="status">{statusLabel}</span>
-        {Capacitor.isNativePlatform() ? <button onClick={() => void connectionManager.resumeConnection()} aria-label="Reconnect" title="Reconnect"><RefreshCw size={15}/></button> :
-          <button onClick={() => void health.refetch()} aria-label="Check again" title="Check again"><RefreshCw size={15}/></button>}</div></header>
-      <main key={pathname}><h1>{current?.title}</h1>
-        <Suspense fallback={<p>Loading page…</p>}><Routes>{pages.map(p => <Route key={p.path} path={p.path} element={p.component}/>)}<Route path="*" element={<Navigate to="/" replace/>}/></Routes></Suspense>
-      </main></div></div>
+        <span role="status">{t(statusLabel)}</span>
+        {Capacitor.isNativePlatform() ? <button onClick={() => void connectionManager.resumeConnection()} aria-label={t("Reconnect")} title={t("Reconnect")}><RefreshCw size={15}/></button> :
+          <button onClick={() => void health.refetch()} aria-label={t("Check again")} title={t("Check again")}><RefreshCw size={15}/></button>}</div></header>
+      <main id="main-content" key={pathname} tabIndex={-1}><div className="page-heading"><div><p className="eyebrow">{t("YOUR CONTROL SURFACE")}</p><h1>{t(current?.title ?? '')}</h1><p className="page-description">{t(descriptions[pathname] ?? '')}</p></div></div>
+        <Suspense fallback={<p>{t("Loading page…")}</p>}><Routes>{pages.map(p => <Route key={p.path} path={p.path} element={p.component}/>)}<Route path="*" element={<Navigate to="/" replace/>}/></Routes></Suspense>
+      </main></div>
+      <nav className="mobile-dock" aria-label={t("Quick navigation")}>{[
+        { path: '/', label: 'Home', icon: House }, { path: '/dashboard', label: 'Deck', icon: Grid2X2 },
+        { path: '/apps', label: 'Apps', icon: AppWindow }, { path: '/connection', label: 'Connect', icon: Link2 },
+      ].map(({ path, label, icon: Icon }) => <NavLink end to={path} key={path} onClick={() => setOpen(false)}><Icon size={20}/><span>{t(label)}</span></NavLink>)}</nav>
+    </div>
 }
 function Session() {
   const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: true }, mutations: { retry: false } } }))

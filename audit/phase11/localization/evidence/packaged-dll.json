@@ -1,0 +1,5 @@
+{
+  "status": "PASS",
+  "traySha256": "77bf41e4923b2a989dd418e801a45ac1f6200fc665de1e479d82d6957c19a048",
+  "source": "Exact rc.4 ZIP DLL; isolated QA harness; no real Host or installed artifact"
+}

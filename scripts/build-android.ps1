@@ -1,6 +1,8 @@
 #Requires -Version 7.4
 param([switch]$UseExistingWeb,[string]$SigningKeystore,[string]$KeyAlias)
 . "$PSScriptRoot/common.ps1"
+& "$PSScriptRoot/check-release-version.ps1"
+$version = (Get-Content -LiteralPath "$Root/config/release.json" -Raw | ConvertFrom-Json).version
 & "$PSScriptRoot/prepare-notices.ps1"
 if (!$UseExistingWeb) { Invoke-Checked 'npm.cmd' @('--prefix',$Frontend,'run','build') }
 Push-Location $Frontend
@@ -13,8 +15,8 @@ try {
 $out = Join-Path $Root 'dist/android'
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 $apk = Join-Path $Frontend 'android/app/build/outputs/apk'
-Copy-Item -LiteralPath (Join-Path $apk 'debug/app-debug.apk') -Destination (Join-Path $out 'DEVDECK-1.10.0-rc-debug.apk')
-$unsigned = Join-Path $out 'DEVDECK-1.10.0-rc-release-unsigned.apk'
+Copy-Item -LiteralPath (Join-Path $apk 'debug/app-debug.apk') -Destination (Join-Path $out "DEVDECK-$version-debug.apk")
+$unsigned = Join-Path $out "DEVDECK-$version-release-unsigned.apk"
 Copy-Item -LiteralPath (Join-Path $apk 'release/app-release-unsigned.apk') -Destination $unsigned
 if ($SigningKeystore) {
     $sdk = $env:ANDROID_HOME
@@ -23,7 +25,7 @@ if ($SigningKeystore) {
     $tools = Get-ChildItem -LiteralPath (Join-Path $sdk 'build-tools') -Directory | Where-Object Name -match '^\d+\.\d+\.\d+$' |
         Sort-Object { [Version]$_.Name } -Descending | Select-Object -First 1
     $signer = Join-Path $tools.FullName 'apksigner.bat'
-    $signed = Join-Path $out 'DEVDECK-1.10.0-rc-release.apk'
+    $signed = Join-Path $out "DEVDECK-$version-release.apk"
     $arguments = @('sign','--ks',(Resolve-Path -LiteralPath $SigningKeystore).Path,'--out',$signed)
     if ($KeyAlias) { $arguments += @('--ks-key-alias',$KeyAlias) }
     Invoke-Checked $signer ($arguments + $unsigned)

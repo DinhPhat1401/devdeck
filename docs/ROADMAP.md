@@ -1,4 +1,10 @@
-# Current checkpoint — Phase 10.1
+# Current checkpoint — Phase 11 candidate preparation
+
+Owner authorized release engineering/publication preparation; **NOT READY** remains. Phase10.1 pushed14f6c14. Phase11 does not fix or waive RA-101 findings; only explicitly labelled1.10.0-rc.1 candidate preparation is allowed. Controlled remediation, affected re-audit, physical/install/signing/license gates still precede any stable publication. See RELEASE_BUILD_REPORT.md and PUBLICATION_CHECKLIST.md. No automatic tag/push/release.
+
+---
+
+# Historical checkpoint — Phase 10.1
 
 **NOT READY** at637ddeb, Phase10 explicitly pushed before audit. Four findings require controlled remediation and affected re-verification; independent installation/signing/licensing and physical gates remain open. See FINAL_REAUDIT.md and RELEASE_GATE_REPORT.md. Phase11 is blocked pending those gates. Phase10.1 adds verification harnesses/reports only and is uncommitted.
 

@@ -1,0 +1,11 @@
+{
+  "realUsbMappingCommandsRun": false,
+  "startupFirewallChanged": false,
+  "fixtureStopped": true,
+  "installerOrApkInstalled": false,
+  "scope": "Read-only final listener check; owned stop verified by package smoke. No unrelated process/mapping changed.",
+  "adbAddresses": [
+    "127.0.0.1"
+  ],
+  "remainingFixtureListeners": []
+}

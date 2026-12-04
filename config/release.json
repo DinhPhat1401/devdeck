@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "product": "DEVDECK",
+  "version": "1.10.0-rc.4",
+  "channel": "release-candidate",
+  "releaseStatus": "NOT READY",
+  "androidApplicationId": "com.devdeck.app",
+  "androidVersionCode": 15,
+  "assemblyVersion": "1.10.0.0",
+  "dependencyEvidenceDirectory": "audit/phase11/resume/dependencies",
+  "blockingFindings": ["RA-101-003"],
+  "openGates": ["Independent review/maintenance decision for conditional Spring advisories", "New packaging of patched source and exact-artifact verification", "Physical Wi-Fi/failover/DHCP", "Clean Windows install/upgrade/uninstall/logon", "Fresh Android UI and update validation", "Authorized production signing", "Owner project license", "Mono/native redistribution obligations", "Longer all-component performance and hardware validation"]
+}

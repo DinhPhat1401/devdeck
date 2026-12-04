@@ -1,0 +1,11 @@
+{
+  "fixtureShutdown": "PASS",
+  "actualScheduledTasksChanged": false,
+  "remainingFixtureListeners": [],
+  "scope": "Read-only post-regression verification; no unrelated process cleanup",
+  "independentBrightnessAfterStop": [
+    68
+  ],
+  "realUsbMappingsChanged": false,
+  "installerOrAndroidInstalled": false
+}

@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 const root=fs.realpathSync(process.argv[2]??'')
+const output=process.argv[3]??'audit/phase10/evidence/package-review.json'
 const findings=[],files=[]
 function walk(directory){for(const entry of fs.readdirSync(directory,{withFileTypes:true})){const full=path.join(directory,entry.name);if(entry.isSymbolicLink()){findings.push({path:path.relative(root,full),category:'symbolic-link'});continue}if(entry.isDirectory())walk(full);else files.push(full)}}
 walk(root)
@@ -15,6 +16,6 @@ for(const full of files){
  }
 }
 const result={scope:'Extracted Windows candidate text/config paths; limited pattern review, not proof of secret absence.',files:files.length,status:findings.length?'REVIEW_REQUIRED':'NO_PATTERN_FINDINGS',findings}
-fs.mkdirSync('audit/phase10/evidence',{recursive:true});fs.writeFileSync('audit/phase10/evidence/package-review.json',JSON.stringify(result,null,2)+'\n')
+fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(result,null,2)+'\n')
 console.log(JSON.stringify({files:files.length,status:result.status,findingPaths:[...new Set(findings.map(x=>x.path))]}))
 if(findings.length)process.exitCode=1

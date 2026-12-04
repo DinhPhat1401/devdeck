@@ -1,4 +1,16 @@
-# Phase 10.1 current verification matrix
+# Phase11 resumed source verification
+
+No new delivery candidate. Targeted regressions: Agent60/60; backend58 suite plus1 separate view-configuration test; task ownership40 rejected foreign mutations plus owned/lifecycle cases; benchmark grant reuse/renewal/error restoration PASS. Patched private overlay actual benchmark/preference restore, public display discovery, internal brightness68→67/readback/restore68, TLS/owner/SSE/revoke PASS. No repeated audio/unchanged frontend/Android/Tray suite. Existing package/physical matrix below remains tied to earlier bytes. Current source2 Spring advisory matches/clean-OS/signing/license/physical network gates remain OPEN. Details: PHASE11_RESUME_REPORT.md.
+
+---
+
+# Phase11 package verification (historical)
+
+1.10.0-rc.1/code12: full rebuild baseline backend58, Agent47, Tray9, Vitest37, browser21, Android12 JVM/variant PASS; all production assemblies/Inno compile PASS. Exact final portable ZIP health/web/TLS/owner-pending/SSE/revoke/API+SBOM versions/restart/identity/shutdown PASS. No installer/Android install or physical network/hardware scenario newly executed. Known Phase10.1 real display assertion remains FAIL/unresolved; baseline success does not waive it. New release integrity/downgrade/tamper guards pass. See RELEASE_BUILD_REPORT.md for exact bytes/hash/provenance. **NOT READY** and earlier physical limits remain.
+
+---
+
+# Phase 10.1 verification matrix
 
 2026-12-03 /637ddeb: **NOT READY**. Baseline backend58, Agent47, Tray9, Vitest37, browser21 and Android12 JVM/variant PASS; all production assemblies compile. Extra backend5 PASS; existing-phone native6 PASS; **extra actual display-provider1 FAIL** (RA-101-004). Safe volume/mute and restoration PASS by actual readback. No new APK/installer installed. See [acceptance](FINAL_ACCEPTANCE_REPORT.md), [security](FINAL_SECURITY_VALIDATION.md), [physical guide](PHYSICAL_TEST_GUIDE_VI.md). UNIT/MOCK evidence below is never physical acceptance.
 

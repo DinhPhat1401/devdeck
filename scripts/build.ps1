@@ -1,6 +1,8 @@
 #Requires -Version 7.4
 param([switch]$SkipAndroid,[switch]$ReuseVerifiedBuild)
 . "$PSScriptRoot/common.ps1"
+& "$PSScriptRoot/check-release-version.ps1"
+$version = (Get-Content -LiteralPath "$Root/config/release.json" -Raw | ConvertFrom-Json).version
 & "$PSScriptRoot/prepare-notices.ps1"
 $agentArtifacts = Join-Path $Root '.tools/phase10-agent'
 $dotnet = Get-DotNet
@@ -12,12 +14,15 @@ if (!$ReuseVerifiedBuild) {
     Invoke-Checked (Get-Maven) @('-ntp','-f',"$Root/backend/pom.xml",'clean','verify')
     Invoke-Checked $dotnet @('test',$AgentProject,'-c','Release','--artifacts-path',$agentArtifacts,'-m:1')
     & "$PSScriptRoot/tests/lifecycle.tests.ps1"
+    & "$PSScriptRoot/tests/autostart-ownership.tests.ps1"
+    & "$PSScriptRoot/tests/benchmark-auth.tests.ps1"
+    & "$PSScriptRoot/tests/notice-evidence.tests.ps1"
     & "$PSScriptRoot/tests/identity.tests.ps1"
     & "$PSScriptRoot/tests/migration.tests.ps1"
     & "$PSScriptRoot/tests/uninstall.tests.ps1"
 }
 $release = Join-Path $Root 'dist/windows'
-$stage = Join-Path $release ('DEVDECK-1.10.0-rc-' + [guid]::NewGuid().ToString('N'))
+$stage = Join-Path $release ("DEVDECK-$version-" + [guid]::NewGuid().ToString('N'))
 foreach ($folder in 'backend','web','agent','tray','config','scripts','docs') {
     New-Item -ItemType Directory -Force -Path (Join-Path $stage $folder) | Out-Null
 }
@@ -27,13 +32,14 @@ Invoke-Checked $dotnet @('publish',(Join-Path $Root 'windows-agent/src/DevDeck.A
 Invoke-Checked $dotnet @('publish',(Join-Path $Root 'windows-agent/src/DevDeck.Tray/DevDeck.Tray.csproj'),'-c','Release',
     '--artifacts-path',$agentArtifacts,'-r','win-x64','--self-contained','false','-p:ContinuousIntegrationBuild=true','-p:DebugType=None','-p:DebugSymbols=false','-o',(Join-Path $stage 'tray'))
 if (Test-Path -LiteralPath (Join-Path $Root 'SOURCE_MANIFEST.json')) { Copy-Item -LiteralPath (Join-Path $Root 'SOURCE_MANIFEST.json') -Destination $stage }
-Copy-Item -LiteralPath (Join-Path $Root 'backend/target/backend-0.1.0.jar') -Destination (Join-Path $stage 'backend/devdeck.jar')
+Copy-Item -LiteralPath (Join-Path $Root 'backend/target/backend.jar') -Destination (Join-Path $stage 'backend/devdeck.jar')
 Get-ChildItem -LiteralPath (Join-Path $Frontend 'dist') | Copy-Item -Recurse -Destination (Join-Path $stage 'web')
 Get-ChildItem -LiteralPath (Join-Path $Root 'config') -Filter '*.example.json' | Copy-Item -Destination (Join-Path $stage 'config')
 Get-ChildItem -LiteralPath (Join-Path $Root 'docs') | Copy-Item -Recurse -Destination (Join-Path $stage 'docs')
-foreach ($name in 'README.md','THIRD_PARTY_NOTICES.md','CHANGELOG.md','SECURITY.md') { Copy-Item -LiteralPath (Join-Path $Root $name) -Destination $stage }
+foreach ($name in 'README.md','THIRD_PARTY_NOTICES.md','CHANGELOG.md','SECURITY.md','RELEASE_NOTES.md') { Copy-Item -LiteralPath (Join-Path $Root $name) -Destination $stage }
+Copy-Item -LiteralPath "$Root/config/release.json" -Destination (Join-Path $stage 'config')
 Copy-Item -LiteralPath (Join-Path $Root 'config/runtime-dependencies.json') -Destination (Join-Path $stage 'config')
-Copy-Item -LiteralPath (Join-Path $Root 'audit/phase10/dependencies') -Destination (Join-Path $stage 'notices') -Recurse
+& "$PSScriptRoot/prepare-notices.ps1" -Destination (Join-Path $stage 'notices')
 foreach ($name in 'setup','start','stop','restart','status','production-common','connect-usb','check-usb','disconnect-usb',
     'remove-user-data','adb-common','get-cert-fingerprint','autostart','diagnostics','monitor','benchmark-host') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot "$name.ps1") -Destination (Join-Path $stage 'scripts')
@@ -44,7 +50,7 @@ $manifest = foreach ($file in $files) {
     '{0}  {1}' -f (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant(),$relative
 }
 [IO.File]::WriteAllLines((Join-Path $stage 'SHA256SUMS.txt'),[string[]]$manifest,[Text.UTF8Encoding]::new($false))
-$zip = Join-Path $release 'DEVDECK-1.10.0-rc-windows.zip'
+$zip = Join-Path $release "DEVDECK-$version-windows.zip"
 $temp = "$zip.$([guid]::NewGuid().ToString('N')).tmp"
 try {
     $archive = [IO.Compression.ZipFile]::Open($temp,[IO.Compression.ZipArchiveMode]::Create)

@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "candidate": "1.10.0-rc.3",
+  "baseline": "14f6c14be206ff930fd7d326c071f549ecd1228b",
+  "sourceState": "WORKING_TREE_SNAPSHOT",
+  "tests": {
+    "vitest": 39,
+    "agent": 60,
+    "nativeFormContracts": 8,
+    "tray": 9,
+    "androidJvmPerVariant": 12,
+    "playwright": 24,
+    "backend": 59
+  },
+  "builds": {
+    "androidTestApkAssembly": "PASS",
+    "androidReleaseUnsigned": "PASS",
+    "frontend": "PASS",
+    "agent": "PASS",
+    "backend": "PASS",
+    "androidDebug": "PASS",
+    "tray": "PASS",
+    "innoInstaller": "PASS"
+  },
+  "portableProtocolSmoke": "PASS",
+  "installerInstalled": false,
+  "androidInstalled": false,
+  "physicalTransportTest": "NOT_PERFORMED",
+  "releaseStatus": "NOT READY"
+}

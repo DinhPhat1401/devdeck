@@ -9,11 +9,12 @@ try {
     [IO.File]::WriteAllText("$testRoot/tray/DevDeck.Tray.exe", '')
     Copy-Item "$root/config/production.example.json" "$testRoot/data/production.json"
     $global:devdeckLifecycleCapture = @{}
+    function Get-ScheduledTask { param($TaskPath,$ErrorAction) @() }
     function New-ScheduledTaskAction { param($Execute,$Argument) $global:devdeckLifecycleCapture.action=@{Execute=$Execute;Argument=$Argument}; return 'action' }
     function New-ScheduledTaskTrigger { param([switch]$AtLogOn,$User) return 'trigger' }
     function New-ScheduledTaskPrincipal { param($UserId,$LogonType,$RunLevel) $global:devdeckLifecycleCapture.principal=@{LogonType=$LogonType;RunLevel=$RunLevel}; return 'principal' }
     function New-ScheduledTaskSettingsSet { param($RestartCount,$RestartInterval,$MultipleInstances,$ExecutionTimeLimit,$AllowStartIfOnBatteries,$DontStopIfGoingOnBatteries) $global:devdeckLifecycleCapture.retries=$RestartCount; return 'settings' }
-    function Register-ScheduledTask { param($TaskName,$Action,$Trigger,$Principal,$Settings,[switch]$Force) $global:devdeckLifecycleCapture.registered=$true }
+    function Register-ScheduledTask { param($TaskName,$TaskPath,$Action,$Trigger,$Principal,$Settings,[switch]$Force) $global:devdeckLifecycleCapture.registered=$true }
     & "$testRoot/scripts/autostart.ps1" -Action Install -DataRoot "$testRoot/data"
     if (!$global:devdeckLifecycleCapture.registered -or [IO.Path]::GetFullPath($global:devdeckLifecycleCapture.action.Execute) -ne [IO.Path]::GetFullPath("$testRoot/tray/DevDeck.Tray.exe") -or
         $global:devdeckLifecycleCapture.action.Argument -notmatch '^--autostart --data-root "' -or

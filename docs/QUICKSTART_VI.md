@@ -1,3 +1,7 @@
+Ngôn ngữ (từ rc.4): chọn **Language / Ngôn ngữ → Tiếng Việt** trong Host Windows, Setup hoặc Tray; trên Android/dashboard chọn ở Cài đặt hoặc Kết nối (kể cả trước khi ghép đôi). CPU/GPU/RAM, USB/Wi-Fi, token, Macro/Widget/Profile và tên bạn đặt được giữ nguyên. Không đổi ngôn ngữ của hệ điều hành. Xem LOCALIZATION_REPORT.md cho kết quả build thực tế.
+
+Hướng dẫn build, cài bản test1.10.0-rc.2 và kết nối USB/Wi-Fi: [TEST_INSTALL_GUIDE_VI.md](TEST_INSTALL_GUIDE_VI.md). Trạng thái build thực tế: [UI_REFRESH_REPORT.md](UI_REFRESH_REPORT.md).
+
 # Bắt đầu với DEVDECK
 
 Bản 1.10.0-rc hiện dành cho đánh giá nội bộ, chưa sẵn sàng phát hành công khai. Chưa có APK release được ký bằng danh tính phát hành chính thức; APK unsigned không cài trực tiếp được.

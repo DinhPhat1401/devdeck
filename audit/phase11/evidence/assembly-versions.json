@@ -1,0 +1,10 @@
+[
+  {
+    "assemblyVersion": "1.10.0.0",
+    "component": "agent/DevDeck.Agent.dll"
+  },
+  {
+    "assemblyVersion": "1.10.0.0",
+    "component": "tray/DevDeck.Tray.dll"
+  }
+]

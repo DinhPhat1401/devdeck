@@ -1,0 +1,21 @@
+{
+  "reachableCommits": 10,
+  "scannedBlobs": 1038,
+  "status": "REVIEW_REQUIRED",
+  "findings": [
+    {
+      "path": "audit/phase9/README.md",
+      "blob": "ba26c484f91ef3e7068c6354e176c7860ae470c9",
+      "categories": [
+        "personal-user-directory"
+      ]
+    }
+  ],
+  "affectedCommits": {
+    "audit/phase9/README.md": [
+      "637ddeb036d08d19b969a2c1c5d3a87ab9317895",
+      "b9487d76cef35c43a0340110791be5c0d8309c12"
+    ]
+  },
+  "scope": "Reachable local refs only; pattern review is not proof of absence. No history rewritten and no secrets reproduced."
+}

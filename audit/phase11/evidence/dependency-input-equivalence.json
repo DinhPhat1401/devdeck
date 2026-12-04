@@ -1,0 +1,56 @@
+{
+  "scope": "Advisory scan graphs from first build compared to final unchanged dependency definitions/locks",
+  "files": [
+    {
+      "path": "backend/pom.xml",
+      "sha256": "3d83e921d3a31e95f9a0496dd27bac92c900710a606baf0bb3476da90a36144d",
+      "same": true
+    },
+    {
+      "path": "frontend/package.json",
+      "sha256": "dec34f31bfed60131f9eef2838d0177712c952eff5e600e3032323a169576d1f",
+      "same": true
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "sha256": "be462950f3dc9b933b87cbf427d994d7a9d7458af2a31202410f00c47c788d39",
+      "same": true
+    },
+    {
+      "path": "frontend/android/app/build.gradle",
+      "sha256": "47336b213655793aab31f59b27bb8e932e958588447c5a0319c83f51914e66ca",
+      "same": true
+    },
+    {
+      "path": "frontend/android/variables.gradle",
+      "sha256": "83d502c9ed8fcf1dd4791482067abeedbebae49fafe9cd14a8a1f5891deb0d88",
+      "same": true
+    },
+    {
+      "path": "windows-agent/Directory.Build.props",
+      "sha256": "b60db37c8a7d988d2b26caff7dbf3d023bf8fc5366d5dda210e298ef4e568aae",
+      "same": true
+    },
+    {
+      "path": "windows-agent/src/DevDeck.Agent/packages.lock.json",
+      "sha256": "d8820102cf968664837a7d4220ce956c534805a36eb9fa86a10135fda7771591",
+      "same": true
+    },
+    {
+      "path": "windows-agent/src/DevDeck.Tray/packages.lock.json",
+      "sha256": "a074c9302015a00876a49f0a18a98452b2e16ec1fbe0cc51be1ef21bcf660f47",
+      "same": true
+    },
+    {
+      "path": "windows-agent/tests/DevDeck.Agent.Tests/packages.lock.json",
+      "sha256": "329d0bf71c944b62092a4df0d662e61252cfb33357413fc506d879c8d670c0c4",
+      "same": true
+    },
+    {
+      "path": "windows-agent/tests/DevDeck.Tray.Tests/packages.lock.json",
+      "sha256": "ceba0db7ac48d107f4fc23424560f67084facd170fa741f3ba0a0d7acff4e04e",
+      "same": true
+    }
+  ],
+  "allMatch": true
+}

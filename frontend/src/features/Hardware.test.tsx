@@ -3,9 +3,19 @@ import React from 'react'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { Slider } from './Hardware'
+import { useLanguage } from '../i18n'
 
 beforeEach(() => vi.useFakeTimers())
-afterEach(() => { cleanup(); vi.useRealTimers() })
+afterEach(() => { cleanup(); useLanguage.getState().change('en'); vi.useRealTimers() })
+
+test('a language change preserves one pending slider command without replay', () => {
+  const send = vi.fn()
+  const view = render(<Slider label="Volume" value={30} min={0} busy={false} scope="usb:1" send={send}/>)
+  fireEvent.change(view.getByRole('slider'), { target: { value: '40' } })
+  act(() => useLanguage.getState().change('vi'))
+  act(() => vi.advanceTimersByTime(350))
+  expect(send).toHaveBeenCalledExactlyOnceWith(40)
+})
 
 test('coalesces changes and waits 350ms before dispatching the last requested value', () => {
   const send = vi.fn()

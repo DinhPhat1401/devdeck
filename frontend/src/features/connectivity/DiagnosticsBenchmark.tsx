@@ -1,3 +1,4 @@
+import { useT } from '../../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { api, request } from '../../api'
@@ -12,6 +13,7 @@ function distribution(values: number[]) {
 }
 
 export function DiagnosticsBenchmark() {
+  const t = useT()
   const token = useSession(s => s.token)
   const native = Capacitor.isNativePlatform()
   const phase = useConnection(s => s.state)
@@ -111,22 +113,22 @@ export function DiagnosticsBenchmark() {
   }
   const ready = native ? phase === 'CONNECTED_USB' || phase === 'CONNECTED_WIFI' : !!token && phase === 'CONNECTED_BROWSER'
   return <details className="deck-diagnostics">
-    <summary>Connection benchmark</summary>
-    <p>Uses harmless authenticated probes. A route without samples is unavailable. Switch timing starts at the operator marker.</p>
+    <summary>{t("Connection benchmark")}</summary>
+    <p>{t("Uses harmless authenticated probes. A route without samples is unavailable. Switch timing starts at the operator marker.")}</p>
     <div className="connection-actions">
-      <button disabled={!ready || running} onClick={() => void run()}>{running ? 'Measuring…' : 'Measure latency and cadence'}</button>
+      <button disabled={!ready || running} onClick={() => void run()}>{running ? t("Measuring…") : t("Measure latency and cadence")}</button>
       {native && <button disabled={running || !!marker || !ready} onClick={() => {
         const transport = useConnection.getState().activeTransport
         if (transport === 'usb' || transport === 'wifi') setMarker(transport)
-      }}>{marker ? 'Waiting for another transport…' : 'Mark upcoming transport switch'}</button>}
-      <button onClick={exportResults}>Export sanitized diagnostics</button>
+      }}>{marker ? t("Waiting for another transport…") : t("Mark upcoming transport switch")}</button>}
+      <button onClick={exportResults}>{t("Export sanitized diagnostics")}</button>
     </div>
     {result && <dl>{Object.entries(result).map(([name, value]) => {
       const metrics = value as ReturnType<typeof distribution>
       return <div key={name} className="detail"><dt>{name}</dt><dd>{metrics.samples ?
-        'p50 ' + metrics.p50 + ' · p95 ' + metrics.p95 + ' · p99 ' + metrics.p99 + ' ms (' + metrics.samples + ' samples)' : 'Unavailable'}</dd></div>
+        t("p50 ") + metrics.p50 + t(" · p95 ") + metrics.p95 + t(" · p99 ") + metrics.p99 + t(" ms (") + metrics.samples + t(" samples)") : t("Unavailable")}</dd></div>
     })}</dl>}
-    {Object.entries(switches).map(([name, time]) => <p key={name}>{name}: {time} ms</p>)}
-    {error && <p role="alert">{error}</p>}
+    {Object.entries(switches).map(([name, time]) => <p key={name}>{name}: {time}{t(" ms")}</p>)}
+    {error && <p role="alert">{t(error)}</p>}
   </details>
 }

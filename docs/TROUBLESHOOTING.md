@@ -1,5 +1,7 @@
 # Troubleshooting
 
+Phase11 candidate1.10.0-rc.1 remains NOT READY. Known display503 is RA-101-004 (UInt32 connector overflow), not proof the laptop has no brightness capability; do not retry writes/blindly elevate. Current benchmark401 is RA-101-001; never re-enable static production controller tokens. Task ownership RA-101-002 requires remediation before cleanup/logon validation. Runtime advisories need per-ID triage (RA-101-003). Unsigned release APK is not installable; signature mismatch on update requires stopping and reviewing signing history, not uninstalling to erase data. Do not disable SmartScreen/security/TLS/Firewall. Exact artifacts/signatures/hashes: RELEASE_BUILD_REPORT.md and release-manifest.json.
+
 - **Setup cannot start:** Tray → Setup / Compatibility → Check dependencies. Java21, ASP.NET Core10, Desktop10, PowerShell7.4+ must be available to the current user. Use official links and restart the tray after runtime installation.
 - **Occupied port:** Do not terminate unrelated processes. Use a deliberate separate development profile/ports. Supervisor ownership matches PID/session/start time/path; it refuses unintended duplicate instances.
 - **Missing sensors/battery/GPU/fans:** Unsupported/unknown is normal, not measured zero. GPU polling defaults avoid unnecessary wakeups. Do not elevate the Host or change power plans to make a card appear.

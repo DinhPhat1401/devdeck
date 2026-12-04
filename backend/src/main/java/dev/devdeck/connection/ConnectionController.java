@@ -24,6 +24,7 @@ class ConnectionController {
     @Value("${devdeck.network.certificate-sha256:}") private String certificateSha256;
     private final DeviceCredentialStore credentials;
     private final LanLifecycle lan;
+    @Value("${devdeck.product-version:unknown}") private String productVersion;
     @Value("${devdeck.network.usb-port:8444}") private int usbPort;
 
     @GetMapping("/api/v1/connection/status")
@@ -38,7 +39,7 @@ class ConnectionController {
         } catch (org.springframework.web.server.ResponseStatusException ignored) { }
         String transport = loopback ? (!"legacy".equals(authentication.getName()) && usbTunnelAvailable && request.isSecure() && request.getLocalPort() == usbPort ? "USB" : "LOOPBACK") : "WIFI";
         modes.heartbeat(authentication.getName(), transport);
-        return ApiResponse.ok("Authenticated connection status", new Status(identity.id(), localName(), "1.9.2-rc",
+        return ApiResponse.ok("Authenticated connection status", new Status(identity.id(), localName(), productVersion,
                 "CONNECTED", transport, true, usbTunnelAvailable, Instant.now(), "UP", agentState, certificateSha256, credentials.profile(authentication.getName()), "UNAVAILABLE_GLOBAL_TUNNEL_ONLY"));
     }
 

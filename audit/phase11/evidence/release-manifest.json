@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "product": "DEVDECK",
+  "productVersion": "1.10.0-rc.1",
+  "buildRevision": "14f6c14be206ff930fd7d326c071f549ecd1228b",
+  "sourceState": "WORKING_TREE_SNAPSHOT; baseline plus source-manifest hashes",
+  "sourceManifestSha256": "53b9ddaec1f5e8a2cfcf97767ba82210d5c41bbda63a9b4ee9f410e180563a69",
+  "buildTimestampUtc": "2026-12-03T12:07:15.7782176+00:00",
+  "finalizedTimestampUtc": "2026-12-03T12:12:35.1051865+00:00",
+  "releaseStatus": "NOT READY",
+  "channel": "release-candidate",
+  "publicationApproved": false,
+  "blockingFindings": [
+    "RA-101-001",
+    "RA-101-002",
+    "RA-101-003",
+    "RA-101-004"
+  ],
+  "openGates": [
+    "Physical Wi-Fi/failover/DHCP",
+    "Clean Windows install/upgrade/uninstall/logon",
+    "Fresh Android UI and update validation",
+    "Authorized production signing",
+    "Owner project license",
+    "Mono/native redistribution obligations",
+    "Longer all-component performance and hardware validation"
+  ],
+  "platforms": {
+    "hostExactInstallerSmoke": "NOT_PERFORMED",
+    "androidExactArtifactPhysicalTests": "NOT_PERFORMED",
+    "androidDeclaredMinimum": "API24 (Android7)",
+    "androidTargetSdk": 36,
+    "priorNativeEvidence": "Existing Android14 installation only; not this exact APK",
+    "hostTarget": "Windows 11 x64 interactive user",
+    "otherPlatforms": "NOT_TESTED_OR_UNSUPPORTED; see COMPATIBILITY.md"
+  },
+  "runtimeDependencies": {
+    "schemaVersion": 1,
+    "candidate": "1.10.0-rc.1",
+    "host": {
+      "os": "Windows 11",
+      "architecture": "x64",
+      "interactiveUserRequired": true
+    },
+    "bundledRuntimes": [],
+    "required": [
+      {
+        "id": "java",
+        "major": 21,
+        "architecture": "x64",
+        "distribution": "Owner-selected Java 21 provider; no redistribution assumed",
+        "officialDownload": "https://adoptium.net/temurin/releases/?version=21"
+      },
+      {
+        "id": "aspnet-runtime",
+        "major": 10,
+        "architecture": "x64",
+        "officialDownload": "https://dotnet.microsoft.com/download/dotnet/10.0"
+      },
+      {
+        "id": "desktop-runtime",
+        "major": 10,
+        "architecture": "x64",
+        "officialDownload": "https://dotnet.microsoft.com/download/dotnet/10.0"
+      },
+      {
+        "id": "powershell",
+        "minimum": "7.4",
+        "architecture": "x64",
+        "officialDownload": "https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows"
+      }
+    ],
+    "optional": [
+      {
+        "id": "adb-platform-tools",
+        "purpose": "Explicitly selected physical USB device reverse tunnel; not needed for Wi-Fi-only",
+        "bundled": false,
+        "officialDownload": "https://developer.android.com/tools/releases/platform-tools"
+      },
+      {
+        "id": "usb-driver",
+        "purpose": "Device-vendor driver only when Windows requires it",
+        "bundled": false,
+        "officialDownload": "https://developer.android.com/studio/run/oem-usb"
+      },
+      {
+        "id": "g-helper",
+        "purpose": "Optional compatible ASUS profile hotkeys; version/hotkeys must be explicitly verified",
+        "bundled": false,
+        "officialDownload": "https://github.com/seerge/g-helper"
+      }
+    ],
+    "nativeLibraryReview": "Inspect actual win-x64 package and upstream native notices. No separate VC++ installer was proven necessary in this environment; clean-machine verification remains open. Do not silently install a guessed runtime.",
+    "developmentOnly": [
+      "Node.js",
+      "Maven",
+      ".NET SDK",
+      "Android Studio/SDK",
+      "Gradle wrapper",
+      "Inno Setup compiler"
+    ],
+    "automaticDownloads": false
+  },
+  "buildEnvironment": {
+    "java": "java version \"21.0.11\" 2026-04-21 LTS\r\nJava(TM) SE Runtime Environment (build 21.0.11+9-LTS-211)\r\nJava HotSpot(TM) 64-Bit Server VM (build 21.0.11+9-LTS-211, mixed mode, sharing)",
+    "node": "v24.16.0",
+    "dotnetSdk": "10.0.404",
+    "maven": "Apache Maven 3.9.11 (3e54c93a704957b63ee3494413a2b544fd3d825b)",
+    "powerShell": "7.6.9",
+    "os": "Microsoft Windows 10.0.26300",
+    "architecture": "X64",
+    "androidPlatform": 36,
+    "androidBuildTools": "36.0.0",
+    "gradle": "8.14.3",
+    "nodeRequiredAtRuntime": false
+  },
+  "commands": [
+    "check-release-version.ps1",
+    "prepare-release-source.ps1",
+    "dotnet restore --locked-mode (solution and Tray)",
+    "build.ps1 (all required tests and Android; no reuse/skip)",
+    "build-installer.ps1",
+    "package-review.mjs",
+    "finalize-release.ps1"
+  ],
+  "artifacts": [
+    {
+      "name": "DEVDECK-1.10.0-rc.1-debug.apk",
+      "sizeBytes": 5839535,
+      "sha256": "8e82b69eccc017990de3bedd58a80daa773d76a74eebeb81bfb5fb81ce8c2e30",
+      "signingStatus": "VERIFIED_DEBUG_TEST_IDENTITY",
+      "android": {
+        "targetSdk": 36,
+        "versionName": "1.10.0-rc.1",
+        "applicationId": "com.devdeck.app",
+        "webviewMinimum": 111,
+        "freshInstallSmoke": "NOT_PERFORMED",
+        "bundledAssets": true,
+        "declaredMinSdk": 24,
+        "remoteServerUrl": false,
+        "signerCertificateSha256": "1060ea878957c4b28f308c3a5ee31d5c2079a739e5058b46eb41ce2389431e3f",
+        "releaseCleartext": "DEBUG_VARIANT",
+        "physicallyVerifiedVersionsForThisArtifact": [],
+        "versionCode": 12
+      }
+    },
+    {
+      "name": "DEVDECK-1.10.0-rc.1-release-unsigned.apk",
+      "sizeBytes": 4564323,
+      "sha256": "a94c7905903ed88b527244cd21ee3b8e8fa1aecd4bbc40e1922ae07775fcdf93",
+      "signingStatus": "UNSIGNED_NOT_INSTALLABLE",
+      "android": {
+        "targetSdk": 36,
+        "versionName": "1.10.0-rc.1",
+        "applicationId": "com.devdeck.app",
+        "webviewMinimum": 111,
+        "freshInstallSmoke": "NOT_PERFORMED",
+        "bundledAssets": true,
+        "declaredMinSdk": 24,
+        "remoteServerUrl": false,
+        "signerCertificateSha256": null,
+        "releaseCleartext": false,
+        "physicallyVerifiedVersionsForThisArtifact": [],
+        "versionCode": 12
+      }
+    },
+    {
+      "name": "DEVDECK-1.10.0-rc.1-windows.zip",
+      "sizeBytes": 36520377,
+      "sha256": "95591512a42e42156d52343553266aa27e41c1b0ca32ec7e6b4d84451e20adac",
+      "signingStatus": "NOT_APPLICABLE",
+      "android": null
+    },
+    {
+      "name": "DEVDECK-Setup-v1.10.0-rc.1.exe",
+      "sizeBytes": 36398090,
+      "sha256": "1e98623ec8cb2a56c8e24f07a1903bedbe9ed2dab182fe0288d060890edba621",
+      "signingStatus": "NotSigned",
+      "android": null
+    }
+  ],
+  "integrityNote": "Checksums verify bytes; they do not replace trusted signatures or authenticated distribution. Re-finalize after authorized signing or any artifact change. No byte-for-byte reproducibility demonstrated."
+}

@@ -1,4 +1,33 @@
-# Current release gate — Phase 10.1
+# Current candidate — English/Vietnamese UI, 1.10.0-rc.4
+
+2026-12-04: full build PASS (backend59/Agent60/Tray9/frontend43/Playwright27; Android12 JVM tests per variant). Exact ZIP protocol/lifecycle smoke and packaged Tray18 locale assertions/eight form contracts PASS. Installer/APK installation and physical transport remain NOT PERFORMED. Windows installer unsigned; debug APK test-signed; release APK unsigned/non-installable. Actual artifact hashes/signatures and source provenance: [LOCALIZATION_REPORT.md](LOCALIZATION_REPORT.md). Public release NOT READY: independent Spring maintenance review, physical/clean lifecycle, production signing and license/native obligations remain open. Previous candidate reports below are historical. No commit/push/install/publication.
+
+---
+# Current candidate — native Windows/mobile UX (1.10.0-rc.3)
+
+**NOT READY for public release.** Full source builds/tests, exact portable ZIP protocol/lifecycle smoke and eight packaged native form contracts PASS. Host Overview and all native management surfaces are included with the mobile refresh. See WINDOWS_HOST_UX_REPORT.md for exact artifact paths/hashes/signing/verification scope. Actual installer/APK installation, logon, multi-DPI/high-contrast and physical phone/transport acceptance remain unverified. Independent Spring maintenance review, production signing, project license and native/Mono redistribution gates remain open. No publication, real startup/firewall change or automatic install occurred.
+
+---
+
+# Current UI candidate — 1.10.0-rc.2
+
+**NOT READY.** The resumed remediation is being packaged together with Windows/mobile presentation improvements. See UI_REFRESH_REPORT.md for actual current-build results; older candidates do not establish this checkpoint. Independent advisory review, physical gates, authorized signing, project license and native redistribution obligations remain open.
+
+---
+
+# Current release gate — Phase 11 resumed remediation
+
+**NOT READY.** See [PHASE11_RESUME_REPORT.md](PHASE11_RESUME_REPORT.md). Three source findings have targeted regression evidence (benchmark grant, task ownership, WMI discovery/control); actual internal brightness readback/restoration passes.19 advisory IDs no longer match after compatible patches;2 Spring conditional matches still require independent review/maintenance decision. Source fixes are **not included** in the preserved1.10.0-rc.1 distribution files. Required signing/license/native clearance, clean install/logon, fresh APK and physical connectivity/hardware/stability gates remain open. No next phase, source push, release upload or publication.
+
+---
+
+# Historical release gate — Phase 11 preparation
+
+**NOT READY.** User explicitly authorized candidate/publication preparation despite open Phase10.1 gates; this does not close any gate or authorize stable publication. Phase10.1 audit pushed as14f6c14; Phase11 working source prepares1.10.0-rc.1/code12. See RELEASE_BUILD_REPORT.md, ../RELEASE_NOTES.md and PUBLICATION_CHECKLIST.md. No product fixes, signing identity/license selection, exact installer/Android installation, tag or upload. The four findings, required physical/clean-install/security/licensing/signing acceptance remain open. Builds may produce clearly labelled candidates only.
+
+---
+
+# Historical release gate — Phase 10.1
 
 **NOT READY.** Audited and explicitly pushed Phase10 baseline637ddeb; Phase10.1 verification files remain uncommitted. See [13 gates](RELEASE_GATE_REPORT.md), [acceptance](FINAL_ACCEPTANCE_REPORT.md), [independent re-audit](FINAL_REAUDIT.md) and [security](FINAL_SECURITY_VALIDATION.md). Fresh builds pass but four new findings and mandatory physical/signing/license/install gaps remain. Display discovery fails on the actual laptop; no brightness write was attempted. Do not distribute the unsigned candidates in `dist/phase101` as an approved release. Do not proceed to Phase11 before controlled remediation and affected re-verification.
 

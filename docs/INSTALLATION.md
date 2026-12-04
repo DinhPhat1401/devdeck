@@ -1,4 +1,10 @@
-# Installation — 1.10.0-rc evaluation candidate
+# Installation — 1.10.0-rc.4 evaluation candidate
+
+Current candidate: Android code15. Patched source and UI refresh are described in UI_REFRESH_REPORT.md; exact artifacts are accepted only after its recorded build/smoke results. Earlier rc.1 results below are historical. NOT READY: independent Spring maintenance review, physical installation/connectivity, signing and legal gates remain open. Installer compilation does not mean installation verification.
+
+# Installation — 1.10.0-rc.1 evaluation candidate
+
+Phase11 is **NOT READY**, not a stable public download. Exact candidates/hashes/signatures are in RELEASE_BUILD_REPORT.md and generated release-manifest.json. Current installer is unsigned and release APK unsigned/not directly installable; use only an authorized isolated evaluation environment. Never disable SmartScreen or Android protections. Clean installer/GUI/upgrade/uninstall/logon and this exact new Android installation are NOT VERIFIED. The normal installation flow below describes intended functionality; it does not mark those tests PASS. Historical Phase10.1 findings below predate the source remediation; consult PHASE11_RESUME_REPORT.md. Physical startup/cleanup acceptance is still unverified. Current application version1.10.0-rc.4 / Android code15 supersedes historical version/code mentions below; identifiers/data/signing identity are preserved.
 
 Public distribution remains blocked by RELEASE_READINESS.md. Verify provenance, SHA-256 and signing status before executing any candidate.
 
@@ -14,7 +20,7 @@ G-Helper/drivers are not installed or required. Optional ASUS integration needs 
 
 ## Android Controller
 
-Install a legitimately signed APK from a trusted source. The RC supplies a debug APK for authorized testing and an unsigned release artifact; unsigned release is not directly installable. Package `com.devdeck.app`, versionName `1.10.0-rc`, versionCode `11` remain stable. Compatible updates require the same signing identity and appropriate version code. Do not uninstall merely to hide a signature mismatch.
+Install a legitimately signed APK from a trusted source. The RC supplies a debug APK for authorized testing and an unsigned release artifact; unsigned release is not directly installable. Package `com.devdeck.app`, versionName `1.10.0-rc.4`, versionCode `15` remain stable. Compatible updates require the same signing identity and appropriate version code. Do not uninstall merely to hide a signature mismatch.
 
 Follow normal Android sideload prompts; enable installation only from the intended trusted source when needed. No root is required. USB debugging is for ADB reverse, not Wi-Fi-only operation. See PAIRING.md and RELEASE_GUIDE.md for current developer-verification requirements; do not bypass protections.
 

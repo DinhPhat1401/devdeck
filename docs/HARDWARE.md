@@ -1,3 +1,9 @@
+# Current Phase11 source hardware verification
+
+Resumed targeted fix: real internal WMI discovery now handles UInt32 INTERNAL without overflow; missing/unexpected technology types remain unknown. On the original laptop, a private patched-component overlay verified public API brightness68→67/readback67→restore68. An initial follow-up failure exposed omitted WMI output; explicit nonzero codes still reject and missing output only permits success when actual readback matches. Agent60 tests PASS. No audio, external brightness, G-Helper, microphone/media or unsafe controls repeated. Existing1.10.0-rc.1 installer/APKs/ZIP predate these fixes; other hardware/sensors/monitors are not certified by this one-panel test. See PHASE11_RESUME_REPORT.md and audit/phase11/resume/live-regression.json. No new release is approved.
+
+---
+
 # Phase 10 hardware independence
 
 The ASUS K6502VU is a development/validation target, not a universal prerequisite. Optional ASUS performance integration first checks WMI manufacturer and stays UNKNOWN if detection fails, UNSUPPORTED on non-ASUS, or DISABLED_BY_CONFIGURATION until verified. Ordinary audio/display/media/app startup requires no G-Helper. No third-party utility/driver, EC write, power-plan change or automatic elevation is introduced.

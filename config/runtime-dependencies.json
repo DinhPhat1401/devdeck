@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidate": "1.10.0-rc",
+  "candidate": "1.10.0-rc.4",
   "host": { "os": "Windows 11", "architecture": "x64", "interactiveUserRequired": true },
   "bundledRuntimes": [],
   "required": [

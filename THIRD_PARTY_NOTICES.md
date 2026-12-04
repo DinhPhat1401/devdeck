@@ -1,6 +1,8 @@
 # DEVDECK third-party notices
 
-Candidate: 1.10.0-rc. This document does not grant a license to DEVDECK's own source. The owner has not selected a project license. Public distribution is blocked pending the release review in docs/RELEASE_READINESS.md.
+Resumed Phase11 source uses refreshed evidence at `audit/phase11/resume/dependencies`:549 resolved components/229 retained license texts after Jackson2.21.7/Tomcat10.1.59/Log4j2.25.5. Older candidate artifacts retain their original notices/bytes. The missing Mono.Posix exact metadata and MPL/LGPL/native/source obligations below remain unresolved; regeneration is not legal clearance. Owner project license remains pending.
+
+Candidate: 1.10.0-rc.1. This document does not grant a license to DEVDECK's own source. The owner has not selected a project license. Public distribution is blocked pending docs/RELEASE_READINESS.md. Phase11 preserves exact upstream notices and existing dependency evidence; no new third-party runtime is redistributed or legal clearance implied. Mono.Posix/native and corresponding-source obligations below remain open. MIT (permissive attribution) and Apache-2.0 (additional patent/NOTICE provisions) are options for owner review, not applied licenses; dependency compatibility and contributor rights still need review. A public repository alone does not grant broad reuse rights: [GitHub's license guidance](https://choosealicense.com/no-permission/). This inventory is not a definitive legal opinion.
 
 Resolved package versions, origins, declarations and retained upstream copyright/license texts are in `notices/inventory.json`, `notices/sbom.cdx.json`, `notices/licenses/` and `notices/upstream/` in the Windows candidate. The source locations are `audit/phase10/dependencies/`. Android bundles the same evidence under `assets/public/notices/`. These inventories include build/test tools as well as runtime libraries; inclusion in the inventory does not mean a tool is bundled. Content-addressed filenames are mapped to components by inventory.json.
 
@@ -28,3 +30,5 @@ Windows system fonts are referenced by family and are not copied into the packag
 A project license requires explicit owner approval. MIT is simpler and permissive; Apache-2.0 adds an express patent grant and notice requirements. Neither overrides third-party MPL/LGPL obligations. No LICENSE file has been created or applied by Phase 10.
 
 The candidate installer is generated with unmodified Inno Setup 7.1.1. Its runtime copyright/site notices must remain intact; upstream/inno-setup-license.txt preserves the compiler package license. The compiler itself is not bundled. Review the owner's intended use and current official terms at https://jrsoftware.org/ before public distribution.
+
+The Windows DEVDECK matrix icon is original project vector geometry (audit/phase11/ui-preview/BrandAsset.cs), not a third-party asset. Windows Segoe UI/Consolas are referenced as installed system fonts, not redistributed. Project license selection remains owner-pending.

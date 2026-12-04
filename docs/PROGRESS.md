@@ -1,3 +1,57 @@
+# Phase 11 — English/Vietnamese UI maintenance (2026-12-04)
+
+Candidate1.10.0-rc.4/code15 implements local live language choice for Windows Host/Tray/Setup and dashboard/Android, including pre-pairing access and accessible metadata. Technical identifiers, names, inputs, permissions, credentials and transport behavior are preserved. No new runtime dependency/cloud service or next phase.
+
+Full rc.4 build PASS: backend59/Agent60/Tray9/frontend43/Playwright27; Android12 JVM tests per debug/release variant, all assemblies, lint/strict TS/production frontend and Inno EXE PASS. Exact ZIP protocol/lifecycle smoke and packaged Tray DLL18 language assertions/eight form contracts PASS. Development filesystem boundary and646-entry catalog/static-key coverage PASS. Isolated Vietnamese Host rendering reviewed. No installer/APK installation, real hardware controls, startup/firewall changes or physical transport testing. See LOCALIZATION_REPORT.md for actual paths, sizes, hashes, signing and source provenance; LOCALIZATION.md for language selection. Prior candidates/backups retained; NOT READY security/physical/signing/license gates remain open. No commit/push/publication.
+
+---
+
+# Phase 11 — rc.3 Host/mobile UX checkpoint completed (2026-12-03)
+
+Full build PASS: backend59 / Agent60 / Tray9 / Vitest39 / Playwright24; Android12 JVM tests per variant, debug/release/instrumentation APK assembly, frontend lint/strict TS and Inno EXE compile PASS. Exact rc.3 ZIP protocol/lifecycle smoke and eight native form contracts on its packaged DLL PASS. Candidate artifacts, sizes/hashes/signatures and source provenance: [WINDOWS_HOST_UX_REPORT.md](WINDOWS_HOST_UX_REPORT.md). No installer or APK was installed. Prior rc.2 and the user's rc.1 backup remain intact.
+
+Native Host Overview, grouped Tray/activation, eight management screens, explicit temporary browser access, default-disabled/busy/error states, original Windows icon and mobile/browser access separation are implemented. Shared monitoring cadence/hardware providers remain unchanged. UI previews use isolated callbacks/profile/ports; no real pairing, startup/firewall or control mutation. All remaining physical/security/signing/license gates stay OPEN; **NOT READY** for public distribution. No next phase, commit, push or publication. [Test installation/connection guide](TEST_INSTALL_GUIDE_VI.md).
+
+---
+
+# Phase 11 — complete native Host UX continuation (2026-12-03)
+
+Owner expanded scope to the installed Windows Host UI. Source candidate1.10.0-rc.3/code14 now includes Host Overview, single-window activation, grouped Tray, eight native management screens, explicit short-lived browser access UI, safe default states, original Windows icon and Android/browser access separation. Existing supervisor, owner approval, credential storage and hardware providers are retained. Source build/eight-form contracts and two Settings tests PASS; full new build/exact artifact gates are pending. See WINDOWS_HOST_UX_REPORT.md. No next phase, automatic install/startup/firewall change, commit/push or publication.
+
+Prior rc.2 build is completed and retained: backend59/Agent60/Tray9/Vitest37/Playwright24/Android12 per variant, installer compile and exact portable ZIP smoke PASS. See UI_REFRESH_REPORT.md. NOT READY remains: independent security/maintenance review, required physical installation/connectivity, authorized signing and licensing.
+
+---
+
+# Phase 11 — Windows/mobile UI and rebuilt test candidate (2026-12-03)
+
+Presentation maintenance continues in Phase11; no next phase or publication. Candidate1.10.0-rc.2/code13 preserves identifiers, data and assembly identity. Shared native DPI/dark theme, scrollable setup content, responsive dashboard, portrait touch navigation and memoized resource cards are implemented. No auth/transport/hardware feature change. See [UI_REFRESH_REPORT.md](UI_REFRESH_REPORT.md) and [Vietnamese test installation/connection guide](TEST_INSTALL_GUIDE_VI.md).
+
+Current fresh run: lint/Vitest37/Playwright24/backend59/Agent60/Tray9 and script regressions PASS. Android debug/release assembly and12 JVM tests per variant PASS; installer/final candidate integrity and exact-package smoke still being verified. First packaging attempt failed one cold-render keyboard test; fixture readiness fixed without skipping its focus assertion. Native six-form contracts and isolated setup visual review PASS; physical Android UI, installer installation and multiple DPI/high-contrast configurations remain unverified. Existing backup candidate retained. No automatic install/startup/firewall/commit/push/signing/publication.
+
+**NOT READY:** independent Spring maintenance review, required physical transport/clean lifecycle, production signing and licensing gates remain open. Full artifact results will be appended on completion.
+
+---
+
+# Phase 11 — resumed prerequisite remediation (2026-12-03)
+
+Last completed delivery checkpoint remains the earlier1.10.0-rc.1 build/exact ZIP smoke. Resume continued from unresolved release prerequisites, preserving all existing Phase11 edits and artifacts. **NOT READY**, no next phase/commit/push/deployment/publication.
+
+RA-101-001 fixed: short-lived owner-issued benchmark grant/renewal, mocked negative/restoration guards and actual three-mode diagnostics with preference restoration PASS. RA-101-002 fixed in source: installation/profile/principal/action ownership checked before task mutations;40 foreign mutations rejected and owned/absent/query-failure/lifecycle mocks PASS; no real Task Scheduler changes. RA-101-004 discovery fixed: UInt32/Int32 conversion and unknown types covered; Agent60/60 PASS. Live control uncovered an additional omitted WMI output-object failure; fixed with explicit-status handling and mandatory readback. Actual public API internal brightness68→67→restore68 PASS. Audio and other controls were not repeated.
+
+Compatible Jackson2.21.7/Tomcat10.1.59/Log4j2.25.5 patches: backend clean verify58 PASS plus1 separate new runtime view-configuration test PASS. Fresh OSV144 queries/zero errors:19 of21 IDs no longer match;2 Spring6.2.19 conditional advisories remain on1 package. Vendor prerequisites are absent in reviewed current configuration; independent review/maintenance decision remains OPEN (no major framework upgrade or commercial download). Regenerated549-component inventory/229 license texts; Mono/native obligations and owner license remain unresolved. Packaging selects/checks fresh evidence.
+
+Private patched-component overlay passed benchmark, discovery, actual brightness/readback/restoration and TLS/owner/SSE/revoke regressions; it is **not a new release build**. Existing installer/APKs/ZIP remain unchanged pre-remediation artifacts, not evidence these fixes shipped. Frontend/Android/Tray verified unchanged work was not rebuilt/retested. Signing, clean installation/logon/upgrade/uninstall, exact fresh APK and physical Wi-Fi/failover/multi-device/monitor/long-performance gates remain open. See [PHASE11_RESUME_REPORT](PHASE11_RESUME_REPORT.md) and `audit/phase11/resume/` for actual evidence/remaining checkpoint.
+
+---
+
+# Phase 11 — candidate/publication preparation (historical checkpoint)
+
+Phase10.1 explicitly pushed as14f6c14be206ff930fd7d326c071f549ecd1228b before this work. Phase11 retains **NOT READY** and implements release engineering only:1.10.0-rc.1/code12 version alignment, NuGet locks/SDK pin/Gradle integrity, existing-build orchestration, real APK/signature/manifest/hash validation, candidate CI, public README/release notes and owner publication checklist. Product findings RA-101-001–004 are unchanged. No tag/release/upload/visibility change, new signing key/project license, working-machine install/startup/firewall modification or hardware control is part of this checkpoint. Actual new build results/artifacts are recorded in RELEASE_BUILD_REPORT.md after execution; earlier counts below remain historical. Phase11 changes are not automatically committed/pushed.
+
+Final build completed: backend58, Agent47, Tray9, Vitest37, Playwright21, Android12 JVM/variant PASS; full production packages and installer compile PASS. Exact final ZIP portable protocol/lifecycle/API+SBOM version smoke PASS; no installer/APK installation or physical Wi-Fi/USB switch. First candidate preserved privately, then full build repeated for API/SBOM metadata correction. Actual final candidates/manifest/checksums in `dist/release/1.10.0-rc.1`. Fresh dependency scan still21 JVM advisory IDs/five packages; npm/NuGet scopes report none. CI syntax checks pass, remote CI NOT RUN. Report/notices/owner checklist ready as evaluation preparation; stable publication remains blocked.
+
+---
+
 # Phase 10.1 — final verification (2026-12-03)
 
 Phase10 explicitly committed/pushed as637ddeb before this verification. **NOT READY**; no product fixes, audit commit/push, publication, real startup/firewall mutation or software install/uninstall. New audit harnesses/evidence in `audit/phase101/`; required five final reports and nine-batch Vietnamese physical guide added. Baseline backend58/Agent47/Tray9/Vitest37/Playwright21, Android12 JVM tests per variant and all production builds pass. Supplemental backend5 and existing-install phone native6 pass; real display-provider assertion1 FAIL. Live two-client TLS revoke/cleanup and packaged lifecycle pass.

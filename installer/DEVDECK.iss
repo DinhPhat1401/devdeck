@@ -8,11 +8,11 @@
 [Setup]
 AppId=DEVDECK.Host
 AppName=DEVDECK Host
-AppVersion=1.10.0-rc
+AppVersion=1.10.0-rc.4
 DefaultDirName={localappdata}\Programs\DEVDECK Host
 DefaultGroupName=DEVDECK Host
 OutputDir={#InstallerOutput}
-OutputBaseFilename=DEVDECK-Setup-v1.10.0-rc
+OutputBaseFilename=DEVDECK-Setup-v1.10.0-rc.4
 ArchitecturesAllowed=x64os
 ArchitecturesInstallIn64BitMode=x64os
 MinVersion=10.0.22000
@@ -20,6 +20,7 @@ PrivilegesRequired=lowest
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=..\windows-agent\src\DevDeck.Tray\Assets\devdeck.ico
 CloseApplications=no
 RestartApplications=no
 UninstallDisplayIcon={app}\tray\DevDeck.Tray.exe

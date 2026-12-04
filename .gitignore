@@ -3,6 +3,7 @@
 target/
 node_modules/
 dist/
+release/
 bin/
 obj/
 playwright-report/
@@ -30,3 +31,7 @@ secrets.dpapi.json
 production.json
 operator-token*
 frontend/public/notices/
+
+# Local UI language preference (no runtime personal settings in source/packages)
+ui-language.json
+ui-language.json.*.tmp

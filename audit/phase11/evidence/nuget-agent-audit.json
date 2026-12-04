@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "parameters": "--vulnerable --include-transitive",
+  "sources": [
+    "https://api.nuget.org/v3/index.json"
+  ],
+  "projects": [
+    {
+      "path": "P:/DevDeck/.tools/phase11-source-dab6668ae23f44d5971a7ef9dfdeb18a/windows-agent/src/DevDeck.Agent/DevDeck.Agent.csproj"
+    },
+    {
+      "path": "P:/DevDeck/.tools/phase11-source-dab6668ae23f44d5971a7ef9dfdeb18a/windows-agent/tests/DevDeck.Agent.Tests/DevDeck.Agent.Tests.csproj"
+    },
+    {
+      "path": "P:/DevDeck/.tools/phase11-source-dab6668ae23f44d5971a7ef9dfdeb18a/windows-agent/tests/DevDeck.Tray.Tests/DevDeck.Tray.Tests.csproj"
+    }
+  ]
+}

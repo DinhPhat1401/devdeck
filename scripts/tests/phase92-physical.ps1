@@ -6,7 +6,7 @@ $ErrorActionPreference = 'Stop'
 $workspace = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 . "$workspace/scripts/production-common.ps1"
 if (!$AgentDll) { $AgentDll = "$workspace/.tools/phase92-agent/bin/DevDeck.Agent/release/DevDeck.Agent.dll" }
-if (!$BackendJar) { $BackendJar = "$workspace/backend/target/backend-0.1.0.jar" }
+if (!$BackendJar) { $BackendJar = "$workspace/backend/target/backend.jar" }
 if (!$MainApk) { $MainApk = "$workspace/frontend/android/app/build/outputs/apk/debug/app-debug.apk" }
 if (!$TestApk) { $TestApk = "$workspace/frontend/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk" }
 foreach ($path in @($AdbPath,$AgentDll,$BackendJar,$MainApk,$TestApk)) { if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw 'Build the isolated fixture components and APKs first.' } }

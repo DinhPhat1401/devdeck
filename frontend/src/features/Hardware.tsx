@@ -1,3 +1,4 @@
+import { useT } from '../i18n'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -20,6 +21,7 @@ export function Slider(props: SliderProps) {
   return <SliderInput key={`${props.scope ?? ''}:${props.busy}`} {...props}/>
 }
 function SliderInput({ label, value, min, send, busy, scope = '' }: SliderProps) {
+  const t = useT()
   const [draft, setDraft] = useState<number | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const current = useRef({ busy, scope })
@@ -28,7 +30,7 @@ function SliderInput({ label, value, min, send, busy, scope = '' }: SliderProps)
     clearTimeout(timer.current)
     return () => clearTimeout(timer.current)
   }, [busy, scope])
-  return <label className="block py-3"><strong>{label}</strong> · {value}%{draft !== null && <small> · Requested {draft}%</small>}
+  return <label className="block py-3"><strong>{label}</strong> · {value}%{draft !== null && <small>{t(" · Requested ")}{draft}%</small>}
     <input className="block min-h-11 w-full accent-blue-400" type="range" min={min} max={100} aria-label={label}
       value={draft ?? value} disabled={busy} onChange={e => {
         const next = Number(e.target.value)
@@ -42,6 +44,7 @@ function SliderInput({ label, value, min, send, busy, scope = '' }: SliderProps)
       }}/></label>
 }
 export function Hardware({ compact }: { compact: boolean }) {
+  const t = useT()
   const token = useSession(s => s.token)
   const sessionVersion = useSession(s => s.version)
   const generation = useConnection(s => s.generation)
@@ -79,34 +82,34 @@ export function Hardware({ compact }: { compact: boolean }) {
   }
   const a = audio.isError ? undefined : audio.data
   const panels = displays.isError ? undefined : displays.data
-  const absent = !token ? 'Device access required' : !canControl ? 'Waiting for an authenticated connection' : 'Hardware unavailable'
+  const absent = t(!token ? 'Device access required' : !canControl ? 'Waiting for an authenticated connection' : 'Hardware unavailable')
   return <>
     {a?.volume != null ? <><small>{a.devices.find(d => d.id === a.defaultId)?.name}</small>
-      <Slider key={`${scope}:${a.defaultId}:${canControl}`} label="Master volume" value={a.volume} min={0} busy={write.isPending || !canControl}
+      <Slider key={`${scope}:${a.defaultId}:${canControl}`} label={t("Master volume")} value={a.volume} min={0} busy={write.isPending || !canControl}
         scope={scope} send={volume => dispatch({ kind: 'volume', value: volume })}/>
       {a.muted !== null && <button className="min-h-11 px-3" disabled={write.isPending || !canControl} aria-pressed={a.muted}
-        onClick={() => dispatch({ kind: 'mute', value: !a.muted })}>{a.muted ? 'Unmute' : 'Mute'}</button>}
-    </> : <DisabledControl icon={Volume2} title="Master volume" detail={audio.error?.message ?? absent}/>}
-    {!compact && a?.devices.map(d => <div key={d.id} className="detail">{d.name}{d.id === a.defaultId && <small>Default playback</small>}</div>)}
-    {!compact && <section className="detail-group"><strong>Application audio</strong>
+        onClick={() => dispatch({ kind: 'mute', value: !a.muted })}>{a.muted ? t("Unmute") : t("Mute")}</button>}
+    </> : <DisabledControl icon={Volume2} title={t("Master volume")} detail={audio.error?.message ?? absent}/>}
+    {!compact && a?.devices.map(d => <div key={d.id} className="detail">{d.name}{d.id === a.defaultId && <small>{t("Default playback")}</small>}</div>)}
+    {!compact && <section className="detail-group"><strong>{t("Application audio")}</strong>
       {sessions.data?.capability.available ? sessions.data.sessions.length ? sessions.data.sessions.map(session =>
         <div className="detail" key={session.id}><small>{session.displayName} · {session.processName}</small>
-          <Slider key={`${scope}:${session.id}:${canControl}`} scope={scope} label={`Volume · ${session.displayName}`} value={session.volume} min={0} busy={write.isPending || !canControl}
-            send={value => dispatch({ kind: 'session', id: session.id, value })}/></div>) : <small>No active playback sessions</small> :
+          <Slider key={`${scope}:${session.id}:${canControl}`} scope={scope} label={t('Volume · {0}', session.displayName)} value={session.volume} min={0} busy={write.isPending || !canControl}
+            send={value => dispatch({ kind: 'session', id: session.id, value })}/></div>) : <small>{t("No active playback sessions")}</small> :
         <small>{sessions.data?.capability.reason ?? sessions.error?.message ?? absent}</small>}
     </section>}
     {!compact && (microphone.data?.capability.available && microphone.data.muted !== null ?
-      <div className="detail"><Mic size={17}/><span>{microphone.data.defaultDevice?.name ?? 'Default microphone'}</span>
+      <div className="detail"><Mic size={17}/><span>{microphone.data.defaultDevice?.name ?? t("Default microphone")}</span>
         <button className="min-h-11 px-3" disabled={write.isPending || !canControl} aria-pressed={microphone.data.muted}
           onClick={() => dispatch({ kind: 'microphone', value: !microphone.data!.muted })}>
-          {microphone.data.muted ? 'Unmute microphone' : 'Mute microphone'}</button></div> :
-      <DisabledControl icon={Mic} title="Microphone mute" detail={microphone.data?.capability.reason ?? microphone.error?.message ?? absent}/>)}
+          {microphone.data.muted ? t("Unmute microphone") : t("Mute microphone")}</button></div> :
+      <DisabledControl icon={Mic} title={t("Microphone mute")} detail={microphone.data?.capability.reason ?? microphone.error?.message ?? absent}/>)}
     {panels?.length ? panels.map(p => p.writable && p.brightness !== null ?
-      <Slider key={`${scope}:${p.id}:${canControl}`} scope={scope} label={`${p.kind === 'external' ? 'External' : 'Internal'} display brightness · ${p.name ?? p.id}`} value={p.brightness} min={p.minimum} busy={write.isPending || !canControl}
+      <Slider key={`${scope}:${p.id}:${canControl}`} scope={scope} label={t(p.kind === 'external' ? 'External display brightness · {0}' : 'Internal display brightness · {0}', p.name ?? p.id)} value={p.brightness} min={p.minimum} busy={write.isPending || !canControl}
         send={brightness => dispatch({ kind: 'brightness', id: p.id, value: brightness })}/> :
-      <DisabledControl key={p.id} icon={Sun} title={`${p.kind === 'external' ? 'External' : 'Internal'} display brightness · ${p.name ?? p.id}`} detail={p.reason ?? (p.brightness == null ? 'Unsupported' : p.brightness + '% · Read only')}/>) :
-      <DisabledControl icon={Sun} title="Display brightness" detail={displays.error?.message ?? absent}/>}
-    {write.isPending && <small role="status">Checking device state…</small>}
-    {write.isError && <p role="alert">Change unconfirmed. {write.error.message}</p>}
+      <DisabledControl key={p.id} icon={Sun} title={t(p.kind === 'external' ? 'External display brightness · {0}' : 'Internal display brightness · {0}', p.name ?? p.id)} detail={p.reason ?? (p.brightness == null ? t('Unsupported') : p.brightness + '% · ' + t('Read only'))}/>) :
+      <DisabledControl icon={Sun} title={t("Display brightness")} detail={displays.error?.message ?? absent}/>}
+    {write.isPending && <small role="status">{t("Checking device state…")}</small>}
+    {write.isError && <p role="alert">{t("Change unconfirmed. ")}{write.error.message}</p>}
   </>
 }

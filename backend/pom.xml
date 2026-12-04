@@ -8,9 +8,13 @@
   </parent>
   <groupId>dev.devdeck</groupId>
   <artifactId>backend</artifactId>
-  <version>0.1.0</version>
+  <version>1.10.0-rc.4</version>
   <properties>
     <java.version>21</java.version>
+    <!-- Compatible patch lines for RA-101-003; retain the project's Boot3.5 architecture. -->
+    <jackson-bom.version>2.21.7</jackson-bom.version>
+    <tomcat.version>10.1.59</tomcat.version>
+    <log4j2.version>2.25.5</log4j2.version>
     <project.build.outputTimestamp>2026-01-01T00:00:00Z</project.build.outputTimestamp>
   </properties>
   <dependencies>
@@ -48,6 +52,7 @@
     </dependency>
   </dependencies>
   <build>
+    <finalName>backend</finalName>
     <testResources>
       <testResource><directory>src/test/resources</directory></testResource>
       <testResource><directory>../contracts</directory><targetPath>contracts</targetPath></testResource>

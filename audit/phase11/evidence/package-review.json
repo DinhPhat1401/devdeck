@@ -1,0 +1,6 @@
+{
+  "scope": "Extracted Windows candidate text/config paths; limited pattern review, not proof of secret absence.",
+  "files": 700,
+  "status": "NO_PATTERN_FINDINGS",
+  "findings": []
+}

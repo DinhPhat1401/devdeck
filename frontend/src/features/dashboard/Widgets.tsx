@@ -1,3 +1,4 @@
+import { useT } from '../../i18n'
 import { memo, useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
@@ -53,10 +54,12 @@ export function metricValue(widget: Widget, metrics?: Metrics): string | null {
 }
 
 function Unavailable({ message = 'Unavailable' }: { message?: string }) {
-  return <small>{message}</small>
+  const t = useT()
+  return <small>{t(message)}</small>
 }
 
 function Reading({ widget }: { widget: Widget }) {
+  const t = useT()
   const ready = useControlAccess('FULL_CONTROL')
   const value = useQuery<MetricsState, Error, { reading: string | null; stale: boolean }>({
     queryKey: ['metrics'], enabled: false,
@@ -71,7 +74,7 @@ function Reading({ widget }: { widget: Widget }) {
     return () => clearInterval(timer)
   }, [widget.refreshMs])
   const reading = value?.reading == null ? null : widget.refreshMs ? sample ?? value.reading : value.reading
-  return reading == null ? <Unavailable/> : <><strong>{reading}</strong>{(!ready || value?.stale) && <small>Last sample · stale</small>}</>
+  return reading == null ? <Unavailable/> : <><strong>{reading}</strong>{(!ready || value?.stale) && <small>{t("Last sample · stale")}</small>}</>
 }
 
 function Clock({ interval }: { interval: number }) {
@@ -86,25 +89,28 @@ function Clock({ interval }: { interval: number }) {
 }
 
 function Connection({ latency }: { latency: boolean }) {
+  const t = useT()
   const state = useConnection(s => s.state)
   const rtt = useConnection(s => s.rttMs)
   const connected = state === 'CONNECTED_USB' || state === 'CONNECTED_WIFI' || state === 'CONNECTED_BROWSER'
-  return <strong>{latency ? !connected || rtt == null ? 'Unavailable' : rtt + ' ms' :
-    state === 'CONNECTED_USB' ? 'USB' : state === 'CONNECTED_WIFI' ? 'Wi-Fi' : state === 'CONNECTED_BROWSER' ?
-      'Browser' : state === 'SWITCHING' ? 'Switching' : 'Offline'}</strong>
+  return <strong>{latency ? !connected || rtt == null ? t("Unavailable") : rtt + t(" ms") :
+    state === 'CONNECTED_USB' ? t("USB") : state === 'CONNECTED_WIFI' ? t("Wi-Fi") : state === 'CONNECTED_BROWSER' ?
+      t("Browser") : state === 'SWITCHING' ? t("Switching") : t("Offline")}</strong>
 }
 
 function ProcessReading({ widget }: { widget: Widget }) {
+  const t = useT()
   const token = useSession(s => s.token)
   const ready = useControlAccess()
   const query = useQuery({ queryKey: ['processes'], enabled: ready, refetchInterval: widget.refreshMs ?? 5000,
     queryFn: ({ signal }) => request<{ id: string; name: string; state: string; health: string }[]>('processes', token, signal) })
   const data = query.data?.find(row => row.id === widget.source)
   return data && ready ? <><strong>{widget.type === 'process' ? data.state : data.health}</strong><small>{data.name}</small></>
-    : <Unavailable message={widget.source ? 'Process unavailable' : 'Configure a managed process ID'}/>
+    : <Unavailable message={widget.source ? t("Process unavailable") : t("Configure a managed process ID")}/>
 }
 
 function Command({ widget }: { widget: Widget }) {
+  const t = useT()
   const token = useSession(s => s.token)
   const ready = useControlAccess()
   const isApp = widget.type === 'app' || widget.type === 'website'
@@ -130,22 +136,23 @@ function Command({ widget }: { widget: Widget }) {
     },
   })
   if (!items.length && !executionId) return <Unavailable message={widget.source || widget.type === 'workspace' ?
-    'Approved target unavailable' : 'Configure an approved target ID'}/>
+    t("Approved target unavailable") : t("Configure an approved target ID")}/>
   return <>
     {(widget.source || widget.type === 'workspace') && items.map(item => <button key={item.id} disabled={!ready || action.isPending}
       onClick={() => {
-        if (isApp || window.confirm('Run ' + item.name + ' on the PC?')) { feedback(); action.mutate(item.id) }
+        if (isApp || window.confirm(t('Run {0} on the PC?', item.name))) { feedback(); action.mutate(item.id) }
       }}>{item.name}</button>)}
-    {!widget.source && widget.type !== 'workspace' && <Unavailable message="Configure an approved target ID"/>}
-    {executionId && <><small>{status.data?.state ?? 'Awaiting execution status'}</small>
-      <Link to={(widget.type === 'macro' ? '/macros' : '/workspace') + '?execution=' + executionId}>Execution details</Link></>}
-    {action.isError && <small role="alert">{executionId ? 'Result unconfirmed. Check execution status.' : action.error.message}</small>}
+    {!widget.source && widget.type !== 'workspace' && <Unavailable message={t("Configure an approved target ID")}/>}
+    {executionId && <><small>{status.data?.state ?? t("Awaiting execution status")}</small>
+      <Link to={(widget.type === 'macro' ? '/macros' : '/workspace') + '?execution=' + executionId}>{t("Execution details")}</Link></>}
+    {action.isError && <small role="alert">{executionId ? t("Result unconfirmed. Check execution status.") : action.error.message}</small>}
   </>
 }
 
 type Change = () => Promise<unknown>
 
 function HardwareWidget({ widget }: { widget: Widget }) {
+  const t = useT()
   const token = useSession(s => s.token)
   const ready = useControlAccess()
   const generation = useConnection(s => s.generation)
@@ -183,23 +190,23 @@ function HardwareWidget({ widget }: { widget: Widget }) {
   const sent = typeof result === 'object' && result !== null && 'confirmed' in result && result.confirmed === false
   let control
   switch (widget.type) {
-    case 'volume': control = volume == null ? null : <Slider key={generation} label="Master volume" value={volume} min={0} busy={busy}
+    case 'volume': control = volume == null ? null : <Slider key={generation} label={t("Master volume")} value={volume} min={0} busy={busy}
       send={value => action.mutate(() => api.setVolume(value, token))}/>; break
     case 'appVolume': control = !session ? null : <Slider key={generation + session.id} label={session.displayName} value={session.volume} min={0} busy={busy}
       send={value => action.mutate(() => api.setSessionVolume(session.id, value, token))}/>; break
-    case 'brightness': control = !display ? null : <Slider key={generation + display.id} label={display.name ?? 'Display brightness'}
+    case 'brightness': control = !display ? null : <Slider key={generation + display.id} label={display.name ?? t("Display brightness")}
       value={display.brightness!} min={display.minimum} busy={busy} send={value => action.mutate(() => api.setBrightness(display.id, value, token))}/>; break
     case 'microphone': control = !mic.data?.capability.available || muted == null ? null :
-      <button disabled={busy} aria-pressed={muted} onClick={() => action.mutate(() => api.setMicrophoneMute(!muted, token))}>{muted ? 'Unmute' : 'Mute'}</button>; break
+      <button disabled={busy} aria-pressed={muted} onClick={() => action.mutate(() => api.setMicrophoneMute(!muted, token))}>{muted ? t("Unmute") : t("Mute")}</button>; break
     case 'performance': control = profiles.length ? profiles.map(profile => <button key={profile} disabled={busy}
       aria-pressed={profile === performance.data?.activeProfile} onClick={() => {
-        if (window.confirm('Send the ' + profile + ' performance profile?')) action.mutate(() => api.setPerformance(profile, token))
+        if (window.confirm(t('Send the {0} performance profile?', profile))) action.mutate(() => api.setPerformance(profile, token))
       }}>{profile}</button>) : null; break
     case 'media': control = media.data?.capability.available ? (['previous', 'play-pause', 'next'] as const).map(command =>
       <button key={command} disabled={busy} onClick={() => action.mutate(() => api.mediaCommand(command, token))}>{command}</button>) : null; break
   }
-  return <>{ready && control ? control : <Unavailable message={ready ? 'Hardware capability unavailable' : 'Connect to control Windows'}/>}
-    {sent && <small>Command sent · unconfirmed</small>}
+  return <>{ready && control ? control : <Unavailable message={ready ? t("Hardware capability unavailable") : t("Connect to control Windows")}/>}
+    {sent && <small>{t("Command sent · unconfirmed")}</small>}
     {action.isError && <small role="alert">{action.error.message}</small>}</>
 }
 

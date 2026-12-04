@@ -1,5 +1,13 @@
 # Compatibility — evidence dated 2026-12-03
 
+## Resumed Phase11 source evidence
+
+Patched source on the original Windows laptop: public display discovery and internal WMI brightness68→67→restore68 VERIFIED via native readback in a private overlay. No universal screen/driver claim; extra monitors/DDC/CI/hubs/other machines remain NOT TESTED. The preserved1.10.0-rc.1 installer/APKs/ZIP do not contain this fix, so their earlier failure remains historical. No fresh APK/UI/update or Wi-Fi/USB switch compatibility was added. See PHASE11_RESUME_REPORT.md.
+
+## Phase11 artifact scope
+
+Current candidate1.10.0-rc.1/code12 preserves applicationId and requirements. Windows11 x64 is the target, not proof of exact fresh installer acceptance; Android minAPI24/target36 and WebView111+ remain declared/rendering constraints, not certification of old devices. Exact new installer/APK physical install/update/UI/transport/controls have NOT BEEN TESTED. Existing Android14 native evidence and laptop readbacks below stay tied to their historical bytes. Source/runtime/package changes require affected exact-artifact re-verification before publication. See RELEASE_BUILD_REPORT.md and PUBLICATION_CHECKLIST.md. No compatibility claim expands in Phase11.
+
 ## Current Phase 10.1 validation scope
 
 Audit revision637ddeb is **NOT READY**. Windows11 x64 actual backend/Agent/supervisor runtime, safe master volume/mute/readback/restore and read-only OSHI/CIM samples are VERIFIED for those scenarios. Internal display discovery is **FAILED** (RA-101-004), so brightness is blocked, not verified. Temperature/fan/GPU/clock/power independent accuracy and dGPU residency are NOT TESTED; unsupported readings must remain unavailable. G-Helper remains optional and profile switching was not exercised.

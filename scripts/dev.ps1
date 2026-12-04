@@ -1,8 +1,8 @@
 #Requires -Version 7.4
 param([switch]$SmokeTest)
 . "$PSScriptRoot/common.ps1"
-$jar = Join-Path $Root 'backend/target/backend-0.1.0.jar'
-$dll = Join-Path $Root '.tools/phase5-agent/bin/DevDeck.Agent/release/DevDeck.Agent.dll'
+$jar = Join-Path $Root 'backend/target/backend.jar'
+$dll = Join-Path $Root '.tools/phase10-agent/bin/DevDeck.Agent/release/DevDeck.Agent.dll'
 $vite = Join-Path $Frontend 'node_modules/vite/bin/vite.js'
 foreach ($path in $jar, $dll, $vite) {
     if (!(Test-Path $path)) { throw 'Run scripts/setup.ps1 and scripts/build.ps1 first.' }

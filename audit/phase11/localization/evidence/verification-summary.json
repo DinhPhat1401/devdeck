@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "backend": 59,
+  "packagedLocaleAssertions": 18,
+  "packagedFormContracts": 8,
+  "playwright": 27,
+  "staticUiKeys": 392,
+  "physicalTransport": "NOT_PERFORMED",
+  "installerInstalled": false,
+  "agent": 60,
+  "frontend": 43,
+  "exactZipSmoke": "PASS",
+  "lint": "PASS",
+  "androidJvmPerVariant": 12,
+  "sourceManifestSha256": "26e4941308b8ead93eab3ee17309098782d25e010aa7368233b4e9572fa71b17",
+  "catalogEntries": 646,
+  "androidInstalled": false,
+  "productionBuilds": "PASS",
+  "tray": 9
+}

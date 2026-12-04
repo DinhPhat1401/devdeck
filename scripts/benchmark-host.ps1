@@ -7,13 +7,21 @@ if (!$run -or !(Get-OwnedProcess $run.backend)) { throw 'Start the test host fir
 $secret=Get-ProductionSecrets $DataRoot
 $initial=(Invoke-Local $run.httpPort '/api/v1/local/monitor' $secret.operator).data
 $observations=@()
+$browserGrant=$null
 try {
     foreach($mode in 'STANDBY','ECO','ACTIVE') {
         $null=Invoke-Local $run.httpPort "/api/v1/local/monitor?preference=$mode" $secret.operator POST
         Start-Sleep -Seconds 6
         for($i=0;$i -lt $Samples;$i++) {
             $record=(& "$PSScriptRoot/diagnostics.ps1" -DataRoot $DataRoot -SampleSeconds $Seconds) | ConvertFrom-Json
-            $system=(Invoke-Local $run.httpPort '/api/v1/system/diagnostics' $secret.browser).data
+            # Renew only the bounded loopback grant; never use the legacy static browser secret.
+            if (!$browserGrant -or [DateTimeOffset]::UtcNow.AddSeconds(5) -ge [DateTimeOffset]::Parse($browserGrant.expiresAt)) {
+                $browserGrant=(Invoke-Local $run.httpPort '/api/v1/local/browser-session' $secret.operator POST).data
+                if (!$browserGrant.token -or [DateTimeOffset]::Parse($browserGrant.expiresAt) -le [DateTimeOffset]::UtcNow) {
+                    throw 'A valid short-lived loopback diagnostics grant was not issued.'
+                }
+            }
+            $system=(Invoke-Local $run.httpPort '/api/v1/system/diagnostics' $browserGrant.token).data
             $pidMetrics=foreach($name in 'backend','agent') {
                 $proc=Get-OwnedProcess $run[$name]
                 if($proc) {
